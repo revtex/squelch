@@ -85,18 +85,22 @@ func (o *Operations) transcriptionBaseURL(ctx context.Context) (string, error) {
 	return "", UserError("transcriptionUrl setting is not configured")
 }
 
-// whisperProbe is what one round trip to go-whisper's model list tells us.
+// whisperProbe is what one round trip to a whisper sidecar's model list tells us.
 type whisperProbe struct {
-	OK        bool
-	LatencyMs int64
-	Version   string
-	Models    []whisperModel
-	Error     string
+	OK              bool
+	LatencyMs       int64
+	Version         string
+	Engine          string // "go-whisper", "faster-whisper", or ""
+	SidecarModel    string // primary model id reported by the sidecar
+	CanManageModels bool   // download/delete APIs are available
+	Models          []whisperModel
+	Error           string
 }
 
 // probeWhisper fetches the model list, which doubles as the health check:
 // go-whisper has no health or version endpoint, so the version comes from
-// its Server header when it sends one.
+// its Server header when it sends one. faster-whisper fronts identify
+// themselves via owned_by/path, Server, or an explicit engine field.
 func probeWhisper(ctx context.Context, baseURL string) whisperProbe {
 	reqCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
@@ -110,7 +114,8 @@ func probeWhisper(ctx context.Context, baseURL string) whisperProbe {
 		return whisperProbe{Error: plainNetError(err)}
 	}
 	defer resp.Body.Close()
-	p := whisperProbe{LatencyMs: time.Since(start).Milliseconds(), Version: whisperVersion(resp.Header.Get("Server"))}
+	server := resp.Header.Get("Server")
+	p := whisperProbe{LatencyMs: time.Since(start).Milliseconds(), Version: whisperVersion(server)}
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if err != nil {
 		p.Error = "reading the reply failed: " + err.Error()
@@ -120,40 +125,120 @@ func probeWhisper(ctx context.Context, baseURL string) whisperProbe {
 		p.Error = fmt.Sprintf("the server answered %d", resp.StatusCode)
 		return p
 	}
-	models, ok := parseModelList(body)
+	parsed, ok := parseModelList(body)
 	if !ok {
-		p.Error = "the reply was not a go-whisper model list"
+		p.Error = "the reply was not a whisper model list"
 		return p
 	}
 	p.OK = true
-	p.Models = models
+	p.Models = parsed.Models
+	p.Engine = detectWhisperEngine(server, parsed)
+	p.SidecarModel = primarySidecarModel(parsed.Models)
+	p.CanManageModels = sidecarCanManageModels(p.Engine, parsed)
 	return p
 }
 
-// parseModelList reads go-whisper's model list in either shape it has used:
-// the documented {"object":"list","models":[…]} and the bare array that
-// deployed builds answer with.
-func parseModelList(body []byte) ([]whisperModel, bool) {
+// modelListParse is the decoded model-list body plus optional engine metadata.
+type modelListParse struct {
+	Models       []whisperModel
+	Engine       string
+	Capabilities []string
+}
+
+// parseModelList reads a whisper model list in either shape go-whisper has
+// used: the documented {"object":"list","models":[…]} and the bare array
+// that some deployed builds (and faster-whisper fronts) answer with.
+// Optional engine/capabilities fields on the object form are kept when present.
+func parseModelList(body []byte) (modelListParse, bool) {
 	var bare []whisperModel
 	if err := json.Unmarshal(body, &bare); err == nil {
 		if bare == nil {
 			bare = []whisperModel{}
 		}
-		return bare, true
+		return modelListParse{Models: bare}, true
 	}
 	var list struct {
-		Models *[]whisperModel `json:"models"`
+		Models       *[]whisperModel `json:"models"`
+		Engine       string          `json:"engine"`
+		Capabilities []string        `json:"capabilities"`
 	}
 	if err := json.Unmarshal(body, &list); err != nil || list.Models == nil {
-		return nil, false
+		return modelListParse{}, false
 	}
-	if *list.Models == nil {
-		return []whisperModel{}, true
+	models := []whisperModel{}
+	if *list.Models != nil {
+		models = *list.Models
 	}
-	return *list.Models, true
+	return modelListParse{Models: models, Engine: strings.TrimSpace(list.Engine), Capabilities: list.Capabilities}, true
 }
 
-// whisperVersion pulls "0.9.2" out of a Server header like "go-whisper/0.9.2".
+// detectWhisperEngine decides which ASR stack answered the probe.
+func detectWhisperEngine(server string, parsed modelListParse) string {
+	if e := normalizeWhisperEngine(parsed.Engine); e != "" {
+		return e
+	}
+	serverLower := strings.ToLower(server)
+	if strings.Contains(serverLower, "faster-whisper") {
+		return "faster-whisper"
+	}
+	if strings.Contains(serverLower, "go-whisper") {
+		return "go-whisper"
+	}
+	for _, m := range parsed.Models {
+		owned := strings.ToLower(m.OwnedBy)
+		path := strings.ToLower(m.Path)
+		if strings.Contains(owned, "faster-whisper") || strings.Contains(path, "faster-whisper") {
+			return "faster-whisper"
+		}
+	}
+	for _, m := range parsed.Models {
+		if strings.HasPrefix(strings.ToLower(m.ID), "ggml-") {
+			return "go-whisper"
+		}
+	}
+	if whisperVersion(server) != "" {
+		return "go-whisper"
+	}
+	if len(parsed.Models) > 0 {
+		return "faster-whisper"
+	}
+	return ""
+}
+
+func normalizeWhisperEngine(engine string) string {
+	switch strings.ToLower(strings.TrimSpace(engine)) {
+	case "faster-whisper", "faster_whisper":
+		return "faster-whisper"
+	case "go-whisper", "gowhisper", "whisper.cpp", "whisper":
+		return "go-whisper"
+	default:
+		return ""
+	}
+}
+
+// primarySidecarModel picks the model id the sidecar is advertising as live.
+func primarySidecarModel(models []whisperModel) string {
+	if len(models) == 0 {
+		return ""
+	}
+	return models[0].ID
+}
+
+// sidecarCanManageModels is true when Admin should offer Download/Delete.
+// go-whisper always can; faster-whisper only when the sidecar advertises it
+// (reference image) so single-model Trunker-style fronts stay select-only.
+func sidecarCanManageModels(engine string, parsed modelListParse) bool {
+	for _, c := range parsed.Capabilities {
+		switch strings.ToLower(strings.TrimSpace(c)) {
+		case "download", "delete", "manage":
+			return true
+		}
+	}
+	return engine == "go-whisper" || engine == ""
+}
+
+// whisperVersion pulls "0.9.2" out of a Server header like "go-whisper/0.9.2"
+// or "faster-whisper/1.1.1".
 func whisperVersion(server string) string {
 	server = strings.TrimSpace(server)
 	if server == "" {
@@ -185,7 +270,7 @@ func plainNetError(err error) string {
 }
 
 // TranscriptionStatus returns the settings, the live pool and whether
-// go-whisper answers right now.
+// the whisper sidecar answers right now.
 func (o *Operations) TranscriptionStatus(ctx context.Context, _ json.RawMessage, _ int64) (any, error) {
 	getVal := func(key string) string {
 		s, err := o.Queries.GetSetting(ctx, key)
@@ -199,20 +284,23 @@ func (o *Operations) TranscriptionStatus(ctx context.Context, _ json.RawMessage,
 	minMs, _ := strconv.ParseInt(getVal("transcriptionMinDurationMs"), 10, 64)
 
 	out := map[string]any{
-		"enabled":       getVal("transcriptionEnabled") == "true",
-		"url":           baseURL,
-		"model":         getVal("transcriptionModel"),
-		"language":      getVal("transcriptionLanguage"),
-		"diarize":       getVal("transcriptionDiarize") == "true",
-		"liveDisplay":   getVal("liveTranscriptDisplay") == "true",
-		"minDurationMs": minMs,
-		"connected":     false,
-		"version":       "",
-		"latencyMs":     int64(0),
-		"error":         "",
-		"workers":       0,
-		"queueDepth":    0,
-		"poolEnabled":   false,
+		"enabled":         getVal("transcriptionEnabled") == "true",
+		"url":             baseURL,
+		"model":           getVal("transcriptionModel"),
+		"language":        getVal("transcriptionLanguage"),
+		"diarize":         getVal("transcriptionDiarize") == "true",
+		"liveDisplay":     getVal("liveTranscriptDisplay") == "true",
+		"minDurationMs":   minMs,
+		"connected":       false,
+		"version":         "",
+		"engine":          "",
+		"sidecarModel":    "",
+		"canManageModels": false,
+		"latencyMs":       int64(0),
+		"error":           "",
+		"workers":         0,
+		"queueDepth":      0,
+		"poolEnabled":     false,
 	}
 	if tr := o.Deps.TranscriberReload; tr != nil {
 		out["workers"] = tr.Workers()
@@ -223,6 +311,9 @@ func (o *Operations) TranscriptionStatus(ctx context.Context, _ json.RawMessage,
 		p := probeWhisper(ctx, strings.TrimRight(baseURL, "/"))
 		out["connected"] = p.OK
 		out["version"] = p.Version
+		out["engine"] = p.Engine
+		out["sidecarModel"] = p.SidecarModel
+		out["canManageModels"] = p.CanManageModels
 		out["latencyMs"] = p.LatencyMs
 		out["error"] = p.Error
 	} else if baseURL != "" {
@@ -253,8 +344,8 @@ func (o *Operations) TranscriptionTest(ctx context.Context, params json.RawMessa
 	}
 	p := probeWhisper(ctx, baseURL)
 	outcome := fmt.Sprintf("ok (%d ms, %d models", p.LatencyMs, len(p.Models))
-	if p.Version != "" {
-		outcome += ", go-whisper " + p.Version
+	if label := engineAuditLabel(p.Engine, p.Version); label != "" {
+		outcome += ", " + label
 	}
 	outcome += ")"
 	if !p.OK {
@@ -262,15 +353,39 @@ func (o *Operations) TranscriptionTest(ctx context.Context, params json.RawMessa
 	}
 	o.audit(ctx, fmt.Sprintf("transcription connection to %s tested by %s: %s", baseURL, o.callerName(ctx, callerID), outcome))
 	return map[string]any{
-		"ok":        p.OK,
-		"latencyMs": p.LatencyMs,
-		"version":   p.Version,
-		"models":    len(p.Models),
-		"error":     p.Error,
+		"ok":              p.OK,
+		"latencyMs":       p.LatencyMs,
+		"version":         p.Version,
+		"engine":          p.Engine,
+		"sidecarModel":    p.SidecarModel,
+		"canManageModels": p.CanManageModels,
+		"models":          len(p.Models),
+		"error":           p.Error,
 	}, nil
 }
 
-// TranscriptionModels lists the models go-whisper has, plus the downloads
+// engineAuditLabel is a short "faster-whisper" / "go-whisper 0.9.2" fragment.
+func engineAuditLabel(engine, version string) string {
+	switch engine {
+	case "faster-whisper":
+		if version != "" {
+			return "faster-whisper " + version
+		}
+		return "faster-whisper"
+	case "go-whisper":
+		if version != "" {
+			return "go-whisper " + version
+		}
+		return "go-whisper"
+	default:
+		if version != "" {
+			return version
+		}
+		return ""
+	}
+}
+
+// TranscriptionModels lists the models the sidecar has, plus the downloads
 // still running.
 func (o *Operations) TranscriptionModels(ctx context.Context, _ json.RawMessage, _ int64) (any, error) {
 	baseURL, err := o.transcriptionBaseURL(ctx)
@@ -280,17 +395,24 @@ func (o *Operations) TranscriptionModels(ctx context.Context, _ json.RawMessage,
 	p := probeWhisper(ctx, baseURL)
 	if !p.OK {
 		// A UserError, so the Models tab can say why instead of "internal error".
-		return nil, UserError(fmt.Sprintf("go-whisper at %s: %s", baseURL, p.Error))
+		return nil, UserError(fmt.Sprintf("sidecar at %s: %s", baseURL, p.Error))
 	}
 	return map[string]any{
-		"models":    p.Models,
-		"downloads": downloadsSnapshot(),
+		"models":          p.Models,
+		"downloads":       downloadsSnapshot(),
+		"engine":          p.Engine,
+		"sidecarModel":    p.SidecarModel,
+		"canManageModels": p.CanManageModels,
 	}, nil
 }
 
-// whisperModelPath is what go-whisper wants asked for: the file name, or a
-// full URL for the tinydiarize models that live in another repository.
-func whisperModelPath(model string) string {
+// whisperModelPath is what the sidecar wants asked for when downloading.
+// go-whisper wants a ggml .bin name (or a full URL for tinydiarize); faster-whisper
+// wants the CT2 model id (e.g. small.en).
+func whisperModelPath(model, engine string) string {
+	if engine == "faster-whisper" {
+		return model
+	}
 	if !strings.HasSuffix(model, ".bin") {
 		model += ".bin"
 	}
@@ -321,6 +443,13 @@ func (o *Operations) TranscriptionDownload(ctx context.Context, params json.RawM
 	if err != nil {
 		return nil, err
 	}
+	p := probeWhisper(ctx, baseURL)
+	if !p.OK {
+		return nil, UserError(fmt.Sprintf("sidecar at %s: %s", baseURL, p.Error))
+	}
+	if !p.CanManageModels {
+		return nil, UserError("this sidecar does not support downloading models; set WHISPER_MODEL on the container or use a faster-whisper image that advertises download support")
+	}
 
 	downloads.Lock()
 	if _, running := downloads.m[model]; running {
@@ -334,13 +463,13 @@ func (o *Operations) TranscriptionDownload(ctx context.Context, params json.RawM
 
 	who := o.callerName(ctx, callerID)
 	o.audit(ctx, fmt.Sprintf("model %s download started by %s", model, who))
-	go o.runModelDownload(dlCtx, cancel, baseURL, d)
+	go o.runModelDownload(dlCtx, cancel, baseURL, p.Engine, d)
 	return map[string]any{"started": true, "model": model}, nil
 }
 
-// runModelDownload streams go-whisper's progress events until the download
+// runModelDownload streams the sidecar's progress events until the download
 // ends one way or another.
-func (o *Operations) runModelDownload(ctx context.Context, cancel context.CancelFunc, baseURL string, d *modelDownload) {
+func (o *Operations) runModelDownload(ctx context.Context, cancel context.CancelFunc, baseURL, engine string, d *modelDownload) {
 	defer cancel()
 	finish := func(topic string, extra map[string]any) {
 		downloads.Lock()
@@ -353,7 +482,7 @@ func (o *Operations) runModelDownload(ctx context.Context, cancel context.Cancel
 		o.broadcastAdminEvent(topic, data)
 	}
 
-	body, _ := json.Marshal(map[string]string{"model": whisperModelPath(d.Model)})
+	body, _ := json.Marshal(map[string]string{"model": whisperModelPath(d.Model, engine)})
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, baseURL+"/api/whisper/model", strings.NewReader(string(body)))
 	if err != nil {
 		finish("transcription.download.failed", map[string]any{"error": err.Error()})
@@ -377,7 +506,7 @@ func (o *Operations) runModelDownload(ctx context.Context, cancel context.Cancel
 		if len(msg) > 200 {
 			msg = msg[:200] + "…"
 		}
-		slog.Warn("go-whisper model download failed", "model", d.Model, "status", resp.StatusCode, "body", msg)
+		slog.Warn("sidecar model download failed", "model", d.Model, "engine", engine, "status", resp.StatusCode, "body", msg)
 		finish("transcription.download.failed", map[string]any{"error": fmt.Sprintf("the server answered %d: %s", resp.StatusCode, msg)})
 		return
 	}
@@ -500,13 +629,13 @@ func (o *Operations) TranscriptionDelete(ctx context.Context, params json.RawMes
 
 	resp, err := transcriptionHTTP.Do(httpReq)
 	if err != nil {
-		return nil, fmt.Errorf("go-whisper unreachable: %w", err)
+		return nil, fmt.Errorf("sidecar unreachable: %w", err)
 	}
 	defer resp.Body.Close()
 	io.Copy(io.Discard, resp.Body) //nolint:errcheck
 
 	if resp.StatusCode != http.StatusNoContent && resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("go-whisper returned status %d", resp.StatusCode)
+		return nil, fmt.Errorf("sidecar returned status %d", resp.StatusCode)
 	}
 	o.audit(ctx, fmt.Sprintf("model %s deleted by %s", req.ID, o.callerName(ctx, callerID)))
 	return map[string]any{"deleted": true}, nil

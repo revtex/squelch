@@ -707,9 +707,30 @@ Going the other way is not supported: once values are encrypted, removing the ke
 
 ## Transcription (Optional)
 
-Squelch can automatically transcribe calls using [go-whisper](https://github.com/mutablelogic/go-whisper), a whisper.cpp sidecar that runs as its own service.
+Squelch can automatically transcribe calls with a separate Whisper sidecar. Two engines are supported:
 
-Add this alongside Squelch in your `docker-compose.yml`:
+| Engine | When to use | Compose |
+| --- | --- | --- |
+| **faster-whisper** (CTranslate2) | CPU hosts without AVX, QEMU/VMs, or anyone who already runs faster-whisper | [docker-compose.faster-whisper.yml](../docker-compose.faster-whisper.yml) |
+| **go-whisper** (whisper.cpp) | AVX-capable CPUs and GPU setups | default `whisper` service in [docker-compose.yml](../docker-compose.yml) |
+
+Admin detects the engine from the sidecar and shows it in the connection banner (for example `faster-whisper · model small.en`).
+
+### faster-whisper (recommended on constrained CPUs)
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.faster-whisper.yml up -d whisper
+```
+
+That builds `docker/faster-whisper` (CPU, `int8`, default model `small.en`). Then in **Admin → Transcription**:
+
+1. Set **Sidecar URL** to `http://whisper:8081`, click **Test**, and **Save**.
+2. Under **Models**, confirm the live CT2 model (e.g. `small.en`). With the in-repo image you can **Download** more models from Hugging Face and **Use** one; single-model images that only advertise the loaded weights stay select-only.
+3. Set **Language**, turn **Transcribe new calls** on, and **Save**.
+
+### go-whisper
+
+Add this alongside Squelch in your `docker-compose.yml` (already present as the default `whisper` service):
 
 ```yaml
 whisper:
@@ -723,16 +744,16 @@ whisper:
   restart: unless-stopped
 ```
 
-Then in Squelch's admin dashboard, open **Admin → Transcription** and:
+Then in **Admin → Transcription**:
 
-1. Under **Settings**, set **go-whisper URL** to `http://whisper:8081`, click **Test** to make sure Squelch can reach it, and **Save**.
-2. Under **Models**, pick a model from the list (each shows its size, speed and whether it marks speaker turns) and click **Download**. A progress bar shows the download; it keeps going if you leave the page.
+1. Set **Sidecar URL** to `http://whisper:8081`, click **Test**, and **Save**.
+2. Under **Models**, pick a ggml model and click **Download**. A progress bar shows the download; it keeps going if you leave the page.
 3. Click **Use** on the downloaded model.
-4. Back under **Settings**, set **Language** (default English, or auto-detect), turn **Transcribe new calls** on, and **Save**.
+4. Set **Language**, turn **Transcribe new calls** on, and **Save**.
 
-The banner at the top of the page says whether the sidecar answers; the **Recent jobs** tab shows what happened to each call. See the [Admin Guide](admin-guide.md#transcription) for the rest of the page.
+The banner at the top of the page says whether the sidecar answers and which engine it is; the **Recent jobs** tab shows what happened to each call. See the [Admin Guide](admin-guide.md#transcription) for the rest of the page.
 
-Available models:
+go-whisper models:
 
 | Model                 | Notes                                                   |
 | --------------------- | ------------------------------------------------------- |
@@ -748,19 +769,21 @@ Available models:
 | `ggml-large-v3-turbo` | Near-best accuracy, faster than large-v3                |
 | `ggml-small.en-tdrz`  | Enables speaker diarization (identifies who is talking) |
 
+faster-whisper CT2 models use ids such as `tiny.en`, `base.en`, `small.en`, `medium.en`, `large-v3`, and `large-v3-turbo`.
+
 Once transcription is on, transcribed text appears in the live player and is searchable from the **Search** page.
 
 ### GPU Acceleration (Highly Recommended)
 
-CPU-only transcription is very slow — on a typical home CPU, calls may not finish processing in time for the live player to show the transcript. A GPU with at least **6 GB of VRAM** (for example an NVIDIA RTX 3050 6GB) lets you run `ggml-large-v3-turbo` with good accuracy at close to real-time speed.
+CPU-only transcription is slow on many hosts — on a typical home CPU, calls may not finish processing in time for the live player to show the transcript. A GPU with at least **6 GB of VRAM** (for example an NVIDIA RTX 3050 6GB) lets you run large models with good accuracy at close to real-time speed.
 
-Options:
+Options for go-whisper:
 
 - **NVIDIA CUDA** — use the `ghcr.io/mutablelogic/go-whisper-cuda` image with GPU device passthrough
 - **Intel iGPU** — mount `/dev/dri` with the right group IDs for Vulkan/OpenCL
 - **AMD ROCm** — mount ROCm devices
 
-The project's [docker-compose.yml](../docker-compose.yml) has commented-out examples for each. For more detail, see the [go-whisper repository](https://github.com/mutablelogic/go-whisper) — note that go-whisper is a third-party project and Squelch doesn't provide support for it directly.
+The project's [docker-compose.yml](../docker-compose.yml) has commented-out examples for each. For more detail, see the [go-whisper repository](https://github.com/mutablelogic/go-whisper) — note that go-whisper is a third-party project and Squelch doesn't provide support for it directly. The in-repo faster-whisper image is CPU/`int8` by default; point `WHISPER_DEVICE` at CUDA only if your host already has the matching drivers and you extend the image yourself.
 
 ---
 

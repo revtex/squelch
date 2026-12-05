@@ -8,8 +8,8 @@ import {
   useTranscriptionDownloadMutation,
   useUpdateConfigMutation,
 } from "@/features/admin/_shell";
-import type { TranscriptionModelsResponse } from "@/types";
-import { formatModelSize, modelRows, type ModelRow } from "./transcription";
+import type { TranscriptionEngine, TranscriptionModelsResponse } from "@/types";
+import { displayModel, formatModelSize, modelRows, type ModelRow } from "./transcription";
 import { useModelDownloads, type DownloadOutcome } from "./useModelDownloads";
 
 export interface ModelsTabProps {
@@ -17,6 +17,10 @@ export interface ModelsTabProps {
   loading: boolean;
   error: string | null;
   activeModel: string;
+  engine: TranscriptionEngine;
+  /** When false, Download/Delete are hidden (single-model faster-whisper fronts). */
+  canManageModels: boolean;
+  sidecarModel: string;
   transcribing: boolean;
   onChanged: () => void;
 }
@@ -39,7 +43,17 @@ function stateBadge(row: ModelRow) {
 }
 
 /** The models the sidecar has and could fetch, with what each one costs. */
-export default function ModelsTab({ data, loading, error, activeModel, transcribing, onChanged }: ModelsTabProps) {
+export default function ModelsTab({
+  data,
+  loading,
+  error,
+  activeModel,
+  engine,
+  canManageModels,
+  sidecarModel,
+  transcribing,
+  onChanged,
+}: ModelsTabProps) {
   const toast = useToast();
   const [download] = useTranscriptionDownloadMutation();
   const [cancel] = useCancelModelDownloadMutation();
@@ -58,7 +72,12 @@ export default function ModelsTab({ data, loading, error, activeModel, transcrib
     [toast, onChanged],
   );
   const progress = useModelDownloads(data?.downloads, onEnd);
-  const rows = modelRows(data?.models, [...progress.values()], activeModel);
+  // When the sidecar cannot install models, only show what it already has
+  // (plus the active/settings row) so the CT2 catalogue does not look downloadable.
+  const rows = modelRows(data?.models, [...progress.values()], activeModel, engine, {
+    includeAvailable: canManageModels,
+  });
+  const shownModel = displayModel(activeModel, sidecarModel);
 
   const run = async (model: string, work: () => Promise<void>, fallback: string) => {
     setBusy(model);
@@ -113,6 +132,20 @@ export default function ModelsTab({ data, loading, error, activeModel, transcrib
 
   return (
     <div className="space-y-3">
+      {engine === "faster-whisper" && (
+        <p className="text-sm text-base-content-dim">
+          Connected engine: <span className="font-medium text-base-content">faster-whisper</span>
+          {shownModel ? (
+            <>
+              {" "}
+              · live model <span className="font-mono text-base-content">{shownModel}</span>
+            </>
+          ) : null}
+          {!canManageModels
+            ? " · this sidecar loads one model (set WHISPER_MODEL on the container, or use the in-repo faster-whisper image to download from Admin)."
+            : " · download CT2 models below, then Use to select one."}
+        </p>
+      )}
       <div className="overflow-x-auto rounded-lg border border-admin-line bg-base-200">
         <table className="table">
           <caption className="sr-only">Models</caption>
@@ -179,25 +212,33 @@ export default function ModelsTab({ data, loading, error, activeModel, transcrib
                         <button type="button" className="btn btn-sm" disabled={isBusy} onClick={() => void use(row.id)}>
                           Use
                         </button>
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-ghost text-error"
-                          aria-label={`Delete ${row.id}`}
-                          disabled={isBusy}
-                          onClick={() => setConfirmDelete(row.id)}
-                        >
-                          Delete
-                        </button>
+                        {canManageModels && (
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-ghost text-error"
+                            aria-label={`Delete ${row.id}`}
+                            disabled={isBusy}
+                            onClick={() => setConfirmDelete(row.id)}
+                          >
+                            Delete
+                          </button>
+                        )}
                       </span>
                     ) : row.state === "downloading" ? (
                       <button type="button" className="btn btn-sm btn-ghost" disabled={isBusy} onClick={() => void stop(row.id)}>
                         Cancel
                       </button>
-                    ) : (
+                    ) : canManageModels ? (
                       <button type="button" className="btn btn-sm" disabled={isBusy} onClick={() => void fetch(row.id)}>
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />
                         Download
                       </button>
+                    ) : row.missing ? (
+                      <button type="button" className="btn btn-sm" disabled={isBusy} onClick={() => void use(row.id)}>
+                        Use
+                      </button>
+                    ) : (
+                      <span className="text-xs text-base-content-dim">—</span>
                     )}
                   </td>
                 </tr>
@@ -207,7 +248,9 @@ export default function ModelsTab({ data, loading, error, activeModel, transcrib
         </table>
       </div>
       <p className="text-xs text-base-content-dim">
-        Sizes are the model files; speed is relative and depends on the sidecar's CPU. Downloads continue if you leave this page.
+        {engine === "faster-whisper"
+          ? "Sizes are approximate CT2 footprints; speed is relative and depends on the sidecar's CPU."
+          : "Sizes are the model files; speed is relative and depends on the sidecar's CPU. Downloads continue if you leave this page."}
       </p>
     </div>
   );

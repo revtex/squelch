@@ -17,7 +17,7 @@ import type { TranscriptionJobStatus, TranscriptionStatus } from "@/types";
 import JobsTab from "./JobsTab";
 import ModelsTab from "./ModelsTab";
 import SettingsTab from "./SettingsTab";
-import { formatSecs, queueTrend, tabFrom, type Tab } from "./transcription";
+import { displayModel, engineLabel, formatSecs, queueTrend, tabFrom, type Tab } from "./transcription";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "settings", label: "Settings" },
@@ -34,11 +34,13 @@ function ConnectionBanner({ status, onTest, testing }: { status: TranscriptionSt
         <b>Connected</b> to <span className="font-mono">{status.url}</span>
       </>
     );
-    if (status.version) extra.push(`go-whisper ${status.version}`);
-    if (status.model)
+    const engine = engineLabel(status.engine, status.version);
+    if (engine) extra.push(engine);
+    const model = displayModel(status.model, status.sidecarModel);
+    if (model)
       extra.push(
         <>
-          model <span className="font-mono">{status.model}</span>
+          model <span className="font-mono">{model}</span>
         </>,
       );
     extra.push(status.poolEnabled ? plural(status.workers, "worker") : "not transcribing");
@@ -106,8 +108,9 @@ export default function TranscriptionPanel() {
   const runTest = async (url?: string): Promise<boolean> => {
     try {
       const r = await test(url ? { url } : {}).unwrap();
+      const engine = engineLabel(r.engine, r.version);
       const line = r.ok
-        ? `Answered in ${r.latencyMs} ms with ${plural(r.models, "model")}${r.version ? `, go-whisper ${r.version}` : ""}.`
+        ? `Answered in ${r.latencyMs} ms with ${plural(r.models, "model")}${engine ? `, ${engine}` : ""}.`
         : `Failed: ${r.error}.`;
       setTestResult(line);
       if (r.ok) toast.success(line);
@@ -228,6 +231,9 @@ export default function TranscriptionPanel() {
           loading={models.isLoading}
           error={models.isError ? (models.error?.message ?? "no answer") : null}
           activeModel={status?.model ?? ""}
+          engine={status?.engine || models.data?.engine || ""}
+          canManageModels={status?.canManageModels ?? models.data?.canManageModels ?? true}
+          sidecarModel={status?.sidecarModel || models.data?.sidecarModel || ""}
           transcribing={status?.poolEnabled ?? false}
           onChanged={refresh}
         />

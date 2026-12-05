@@ -1,0 +1,26 @@
+# Drop-in faster-whisper sidecar for Squelch (CPU / no-AVX friendly).
+#
+# Use instead of the go-whisper service in docker-compose.yml when the host
+# cannot run whisper.cpp (for example a QEMU CPU without AVX).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.faster-whisper.yml up -d whisper
+#
+# Then in Admin → Transcription set Sidecar URL to http://whisper:8081,
+# click Test, Use the live model (e.g. small.en), and enable transcription.
+
+services:
+  whisper:
+    build: ./docker/faster-whisper
+    image: local/squelch-faster-whisper:small.en
+    volumes:
+      - whisper-hf:/data
+    environment:
+      HF_HOME: /data/huggingface
+      WHISPER_MODEL: small.en
+      WHISPER_DEVICE: cpu
+      WHISPER_COMPUTE_TYPE: int8
+      WHISPER_BEAM_SIZE: "5"
+    restart: unless-stopped
+
+volumes:
+  whisper-hf:

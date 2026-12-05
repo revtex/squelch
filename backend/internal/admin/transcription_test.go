@@ -73,7 +73,7 @@ func TestTranscriptionTest_ReportsVersionModelsAndAudits(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := res.(map[string]any)
-	if got["ok"] != true || got["version"] != "0.9.2" || got["models"] != 2 {
+	if got["ok"] != true || got["version"] != "0.9.2" || got["models"] != 2 || got["engine"] != "go-whisper" {
 		t.Errorf("test = %v", got)
 	}
 	if msg := lastLogMessage(t, o); !strings.Contains(msg, "tested by user #1: ok (") || !strings.Contains(msg, "2 models, go-whisper 0.9.2)") {
@@ -307,15 +307,15 @@ func TestTranscriptionJobRecorder_AnnouncesEachChange(t *testing.T) {
 // array, its API doc with an object; anything else is not a model list.
 func TestParseModelList_BothShapes(t *testing.T) {
 	bare := `[{"id":"ggml-large-v3-turbo","object":"model","path":"ggml-large-v3-turbo.bin","created":1776783926,"owned_by":"whisper"}]`
-	if got, ok := parseModelList([]byte(bare)); !ok || len(got) != 1 || got[0].ID != "ggml-large-v3-turbo" {
+	if got, ok := parseModelList([]byte(bare)); !ok || len(got.Models) != 1 || got.Models[0].ID != "ggml-large-v3-turbo" {
 		t.Errorf("bare array = %+v, %v", got, ok)
 	}
-	wrapped := `{"object":"list","models":[{"id":"ggml-base.en"}]}`
-	if got, ok := parseModelList([]byte(wrapped)); !ok || len(got) != 1 || got[0].ID != "ggml-base.en" {
+	wrapped := `{"object":"list","models":[{"id":"ggml-base.en"}],"engine":"faster-whisper","capabilities":["download"]}`
+	if got, ok := parseModelList([]byte(wrapped)); !ok || len(got.Models) != 1 || got.Models[0].ID != "ggml-base.en" || got.Engine != "faster-whisper" {
 		t.Errorf("wrapped = %+v, %v", got, ok)
 	}
 	for _, empty := range []string{`[]`, `{"object":"list","models":[]}`} {
-		if got, ok := parseModelList([]byte(empty)); !ok || got == nil || len(got) != 0 {
+		if got, ok := parseModelList([]byte(empty)); !ok || got.Models == nil || len(got.Models) != 0 {
 			t.Errorf("%s = %+v, %v", empty, got, ok)
 		}
 	}
@@ -352,7 +352,7 @@ func TestTranscriptionModels_BareArrayAndReadableError(t *testing.T) {
 	_ = q.UpsertSetting(context.Background(), db.UpsertSettingParams{Key: "transcriptionUrl", Value: bad.URL})
 	_, err = o.TranscriptionModels(context.Background(), nil, 1)
 	var ue UserError
-	if !errors.As(err, &ue) || !strings.Contains(err.Error(), "not a go-whisper model list") {
+	if !errors.As(err, &ue) || !strings.Contains(err.Error(), "not a whisper model list") {
 		t.Errorf("err = %#v", err)
 	}
 }
@@ -451,5 +451,83 @@ func TestPlainJobError_UnreachableHost(t *testing.T) {
 	}
 	if got := plainNetError(err); got != "the host is unreachable" {
 		t.Errorf("plainNetError = %q", got)
+	}
+}
+
+func TestDetectWhisperEngine(t *testing.T) {
+	cases := []struct {
+		name   string
+		server string
+		parsed modelListParse
+		want   string
+	}{
+		{
+			name:   "explicit engine field",
+			parsed: modelListParse{Engine: "faster-whisper", Models: []whisperModel{{ID: "small.en"}}},
+			want:   "faster-whisper",
+		},
+		{
+			name:   "owned_by faster-whisper (Trunker front)",
+			parsed: modelListParse{Models: []whisperModel{{ID: "small.en", Path: "faster-whisper", OwnedBy: "faster-whisper"}}},
+			want:   "faster-whisper",
+		},
+		{
+			name:   "go-whisper Server header",
+			server: "go-whisper/0.9.2",
+			parsed: modelListParse{Models: []whisperModel{{ID: "ggml-base.en"}}},
+			want:   "go-whisper",
+		},
+		{
+			name:   "ggml ids without header",
+			parsed: modelListParse{Models: []whisperModel{{ID: "ggml-small.en"}}},
+			want:   "go-whisper",
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := detectWhisperEngine(tc.server, tc.parsed); got != tc.want {
+				t.Errorf("detectWhisperEngine = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestTranscriptionStatus_FasterWhisperEngine(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/whisper/model" {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`[{"id":"small.en","object":"model","path":"faster-whisper","owned_by":"faster-whisper"}]`))
+	}))
+	defer srv.Close()
+
+	o, q := newTestOperations(t, "")
+	pointAtWhisper(t, q, srv.URL)
+	_ = q.UpsertSetting(context.Background(), db.UpsertSettingParams{Key: "transcriptionModel", Value: "ggml-base"})
+
+	res, err := o.TranscriptionStatus(context.Background(), nil, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := res.(map[string]any)
+	if got["connected"] != true || got["engine"] != "faster-whisper" || got["sidecarModel"] != "small.en" {
+		t.Errorf("status = %v", got)
+	}
+	if got["canManageModels"] != false {
+		t.Errorf("single-model faster-whisper front should not advertise manage: %v", got["canManageModels"])
+	}
+	if got["model"] != "ggml-base" {
+		t.Errorf("DB model should stay %q, got %v", "ggml-base", got["model"])
+	}
+
+	models, err := o.TranscriptionModels(context.Background(), nil, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := models.(map[string]any)
+	if m["engine"] != "faster-whisper" || m["canManageModels"] != false {
+		t.Errorf("models = %v", m)
 	}
 }

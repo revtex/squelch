@@ -7,7 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **faster-whisper as a first-class transcription engine.** Admin detects
+  go-whisper vs faster-whisper from the sidecar, shows the real engine and
+  live model in the Transcription banner, and switches the Models catalogue
+  to CT2 ids (`small.en`, …) when faster-whisper answers. A reference CPU
+  sidecar lives under `docker/faster-whisper` with
+  `docker-compose.faster-whisper.yml` for hosts without AVX. Sidecar URL
+  replaces the old go-whisper-only label; single-model fronts stay
+  select-only, while the in-repo image can download and delete CT2 models
+  from Admin.
+- **Keyword alerts after transcription.** Configure rules (patterns, optional
+  systems and talkgroups, cooldown) and targets (Slack, ESP-style display, or
+  generic JSON) under **Admin → Keyword alerts**. When a transcript is stored,
+  matching rules post to those targets so a separate Whisper sidecar is not
+  required for keyword matching. Rules and targets are included in
+  configuration backup and restore.
+
 ### Fixed
+
+- **Keyword alert cooldown of `0` means no cooldown.** Saving `0` used to be
+  rewritten to the 120s default (API create/update, restore import, and the
+  matcher). `0` is now stored and applied as no per-talkgroup cooldown; new
+  rules in Admin still default to 120s.
+- **Stuck queued transcriptions can be retried from the Jobs page.** Failed
+  and skipped calls already had a Retry button; a call that stayed
+  `queued` (for example after an enqueue was cancelled while Whisper was
+  busy) did not, even though the same retry operation works for it. Queued
+  jobs older than 15 minutes now show Retry, including in the bulk action,
+  so fresh waiting calls are left alone.
+- **Keyword alert "Try a transcript" finds matches on scoped rules.** Match
+  was sending system and talkgroup `0`, so rules limited to real systems or
+  talkgroups never matched in the admin dry-run. Pattern checks now ignore
+  scope when those ids are unset; live alerts still honour the scope.
 
 - **Transcription comes back by itself after a go-whisper outage.** If
   go-whisper did not answer when the server started, or when transcription

@@ -41,11 +41,14 @@ services:
       retries: 3
     restart: unless-stopped
 
-  # Transcription sidecar (go-whisper).
+  # Transcription sidecar (go-whisper by default).
   # Set transcriptionEnabled=true and transcriptionUrl=http://whisper:8081
-  # in Squelch admin settings.
+  # in Squelch admin settings (Admin → Transcription → Sidecar URL).
   #
-  # Default: CPU-only (most compatible). See GPU examples below.
+  # Default: CPU-only go-whisper. For hosts without AVX (or that prefer
+  # CTranslate2), use docker-compose.faster-whisper.yml instead:
+  #   docker compose -f docker-compose.yml -f docker-compose.faster-whisper.yml up -d whisper
+  # See GPU examples below for go-whisper accelerators.
   whisper:
     image: ghcr.io/mutablelogic/go-whisper
     volumes:

@@ -33,7 +33,7 @@ const KEYS: Record<keyof Draft, string> = {
 const LABELS: Record<keyof Draft, string> = {
   enabled: "Transcribe new calls",
   liveDisplay: "Show transcripts in the scanner",
-  url: "go-whisper URL",
+  url: "Sidecar URL",
   language: "Language",
   diarize: "Speaker turns",
   minSeconds: "Skip calls shorter than",
@@ -129,8 +129,14 @@ export default function SettingsTab({ status, onTest, testing, onSaved }: Settin
           <SettingRow
             wide
             htmlFor={`${id}-url`}
-            label="go-whisper URL"
-            hint="The sidecar's base URL, reachable from the server."
+            label="Sidecar URL"
+            hint={
+              status.engine === "faster-whisper"
+                ? "faster-whisper sidecar base URL, reachable from the server."
+                : status.engine === "go-whisper"
+                  ? "go-whisper sidecar base URL, reachable from the server."
+                  : "Whisper sidecar base URL (go-whisper or faster-whisper), reachable from the server."
+            }
             error={urlOk ? null : "Must start with http:// or https://"}
           >
             <div className="flex gap-2">

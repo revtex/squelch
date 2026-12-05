@@ -368,6 +368,28 @@ A webhook posts a message to a URL for every accepted call. Each one has a **lab
 
 ---
 
+## Keyword alerts
+
+**Keyword alerts** match text after a call is transcribed and post to URLs you choose. They are separate from **Forwarding** webhooks, which fire when the audio is accepted and have no transcript yet.
+
+The page has two tabs: **Rules** and **Targets**.
+
+### Rules
+
+A rule has a **label**, one or more **patterns** (one per line — digit forms like `413` and spoken forms like `four thirteen` both work), optional **systems** and **talkgroups** (none means all), a **cooldown** in seconds so the same talkgroup and rule do not fire again immediately (`0` means no cooldown; new rules default to 120), and an **Enabled** switch. **Try a transcript** checks patterns only (it ignores system and talkgroup scope) and does not send anything.
+
+### Targets
+
+A target has a **label**, a **type**, a **URL**, an optional secret, optional **rules** (none means every rule), and an **Enabled** switch.
+
+- **Slack** posts a markdown message to an incoming webhook URL.
+- **Display** posts JSON (`talkgroup`, `talkgroup_label`, `transcript`, `matched_terms`) with an `X-Alert-Token` header when a secret is set — the shape used by a Waveshare-style alert screen.
+- **Generic JSON** posts an `event: "keyword"` body with the call, rule and transcript fields.
+
+**Test** posts a sample alert so you can confirm the URL before a real match. Secrets are stored encrypted when an encryption key is configured, never shown again, and never sent to the browser.
+
+---
+
 ## Shared Links
 
 Lists every call a listener has shared by link, newest first: the talkgroup and system, when the call was recorded and how long it is, who shared it and when, how many times the public page has been opened, and when the link expires. Expired links are dimmed and labelled. Search by talkgroup, system or user, and filter to **Active** or **Expired**.
@@ -380,9 +402,9 @@ Revoking a link makes the call eligible for normal pruning again. Whether links 
 
 ## Transcription
 
-Turns recordings into text with a separate [go-whisper](https://github.com/mutablelogic/go-whisper) sidecar; see the [Deployment Guide](deployment-guide.md#transcription-optional) for running one. Transcripts show under the scanner display and in the call search.
+Turns recordings into text with a separate Whisper sidecar — [go-whisper](https://github.com/mutablelogic/go-whisper) (whisper.cpp) or **faster-whisper** (CTranslate2). See the [Deployment Guide](deployment-guide.md#transcription-optional) for running either. Transcripts show under the scanner display and in the call search.
 
-The banner at the top says whether the sidecar answers, its version when it reports one, the model in use and how many workers are running; when it does not answer, it says why in a sentence (nothing listening, name does not resolve, no answer in five seconds). Transcription stays on while the sidecar is down: new calls wait in the queue, Squelch asks the sidecar every 30 seconds whether it is back, and the waiting calls go out by themselves once it answers. **Test connection** tries it again and writes the result to the audit trail. Four tiles follow: the **queue** (with whether it is growing and roughly how far behind), calls **transcribed in 24 hours** as a share of all calls, the **average time per call** with its range, and **failures in 24 hours** with a link to them.
+The banner at the top says whether the sidecar answers, which engine it is (`go-whisper` or `faster-whisper`), its version when it reports one, the live model, and how many workers are running; when it does not answer, it says why in a sentence (nothing listening, name does not resolve, no answer in five seconds). Transcription stays on while the sidecar is down: new calls wait in the queue, Squelch asks the sidecar every 30 seconds whether it is back, and the waiting calls go out by themselves once it answers. **Test connection** tries it again and writes the result to the audit trail. Four tiles follow: the **queue** (with whether it is growing and roughly how far behind), calls **transcribed in 24 hours** as a share of all calls, the **average time per call** with its range, and **failures in 24 hours** with a link to them.
 
 ### Settings
 
@@ -392,14 +414,14 @@ Each setting has its name and help on the left and its control on the right. Eve
 | ------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | Transcribe new calls            | Off pauses the queue; nothing is lost.                                                                    |
 | Show transcripts in the scanner | Listeners see the text under the display while a call plays.                                              |
-| go-whisper URL                  | The sidecar's base URL, reachable from the server (default `http://localhost:8081`). **Test** tries it.   |
+| Sidecar URL                     | The whisper sidecar's base URL, reachable from the server (default `http://localhost:8081`). **Test** tries it. Works for go-whisper and faster-whisper. |
 | Language                        | The language to expect, or auto-detect, which costs a little time per call.                               |
-| Speaker turns                   | Splits the text by speaker. Needs a tinydiarize (`tdrz`) model; the switch is off until one is in use.    |
+| Speaker turns                   | Splits the text by speaker. Needs a tinydiarize (`tdrz`) go-whisper model; the switch is off until one is in use. Not available on faster-whisper. |
 | Skip calls shorter than         | Calls under this length are not sent, saving queue time on key-ups. 0 sends every call.                   |
 
 ### Models
 
-Every whisper.cpp model, with its size, relative speed and whether it marks speaker turns, so you can choose before downloading. **Download** starts a download on the sidecar, and the row shows **downloading** with the percentage and a progress bar; it continues if you leave the page, and **Cancel** stops it. **Use** makes a downloaded model the active one. **Delete** removes a model from the sidecar after asking; the model in use cannot be deleted while transcription is on.
+The catalogue matches the connected engine: ggml whisper.cpp models for go-whisper, CT2 ids (`small.en`, …) for faster-whisper. Each row shows size, relative speed and whether it marks speaker turns. **Download** starts a download on sidecars that support it (go-whisper and the in-repo faster-whisper image); the row shows **downloading** with the percentage and a progress bar; it continues if you leave the page, and **Cancel** stops it. Single-model faster-whisper fronts that only advertise the loaded weights stay select-only — set `WHISPER_MODEL` on the container to change them. **Use** makes a model the active one in Squelch. **Delete** removes a model from the sidecar after asking when management is supported; the model in use cannot be deleted while transcription is on.
 
 ### Recent jobs
 

@@ -264,6 +264,70 @@ export interface WebhookSample {
   headers: Record<string, string>;
 }
 
+export type KeywordTargetType = "generic" | "slack" | "display";
+
+/** A transcript match rule for keyword alerts. */
+export interface AdminKeywordRule {
+  id: number;
+  label: string;
+  patternsJson: string;
+  systemsJson: string | null;
+  talkgroupsJson: string | null;
+  cooldownSec: number;
+  disabled: number;
+  order: number;
+  createdAt: number;
+}
+
+export interface AdminKeywordRuleInput {
+  label: string;
+  patternsJson: string;
+  systemsJson: string | null;
+  talkgroupsJson: string | null;
+  cooldownSec: number;
+  disabled: number;
+  order: number;
+}
+
+export interface AdminKeywordRuleUpdate extends AdminKeywordRuleInput {
+  id: number;
+}
+
+/** Where a keyword match is posted. */
+export interface AdminKeywordTarget {
+  id: number;
+  label: string;
+  type: KeywordTargetType;
+  url: string;
+  hasSecret: boolean;
+  rulesJson: string | null;
+  disabled: number;
+  order: number;
+  last: DeliveryResult | null;
+  lastOkAt: number | null;
+  sent24h: number;
+  failed24h: number;
+}
+
+export interface AdminKeywordTargetInput {
+  label: string;
+  type: KeywordTargetType;
+  url: string;
+  secret?: string;
+  clearSecret?: boolean;
+  rulesJson: string | null;
+  disabled: number;
+  order: number;
+}
+
+export interface AdminKeywordTargetUpdate extends AdminKeywordTargetInput {
+  id: number;
+}
+
+export interface KeywordAlertDryRunResult {
+  matched: string[];
+}
+
 export interface AdminSetting {
   key: string;
   value: string;
@@ -625,6 +689,9 @@ export interface ServerDirectoryListResponse {
 
 // --- Transcription types ---
 
+/** Which ASR stack the transcription sidecar is running. */
+export type TranscriptionEngine = "go-whisper" | "faster-whisper" | "";
+
 export interface TranscriptionStatus {
   enabled: boolean;
   url: string;
@@ -634,10 +701,16 @@ export interface TranscriptionStatus {
   liveDisplay: boolean;
   /** Calls shorter than this are not sent; 0 sends everything. */
   minDurationMs: number;
-  /** Whether go-whisper answered just now. */
+  /** Whether the sidecar answered just now. */
   connected: boolean;
   /** From the sidecar's Server header, when it sends one. */
   version: string;
+  /** Detected engine: go-whisper, faster-whisper, or empty when unknown. */
+  engine: TranscriptionEngine;
+  /** Primary model id reported by the sidecar (may differ from settings). */
+  sidecarModel: string;
+  /** Whether Admin may download/delete models on this sidecar. */
+  canManageModels: boolean;
   latencyMs: number;
   /** Why it is not connected, in a sentence; empty when it is. */
   error: string;
@@ -666,12 +739,18 @@ export interface ModelDownload {
 export interface TranscriptionModelsResponse {
   models: WhisperModel[];
   downloads: ModelDownload[];
+  engine?: TranscriptionEngine;
+  sidecarModel?: string;
+  canManageModels?: boolean;
 }
 
 export interface TranscriptionTestResult {
   ok: boolean;
   latencyMs: number;
   version: string;
+  engine?: TranscriptionEngine;
+  sidecarModel?: string;
+  canManageModels?: boolean;
   models: number;
   error: string;
 }
