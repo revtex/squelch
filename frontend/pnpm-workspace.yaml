@@ -1,0 +1,8 @@
+# pnpm settings for the frontend. Only settings live here: this is a single
+# package, not a workspace.
+
+# Don't resolve a version published less than 7 days ago (in minutes).
+# Poisoned releases are usually pulled within days, so a week's wait keeps
+# them out. To take a security fix sooner, install that one package with
+# --config.minimumReleaseAge=0 and say so in the commit.
+minimumReleaseAge: 10080

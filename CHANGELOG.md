@@ -68,6 +68,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in code Squelch reaches: GO-2026-6603, GO-2026-6610, GO-2026-6611,
   GO-2026-6612, GO-2026-6617 and GO-2026-7051. Its sibling libraries
   (`x/crypto`, `x/sys`, `x/term`, `x/text`, `x/tools`) move up with it.
+- **Updated React Router in the web app to fix two known vulnerabilities.**
+  `react-router` goes from 7.18.4 to 7.18.7 (GHSA-2rq8-3rm6-2w8f,
+  GHSA-qhgm-jj2j-75wj).
+- **Updated the frontend's build and test tools to clear 21 more advisories.**
+  None of these ship in Squelch itself; they run only while developing and
+  building it. `vite` 6.4.6, `vitest` 4.1.12, `typescript-eslint` 8.74.0
+  (which moves `minimatch` to 11), and through overrides `undici` 7.30.5,
+  `cross-spawn` 7.1.2 and `zod` 4.6.7. `pnpm audit` now reports none.
+- **The frontend no longer installs a package version less than a week
+  old.** Poisoned releases are usually pulled within days, so pnpm now skips
+  any version published in the last 7 days when it resolves dependencies.
 
 ## [3.1.0] — 2026-09-29
 
