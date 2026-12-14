@@ -1,14 +1,13 @@
 {
   "recorded": "2026-12-14",
   "measures": {
-    "loc>60": 47.7,
-    "loc>30": 63.6,
-    "loc>15": 81.3,
-    "cc>25": 28.0,
-    "cc>10": 48.8,
-    "cc>5": 67.7,
-    "params>6": 0.8,
-    "params>2": 18.9,
+    "loc>60": 46.3,
+    "loc>30": 62.2,
+    "loc>15": 80.7,
+    "cc>25": 26.6,
+    "cc>10": 47.4,
+    "cc>5": 66.4,
+    "params>2": 18.0,
     "duplication": 7.8
   },
   "long_files": {
@@ -16,7 +15,6 @@
     "backend/internal/admin/backup.go": 648,
     "backend/internal/admin/tgimport.go": 464,
     "backend/internal/admin/transcription_test.go": 455,
-    "backend/internal/admin/imports.go": 716,
     "backend/internal/admin/operations.go": 514,
     "backend/internal/admin/transcription.go": 818,
     "backend/internal/audio/transcriber_manager.go": 482,

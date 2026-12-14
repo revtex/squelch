@@ -25,12 +25,15 @@ The admin's business logic, independent of any transport. Every admin operation 
 - `downstreams.go`, `webhooks.go`: forwarding targets (create, update, delete, test) through `Forwarder`. `sealSecret` and `sealOptionalSecret` encrypt secrets for storage, and `WebhooksSample` shows a webhook's signed payload.
 - `exports.go`: `ExportConfig` (the configuration backup download), plus CSV exports of talkgroups, units, groups and tags.
 - `backup.go`: the backup file shape (`backupFile`), `checkBackupSecrets`, `BackupPreview` (a per-table diff by natural keys), `BackupCounts`, and pre-restore snapshots.
-- `imports.go`: `ImportConfig`, the restore (merge or replace), and `removeAbsent`.
+- `imports.go`: `ImportConfig`, the restore (merge or replace), as steps: `readRestore` (parse, secrets, transaction support), `prepareRestore` (the review count, the brokers as they were, the pre-restore snapshot), `applyRestore` (the transaction), `reloadAfterRestore` and `announceRestore` (events, audit line). Also the backup's flat row types and `restoredPassword`.
+- `restore.go`: `restore`, one restore inside its transaction: the old→new ID remaps and the rows to keep per table; `write` runs the table steps in link order. Settings, groups and tags (`labelKind`), Systems, Talkgroups, Units and brokers; `remapped` translates a file ID or drops the link.
+- `restore_access.go`: the restore steps for users, API keys, folder monitors, Downstreams and Webhooks.
+- `restore_remove.go`: `removeAbsent`, Replace's prune of each table the file carries (`removals`, in order), through the generic `prune`; `pruneSystems` counts what a System's cascade takes.
 - `backup_tr.go`: Trunk Recorder brokers in a backup, and `TRInstanceSync`, which reconnects them after a restore.
 - `transcription.go`: go-whisper status and test; model list, download, cancel and delete; the job list; retry; stats. Also `TranscriptionJobRecorder` (writes the `transcription_jobs` rows), `ApplyTranscriptionMinDuration` and `PruneTranscriptionJobs`.
 - `transcription_recovery.go`: `TranscriptionRecovery`, which hands back Calls a restart left queued and retries Calls that failed because go-whisper could not be reached.
 - `logs.go`: `LogsAudit` (the audit trail), `AuditRetentionDays`, `PruneAuditTrail`.
-- `*_test.go`: internal (`package admin`), run against an in-memory database. `newTestOperations` in `settings_test.go` is the shared fixture; `whisperStub` in `transcription_test.go` stands in for go-whisper.
+- `*_test.go`: internal (`package admin`), run against an in-memory database. `restore_golden_test.go` restores one backup in six scenarios and checks every table, result, reload, event and audit line against `testdata/restore_golden.json`; regenerate it with `-update-golden` only for a change meant to be seen. `newTestOperations` in `settings_test.go` is the shared fixture; `whisperStub` in `transcription_test.go` stands in for go-whisper.
 
 ## Local Contracts
 
@@ -52,7 +55,7 @@ The admin's business logic, independent of any transport. Every admin operation 
 ## Work Guidance
 
 - A new admin operation goes here and is registered under its wire name in `internal/ws/admin_router.go`. Settle the request and response shape first (`CONVENTIONS.md` § Change ordering).
-- `backup.go`, `imports.go`, `operations.go`, `tgimport.go`, `transcription.go` and `transcription_test.go` are over the 450-line limit and are listed in `scripts/quality-baseline.json`. Don't grow them: put new work in a new file and list it under Ownership.
+- `backup.go`, `operations.go`, `tgimport.go`, `transcription.go` and `transcription_test.go` are over the 450-line limit and are listed in `scripts/quality-baseline.json`. Don't grow them: put new work in a new file and list it under Ownership.
 - Tests build `Operations` with `newTestOperations(t, encryptionKey)` and seed rows through `db.Queries`.
 
 ## Verification
