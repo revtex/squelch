@@ -66,8 +66,6 @@ also lists the ones still to be written. Known debt against this table:
   It was added when Squelch adopted the standard, which has a formatter for every language;
   ESLint has no formatting rules here, so the two don't overlap. The first run reformatted
   187 files and changed no code.
-- **`scripts/architecture.py` can't see Squelch's imports yet.** It reads Go imports only
-  when `go.mod` is at the project root (Squelch's is in `backend/`), and TypeScript imports
-  only when they're relative (Squelch's use the `@/` alias). Until the starter handles both,
-  it checks that every file belongs to a component, but not the Depends on column, which was
-  written from `go list` and the `@/` imports.
+- **No per-user install** ([ADR 0016](adr/0016-installs-are-system-wide.md)). The standard's
+  no-admin install rule doesn't apply: Squelch installs system-wide, as the container or with
+  `squelch setup`.
