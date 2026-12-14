@@ -36,7 +36,7 @@ Working without it, install these yourself:
 | [`golang-migrate`](https://github.com/golang-migrate/migrate) | Applying migrations |
 | [`swag`](https://github.com/swaggo/swag) | Generating the Swagger docs — install `v1.16.4`, matching `backend/go.mod` and CI. Never `@latest`; CI fails the build if it finds one. |
 | [`air`](https://github.com/air-verse/air) | Go hot-reload during development |
-| [`golangci-lint`](https://golangci-lint.run) | Go linting |
+| [`golangci-lint`](https://golangci-lint.run) v2 | Go linting (`backend/.golangci.yml` is in the v2 format) |
 
 Then:
 
