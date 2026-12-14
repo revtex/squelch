@@ -7,6 +7,7 @@ out. Languages without a reader here are listed by `READ` so the report can say 
 
 import ast
 import functools
+import json
 import pathlib
 import re
 
@@ -16,13 +17,23 @@ import quality_braces
 ROOT = quality.ROOT
 JS_EXTS = [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".mts", ".cts", ".svelte", ".vue"]
 JS_IMPORT = re.compile(
-    r"""(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*|\bexport\s[^;'"]*?from\s*)(['"])(\.{1,2}/[^'"]*)\1"""
+    r"""(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*|\bexport\s[^;'"]*?from\s*)(['"])([^'"]+)\1"""
 )
 GJS_IMPORT = re.compile(r"\bMe\.imports((?:\.\w+)+)")
 
 
 def first_existing(candidates):
     return next((c for c in candidates if c.exists()), None)
+
+
+def nearest(folder, has):
+    """The first folder from folder up to the project root for which has(folder) is true."""
+    for d in (folder, *folder.parents):
+        if has(d):
+            return d
+        if d == ROOT:
+            return None
+    return None
 
 
 def numbered(text, pattern):
@@ -216,9 +227,54 @@ def gjs_root(path):
     return next((d for d in path.parents if (d / "metadata.json").exists()), None)
 
 
+def js_config_aliases(config):
+    """[(pattern, target folders)] from one tsconfig/jsconfig's compilerOptions.paths."""
+    try:
+        text = re.sub(r",(\s*[}\]])", r"\1", quality_braces.strip(config.read_text(), keep_strings=True))
+        options = json.loads(text).get("compilerOptions") or {}
+    except (ValueError, OSError, AttributeError):
+        return []
+    base = config.parent / str(options.get("baseUrl", "."))
+    paths = options.get("paths") if isinstance(options.get("paths"), dict) else {}
+    return [(pattern, [base / t for t in targets if isinstance(t, str)])
+            for pattern, targets in paths.items() if pattern.count("*") <= 1 and isinstance(targets, list)]
+
+
+@functools.cache
+def js_aliases(folder):
+    """The path aliases of the tsconfig*.json and jsconfig.json files in the nearest folder that has any."""
+    home = nearest(folder, lambda d: any(d.glob("tsconfig*.json")) or (d / "jsconfig.json").exists())
+    configs = sorted(home.glob("tsconfig*.json")) + sorted(home.glob("jsconfig.json")) if home else []
+    return [alias for config in configs for alias in js_config_aliases(config)]
+
+
+def alias_match(pattern, spec):
+    """What the * in an alias pattern stands for in spec ("" for a pattern without one), or None."""
+    head, star, tail = pattern.partition("*")
+    if not star:
+        return "" if spec == pattern else None
+    fits = spec.startswith(head) and spec.endswith(tail) and len(spec) >= len(head) + len(tail)
+    return spec[len(head):len(spec) - len(tail)] if fits else None
+
+
+def js_alias_target(folder, spec):
+    """The project file an aliased import (such as @/lib/x with "@/*": ["./src/*"]) names."""
+    for pattern, targets in js_aliases(folder):
+        middle = alias_match(pattern, spec)
+        fulls = [] if middle is None else [pathlib.Path(str(t).replace("*", middle)) for t in targets]
+        hit = next(filter(None, (js_target(f.parent, "./" + f.name) for f in fulls)), None)
+        if hit:
+            return hit
+    return None
+
+
+def js_spec_target(folder, spec):
+    return js_target(folder, spec) if spec.startswith(("./", "../")) else js_alias_target(folder, spec)
+
+
 def js_uses(path):
     text = quality_braces.strip(path.read_text(), keep_strings=True)
-    out = [(line, js_target(path.parent, m.group(2))) for line, m in numbered(text, JS_IMPORT)]
+    out = [(line, js_spec_target(path.parent, m.group(2))) for line, m in numbered(text, JS_IMPORT)]
     root = gjs_root(path)
     if root:  # Cinnamon/GJS: Me.imports.lib.logic is lib/logic.js
         for line, m in numbered(text, GJS_IMPORT):
@@ -229,10 +285,11 @@ def js_uses(path):
 # ---- Go, C and C++ ------------------------------------------------------------------------
 
 @functools.cache
-def go_module():
-    mod = ROOT / "go.mod"
-    found = re.search(r"(?m)^module\s+(\S+)", mod.read_text()) if mod.exists() else None
-    return found.group(1) if found else None
+def go_module(folder):
+    """(module path, module folder) for the nearest go.mod at or above folder, or None."""
+    home = nearest(folder, lambda d: (d / "go.mod").is_file())
+    found = re.search(r"(?m)^module\s+(\S+)", (home / "go.mod").read_text()) if home else None
+    return (found.group(1), home) if found else None
 
 
 GO_IMPORT = re.compile(r'\bimport\s*(?:\([^)]*\)|[\w.]*\s*"[^"]*")')
@@ -240,14 +297,14 @@ GO_IMPORT = re.compile(r'\bimport\s*(?:\([^)]*\)|[\w.]*\s*"[^"]*")')
 
 def go_uses(path):
     """Project packages a Go file imports (import declarations only; comments are skipped)."""
-    module = go_module()
-    text = quality_braces.strip(path.read_text(), keep_strings=True) if module else ""
-    pattern = re.compile(r'"' + re.escape(module or "") + r'/([^"]+)"')
+    module, home = go_module(path.parent) or ("", None)
+    text = quality_braces.strip(path.read_text(), keep_strings=True) if home else ""
+    pattern = re.compile(r'"' + re.escape(module) + r'/([^"]+)"')
     out = []
     for block in GO_IMPORT.finditer(text):
         for m in pattern.finditer(text, block.start(), block.end()):
-            if (ROOT / m.group(1)).exists():
-                out.append((text.count("\n", 0, m.start()) + 1, ROOT / m.group(1)))
+            if (home / m.group(1)).exists():
+                out.append((text.count("\n", 0, m.start()) + 1, home / m.group(1)))
     return out
 
 

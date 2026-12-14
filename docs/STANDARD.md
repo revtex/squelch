@@ -103,7 +103,7 @@ Use [agent0ai/dox](https://github.com/agent0ai/dox), a hierarchy of `AGENTS.md` 
    - a dependency cycle
    - a table entry naming a path or component that doesn't exist
 
-   It reads imports in Rust, Python, Java, PowerShell, C# (`using` a namespace of another project), JavaScript, TypeScript, Svelte, Vue, GJS, Go, C and C++, and names any other language it couldn't read. SIG's architecture model also scores coupling, cohesion, data access and change history, but publishes no thresholds, so those are left to review; the report lists each component's uses for that.
+   It reads imports in Rust, Python, Java, PowerShell, C# (`using` a namespace of another project), JavaScript, TypeScript, Svelte, Vue and GJS (relative imports, and the `paths` aliases in the nearest folder's `tsconfig*.json` or `jsconfig.json`), Go (against the nearest `go.mod`, so a module in a subfolder works), C and C++, and names any other language it couldn't read. SIG's architecture model also scores coupling, cohesion, data access and change history, but publishes no thresholds, so those are left to review; the report lists each component's uses for that.
 5. **Changelog.** `scripts/changelog.py` checks `CHANGELOG.md`'s layout: Unreleased first, release headings and dates, newest first, only the six change types, and a link for every section once there are any. It can't tell whether a change was left out; the definition of done covers that.
 6. **Lint**, with warnings as errors, including the language's security rules where its linter has them.
 7. **Tests.**
