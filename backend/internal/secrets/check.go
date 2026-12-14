@@ -82,7 +82,7 @@ func CheckReadable(ctx context.Context, q Queries, encryptionKey string) error {
 		"    squelch-rekey -db <path to squelch.db> -apply     # re-encrypt\n\n"+
 		"It takes a backup before writing. If you are not upgrading, then\n"+
 		"SQUELCH_ENCRYPTION_KEY does not match the one these secrets were\n"+
-		"written with — check that before running anything.", ErrUnreadable, unreadable)
+		"written with — check that before running anything", ErrUnreadable, unreadable)
 }
 
 // readable reports whether value is either not encrypted at all or

@@ -346,7 +346,7 @@ func TestHandleListenerWSv1_BroadcastCallNew(t *testing.T) {
 		"audioType":   "audio/mp4",
 		"dateTime":    int64(1700000000),
 	}
-	hub.BroadcastCAL(payload, nil)
+	hub.BroadcastCAL(context.Background(), payload, nil)
 
 	got := readV1Frame(ctx, t, conn, 5*time.Second)
 	if got["type"] != TypeCallNew {

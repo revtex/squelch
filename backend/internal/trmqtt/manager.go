@@ -37,7 +37,6 @@ type Manager struct {
 
 	startCtx    context.Context
 	startCancel context.CancelFunc
-	startedWG   sync.WaitGroup
 
 	// Test hooks
 	clientFactory func(ClientConfig, *Snapshot, eventEmitter, Enricher) *Client
@@ -90,7 +89,7 @@ func (m *Manager) Start(ctx context.Context) error {
 		return fmt.Errorf("list enabled tr instances: %w", err)
 	}
 	for _, row := range rows {
-		if err := m.addInstance(startCtx, row); err != nil {
+		if err := m.addInstance(row); err != nil {
 			slog.Error("trmqtt: failed to start client",
 				"instance_id", row.ID, "label", row.Label, "error", err)
 		}
@@ -140,16 +139,16 @@ func (m *Manager) Add(ctx context.Context, id int64) error {
 		m.mu.Unlock()
 		return nil
 	}
-	startCtx := m.startCtx
+	started := m.startCtx != nil
 	m.mu.Unlock()
-	if startCtx == nil {
+	if !started {
 		return errors.New("trmqtt manager not started")
 	}
 	row, err := m.queries.GetTRInstance(ctx, id)
 	if err != nil {
 		return fmt.Errorf("get tr instance %d: %w", id, err)
 	}
-	return m.addInstance(startCtx, row)
+	return m.addInstance(row)
 }
 
 // Update tears down the existing client (if any) and starts a fresh one with
@@ -245,8 +244,16 @@ func (m *Manager) emit(ev Event) {
 }
 
 // addInstance constructs and starts a Client from a DB row. Caller holds no
-// locks.
-func (m *Manager) addInstance(ctx context.Context, row db.TrInstance) error {
+// locks. The client runs under the manager's lifetime context, not the
+// caller's: one added from an admin request must keep running after that
+// request ends, until the manager stops.
+func (m *Manager) addInstance(row db.TrInstance) error {
+	m.mu.Lock()
+	ctx := m.startCtx
+	m.mu.Unlock()
+	if ctx == nil {
+		return errors.New("trmqtt manager not started")
+	}
 	password, err := m.decryptPassword(row)
 	if err != nil {
 		return err

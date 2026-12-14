@@ -470,7 +470,7 @@ func serverReadError(t *testing.T, drop func(server, client *websocket.Conn)) er
 			return
 		}
 		serverConn <- c
-		_, _, err = c.Read(context.Background())
+		_, _, err = c.Read(r.Context())
 		readErr <- err
 	}))
 	defer srv.Close()

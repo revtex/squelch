@@ -63,8 +63,8 @@ func (c *capture) wait(t *testing.T, n int) {
 
 func TestService_SignsAndSendsTheCall(t *testing.T) {
 	q := newQueries(t)
-	cap := &capture{}
-	srv := httptest.NewServer(http.HandlerFunc(cap.handler))
+	rec := &capture{}
+	srv := httptest.NewServer(http.HandlerFunc(rec.handler))
 	t.Cleanup(srv.Close)
 	enc, err := auth.EncryptString("s3cret", "passphrase-passphrase-passphrase")
 	if err != nil {
@@ -82,16 +82,16 @@ func TestService_SignsAndSendsTheCall(t *testing.T) {
 	t.Cleanup(svc.Stop)
 
 	svc.Notify(downstream.CallEvent{CallID: 7, DateTime: 1000, SystemID: 1, System: 1, TalkgroupID: 3204, Talkgroup: 1, TalkgroupLabel: "FD Disp", SystemLabel: "County"})
-	cap.wait(t, 1)
+	rec.wait(t, 1)
 
 	var got CallPayload
-	if err := json.Unmarshal(cap.bodies[0], &got); err != nil {
+	if err := json.Unmarshal(rec.bodies[0], &got); err != nil {
 		t.Fatalf("payload: %v", err)
 	}
 	if got.Event != "call" || got.Call.ID != 7 || got.Call.Talkgroup.Label != "FD Disp" || got.Call.System.Label != "County" {
 		t.Fatalf("payload = %+v", got)
 	}
-	if h := cap.heads[0]; h.Get("X-Squelch-Event") != "call" || h.Get("X-Squelch-Signature") != Sign("s3cret", cap.bodies[0]) {
+	if h := rec.heads[0]; h.Get("X-Squelch-Event") != "call" || h.Get("X-Squelch-Signature") != Sign("s3cret", rec.bodies[0]) {
 		t.Fatalf("headers = %v", h)
 	}
 	deadline := time.Now().Add(2 * time.Second)
@@ -105,8 +105,8 @@ func TestService_SignsAndSendsTheCall(t *testing.T) {
 
 func TestService_FiltersBySystemAndRecordsFailures(t *testing.T) {
 	q := newQueries(t)
-	cap := &capture{status: http.StatusBadGateway}
-	srv := httptest.NewServer(http.HandlerFunc(cap.handler))
+	rec := &capture{status: http.StatusBadGateway}
+	srv := httptest.NewServer(http.HandlerFunc(rec.handler))
 	t.Cleanup(srv.Close)
 	if _, err := q.CreateWebhook(context.Background(), db.CreateWebhookParams{
 		Url: srv.URL, Type: TypeDiscord, SystemsJson: sql.NullString{String: "[5]", Valid: true},
@@ -127,12 +127,12 @@ func TestService_FiltersBySystemAndRecordsFailures(t *testing.T) {
 	if res.OK || res.Status != http.StatusBadGateway || res.Error == "" {
 		t.Fatalf("test result = %+v", res)
 	}
-	cap.wait(t, 1)
+	rec.wait(t, 1)
 	var msg map[string]any
-	if err := json.Unmarshal(cap.bodies[0], &msg); err != nil || msg["content"] == nil {
-		t.Fatalf("discord test body = %s", cap.bodies[0])
+	if err := json.Unmarshal(rec.bodies[0], &msg); err != nil || msg["content"] == nil {
+		t.Fatalf("discord test body = %s", rec.bodies[0])
 	}
-	if h := cap.heads[0]; h.Get("X-Squelch-Signature") != "" {
+	if h := rec.heads[0]; h.Get("X-Squelch-Signature") != "" {
 		t.Fatal("discord posts must not carry a Squelch signature")
 	}
 	wh, _ := q.GetWebhook(ctx, 1)

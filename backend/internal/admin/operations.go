@@ -358,14 +358,6 @@ func mapUser(u db.User) map[string]any {
 	}
 }
 
-func mapUsers(users []db.User) []map[string]any {
-	out := make([]map[string]any, len(users))
-	for i, u := range users {
-		out[i] = mapUser(u)
-	}
-	return out
-}
-
 func mapSystem(s db.System) map[string]any {
 	return map[string]any{
 		"id":                     s.ID,
@@ -376,14 +368,6 @@ func mapSystem(s db.System) map[string]any {
 		"led":                    nullStr(s.Led),
 		"order":                  s.Order,
 	}
-}
-
-func mapSystems(systems []db.System) []map[string]any {
-	out := make([]map[string]any, len(systems))
-	for i, s := range systems {
-		out[i] = mapSystem(s)
-	}
-	return out
 }
 
 func mapTalkgroup(t db.Talkgroup) map[string]any {
@@ -458,14 +442,6 @@ func mapAPIKey(k db.ApiKey) map[string]any {
 	}
 }
 
-func mapAPIKeys(keys []db.ApiKey) []map[string]any {
-	out := make([]map[string]any, len(keys))
-	for i, k := range keys {
-		out[i] = mapAPIKey(k)
-	}
-	return out
-}
-
 func mapDirMonitor(d db.Dirmonitor) map[string]any {
 	return map[string]any{
 		"id":          d.ID,
@@ -484,14 +460,6 @@ func mapDirMonitor(d db.Dirmonitor) map[string]any {
 	}
 }
 
-func mapDirMonitors(dms []db.Dirmonitor) []map[string]any {
-	out := make([]map[string]any, len(dms))
-	for i, d := range dms {
-		out[i] = mapDirMonitor(d)
-	}
-	return out
-}
-
 // sqlNullInt is a short name for the nullable integer columns the mappers read.
 type sqlNullInt = sql.NullInt64
 
@@ -507,14 +475,6 @@ func mapDownstream(d db.Downstream) map[string]any {
 	}
 }
 
-func mapDownstreams(ds []db.Downstream) []map[string]any {
-	out := make([]map[string]any, len(ds))
-	for i, d := range ds {
-		out[i] = mapDownstream(d)
-	}
-	return out
-}
-
 func mapWebhook(w db.Webhook) map[string]any {
 	return map[string]any{
 		"id":          w.ID,
@@ -526,14 +486,6 @@ func mapWebhook(w db.Webhook) map[string]any {
 		"disabled":    w.Disabled,
 		"order":       w.Order,
 	}
-}
-
-func mapWebhooks(ws []db.Webhook) []map[string]any {
-	out := make([]map[string]any, len(ws))
-	for i, w := range ws {
-		out[i] = mapWebhook(w)
-	}
-	return out
 }
 
 func mapSharedLink(r db.ListSharedLinksRow) map[string]any {

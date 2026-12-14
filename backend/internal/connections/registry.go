@@ -147,7 +147,7 @@ func (r *Registry) SetCountryLookup(fn func(netip.Addr) string) {
 // Add records a connection. close must end it through its own transport's
 // normal teardown, which is expected to call Remove. A zero ConnectedAt is
 // set to now and an empty ID is minted.
-func (r *Registry) Add(c Conn, close func()) string {
+func (r *Registry) Add(c Conn, closeFn func()) string {
 	if r == nil {
 		return c.ID
 	}
@@ -164,7 +164,7 @@ func (r *Registry) Add(c Conn, close func()) string {
 		c.Country = lookup(c.IP)
 	}
 	r.mu.Lock()
-	r.conns[c.ID] = &entry{conn: c, close: close}
+	r.conns[c.ID] = &entry{conn: c, close: closeFn}
 	r.changedLocked()
 	obs := r.observer
 	r.mu.Unlock()

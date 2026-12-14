@@ -501,7 +501,7 @@ func TestV1ErrorEnvelope_StreamsSuccessResponsesIncrementally(t *testing.T) {
 		_, _ = c.Writer.Write([]byte("second-chunk"))
 	})
 
-	w := httptest.NewRecorder()
+	w := newSyncRecorder()
 	req := httptest.NewRequest(http.MethodGet, "/stream", nil)
 
 	done := make(chan struct{})
@@ -512,13 +512,10 @@ func TestV1ErrorEnvelope_StreamsSuccessResponsesIncrementally(t *testing.T) {
 
 	// The first chunk must be visible while the handler is still running.
 	deadline := time.After(2 * time.Second)
-	for {
-		if strings.Contains(w.Body.String(), "first-chunk") {
-			break
-		}
+	for !strings.Contains(w.body(), "first-chunk") {
 		select {
 		case <-deadline:
-			t.Fatalf("no body reached the client while streaming; got %q", w.Body.String())
+			t.Fatalf("no body reached the client while streaming; got %q", w.body())
 		case <-time.After(5 * time.Millisecond):
 		}
 	}
@@ -526,11 +523,11 @@ func TestV1ErrorEnvelope_StreamsSuccessResponsesIncrementally(t *testing.T) {
 	close(released)
 	<-done
 
-	if got := w.Body.String(); got != "first-chunksecond-chunk" {
+	if got := w.body(); got != "first-chunksecond-chunk" {
 		t.Errorf("body = %q, want both chunks exactly once", got)
 	}
-	if w.Code != http.StatusOK {
-		t.Errorf("status = %d, want 200", w.Code)
+	if w.code() != http.StatusOK {
+		t.Errorf("status = %d, want 200", w.code())
 	}
 }
 

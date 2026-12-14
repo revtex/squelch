@@ -1,6 +1,7 @@
 package db
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"io/fs"
@@ -28,12 +29,15 @@ func Open(path string) (*sql.DB, error) {
 		return nil, fmt.Errorf("open sqlite %q: %w", path, err)
 	}
 
-	if err := sqlDB.Ping(); err != nil {
+	// Opening runs once at startup, before any request or shutdown context
+	// exists, so it works under its own background context.
+	ctx := context.Background()
+	if err := sqlDB.PingContext(ctx); err != nil {
 		sqlDB.Close()
 		return nil, fmt.Errorf("ping sqlite %q: %w", path, err)
 	}
 
-	if err := applyMigrations(sqlDB); err != nil {
+	if err := applyMigrations(ctx, sqlDB); err != nil {
 		sqlDB.Close()
 		return nil, fmt.Errorf("apply migrations: %w", err)
 	}
@@ -72,13 +76,13 @@ func restrictFileModes(path string) error {
 
 // applyMigrations creates the schema_migrations tracking table if needed and
 // applies any unapplied migration files from the embedded FS in order.
-func applyMigrations(db *sql.DB) error {
+func applyMigrations(ctx context.Context, db *sql.DB) error {
 	const createTracking = `
 CREATE TABLE IF NOT EXISTS schema_migrations (
     version    TEXT    PRIMARY KEY,
     applied_at INTEGER NOT NULL
 )`
-	if _, err := db.Exec(createTracking); err != nil {
+	if _, err := db.ExecContext(ctx, createTracking); err != nil {
 		return fmt.Errorf("create schema_migrations table: %w", err)
 	}
 
@@ -94,7 +98,7 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".sql") {
 			continue
 		}
-		if err := applyOne(db, entry.Name()); err != nil {
+		if err := applyOne(ctx, db, entry.Name()); err != nil {
 			return err
 		}
 	}
@@ -102,9 +106,9 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 }
 
 // applyOne applies a single migration file if it has not been recorded yet.
-func applyOne(db *sql.DB, name string) error {
+func applyOne(ctx context.Context, db *sql.DB, name string) error {
 	var count int
-	if err := db.QueryRow(
+	if err := db.QueryRowContext(ctx,
 		`SELECT COUNT(*) FROM schema_migrations WHERE version = ?`, name,
 	).Scan(&count); err != nil {
 		return fmt.Errorf("check migration %q: %w", name, err)
@@ -123,17 +127,17 @@ func applyOne(db *sql.DB, name string) error {
 		return nil
 	}
 
-	tx, err := db.Begin()
+	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("begin tx for migration %q: %w", name, err)
 	}
 
-	if _, err := tx.Exec(upSQL); err != nil {
+	if _, err := tx.ExecContext(ctx, upSQL); err != nil {
 		tx.Rollback() //nolint:errcheck
 		return fmt.Errorf("exec migration %q: %w", name, err)
 	}
 
-	if _, err := tx.Exec(
+	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)`,
 		name, time.Now().Unix(),
 	); err != nil {

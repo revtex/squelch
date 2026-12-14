@@ -527,7 +527,7 @@ func (h *Handler) PostCallUploadV1(c *gin.Context) {
 		}
 		if calMsg, err := ws.NewCALMessage(calPayload); err == nil {
 			_ = calMsg
-			h.hub.BroadcastCAL(calPayload, func(cl *ws.Client) bool {
+			h.hub.BroadcastCAL(ctx, calPayload, func(cl *ws.Client) bool {
 				return cl.CanReceive(system.ID, talkgroup.ID)
 			})
 		} else {

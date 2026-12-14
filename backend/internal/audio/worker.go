@@ -235,9 +235,10 @@ func CheckFFmpeg() bool {
 }
 
 // CheckLibFDKAAC reports whether the current ffmpeg build includes
-// libfdk_aac. Logs INFO when available and WARN when unavailable.
-func CheckLibFDKAAC() bool {
-	cmd := exec.Command("ffmpeg", "-hide_banner", "-encoders")
+// libfdk_aac. Logs INFO when available and WARN when unavailable. ctx
+// bounds the probe, so an ffmpeg that hangs cannot stall startup.
+func CheckLibFDKAAC(ctx context.Context) bool {
+	cmd := exec.CommandContext(ctx, "ffmpeg", "-hide_banner", "-encoders")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		slog.Warn("failed to inspect ffmpeg encoders for libfdk_aac", "error", err)

@@ -146,16 +146,16 @@ func TestLegacyUsageStoreRingWrap(t *testing.T) {
 	store := middleware.NewLegacyUsageStore(nil)
 	// 4096 + 10 hits with rotating idents — only the last 4096 may aggregate.
 	const overflow = 10
-	const cap = 4096
-	for i := 0; i < cap+overflow; i++ {
+	const ringCap = 4096
+	for i := 0; i < ringCap+overflow; i++ {
 		store.Record("/api/calls", "GET", "k0", 200)
 	}
 	got := store.Aggregate24h()
 	if len(got) != 1 {
 		t.Fatalf("aggregate len = %d, want 1", len(got))
 	}
-	if got[0].Count != cap {
-		t.Errorf("aggregate count = %d, want %d (ring capacity)", got[0].Count, cap)
+	if got[0].Count != ringCap {
+		t.Errorf("aggregate count = %d, want %d (ring capacity)", got[0].Count, ringCap)
 	}
 }
 

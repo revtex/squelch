@@ -327,7 +327,8 @@ func (o *Operations) TranscriptionDownload(ctx context.Context, params json.RawM
 		downloads.Unlock()
 		return map[string]any{"started": false, "model": model}, nil
 	}
-	dlCtx, cancel := context.WithTimeout(context.Background(), 2*time.Hour)
+	// The download outlives the request that started it.
+	dlCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Hour)
 	d := &modelDownload{Model: model, cancel: cancel}
 	downloads.m[model] = d
 	downloads.Unlock()

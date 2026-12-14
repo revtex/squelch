@@ -18,6 +18,7 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 	"flag"
@@ -46,13 +47,13 @@ func (c candidate) ref() string {
 }
 
 func main() {
-	if err := run(); err != nil {
+	if err := run(context.Background()); err != nil {
 		fmt.Fprintf(os.Stderr, "\nsquelch-rekey: %v\n", err)
 		os.Exit(1)
 	}
 }
 
-func run() error {
+func run(ctx context.Context) error {
 	var (
 		dbPath   = flag.String("db", os.Getenv("SQUELCH_DB_FILE"), "path to squelch.db (or SQUELCH_DB_FILE)")
 		key      = flag.String("key", os.Getenv("SQUELCH_ENCRYPTION_KEY"), "encryption key (or SQUELCH_ENCRYPTION_KEY)")
@@ -71,7 +72,7 @@ func run() error {
 	// operator using the file pattern should not have to extract their
 	// key onto a command line to run this.
 	if *key == "" && *keyFile != "" {
-		data, err := os.ReadFile(*keyFile)
+		data, err := os.ReadFile(*keyFile) //nolint:gosec // G703: operator-supplied path; opening it is the point of this admin tool
 		if err != nil {
 			return fmt.Errorf("read encryption key file: %w", err)
 		}
@@ -84,9 +85,9 @@ func run() error {
 		return errors.New("no encryption key: pass -key or -key-file, or set\n" +
 			"SQUELCH_ENCRYPTION_KEY or SQUELCH_ENCRYPTION_KEY_FILE.\n\n" +
 			"This is the same key the server runs with. Without it the secrets\n" +
-			"cannot be read, and this tool cannot help you.")
+			"cannot be read, and this tool cannot help you")
 	}
-	if _, err := os.Stat(*dbPath); err != nil {
+	if _, err := os.Stat(*dbPath); err != nil { //nolint:gosec // G703: operator-supplied path; opening it is the point of this admin tool
 		return fmt.Errorf("database not found: %w", err)
 	}
 
@@ -97,14 +98,14 @@ func run() error {
 	defer db.Close()
 
 	var integrity string
-	if err := db.QueryRow("PRAGMA integrity_check").Scan(&integrity); err != nil {
+	if err := db.QueryRowContext(ctx, "PRAGMA integrity_check").Scan(&integrity); err != nil {
 		return fmt.Errorf("integrity check: %w", err)
 	}
 	if integrity != "ok" {
 		return fmt.Errorf("integrity check failed (%s) — do not run this tool on a damaged database", integrity)
 	}
 
-	found, err := scan(db)
+	found, err := scan(ctx, db)
 	if err != nil {
 		return err
 	}
@@ -124,7 +125,7 @@ func run() error {
 			return fmt.Errorf("cannot decrypt %s with either the current or the pre-v3.0.0 scheme.\n\n"+
 				"That means the encryption key does not match this database, or the value is\n"+
 				"damaged. Nothing has been changed. Check SQUELCH_ENCRYPTION_KEY against the\n"+
-				"one the server was last running with.", c.ref())
+				"one the server was last running with", c.ref())
 		}
 	}
 
@@ -151,13 +152,13 @@ func run() error {
 		if path == "" {
 			path = fmt.Sprintf("%s.pre-rekey-%s", *dbPath, time.Now().UTC().Format("20060102T150405Z"))
 		}
-		if err := backupTo(db, path); err != nil {
+		if err := backupTo(ctx, db, path); err != nil {
 			return fmt.Errorf("backup: %w", err)
 		}
 		fmt.Printf("\nBackup written to %s\n", path)
 	}
 
-	if err := rewrite(db, pending, *key); err != nil {
+	if err := rewrite(ctx, db, pending, *key); err != nil {
 		return err
 	}
 	fmt.Printf("Re-encrypted %d value(s). Start the server normally.\n", len(pending))
@@ -170,60 +171,87 @@ func run() error {
 // Deliberately generic rather than a hard-coded list of the three places
 // secrets live today: a column added later would otherwise be missed
 // silently, and a missed secret is one that stops working.
-func scan(db *sql.DB) ([]candidate, error) {
-	rows, err := db.Query(`SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'`)
+func scan(ctx context.Context, db *sql.DB) ([]candidate, error) {
+	tables, err := listTables(ctx, db)
 	if err != nil {
-		return nil, fmt.Errorf("list tables: %w", err)
-	}
-	var tables []string
-	for rows.Next() {
-		var t string
-		if err := rows.Scan(&t); err != nil {
-			rows.Close()
-			return nil, err
-		}
-		tables = append(tables, t)
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
 		return nil, err
 	}
-
 	var found []candidate
 	for _, table := range tables {
-		cols, err := textColumns(db, table)
+		cols, err := textColumns(ctx, db, table)
 		if err != nil {
 			return nil, err
 		}
 		for _, col := range cols {
-			q := fmt.Sprintf(`SELECT rowid, %q FROM %q WHERE %q LIKE 'enc::%%'`, col, table, col)
-			cr, err := db.Query(q)
-			if err != nil {
-				// A WITHOUT ROWID table has no rowid; nothing Squelch
-				// stores secrets in is one, so skip rather than fail.
+			vals, err := encryptedValues(ctx, db, table, col)
+			if errors.Is(err, errNoRowid) {
 				continue
 			}
-			for cr.Next() {
-				c := candidate{table: table, column: col}
-				if err := cr.Scan(&c.rowid, &c.value); err != nil {
-					cr.Close()
-					return nil, err
-				}
-				found = append(found, c)
-			}
-			cr.Close()
-			if err := cr.Err(); err != nil {
+			if err != nil {
 				return nil, err
 			}
+			found = append(found, vals...)
 		}
 	}
 	return found, nil
 }
 
+// listTables returns the name of every user table.
+func listTables(ctx context.Context, db *sql.DB) ([]string, error) {
+	rows, err := db.QueryContext(ctx, `SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'`)
+	if err != nil {
+		return nil, fmt.Errorf("list tables: %w", err)
+	}
+	defer rows.Close()
+	var tables []string
+	for rows.Next() {
+		var t string
+		if err := rows.Scan(&t); err != nil {
+			return nil, err
+		}
+		tables = append(tables, t)
+	}
+	return tables, rows.Err()
+}
+
+// errNoRowid marks a table the rowid query can't read. A WITHOUT ROWID table
+// has no rowid; nothing Squelch stores secrets in is one, so scan skips it
+// rather than failing.
+var errNoRowid = errors.New("table has no rowid")
+
+// encryptedValues returns the "enc::" values in one column of one table.
+func encryptedValues(ctx context.Context, db *sql.DB, table, col string) ([]candidate, error) {
+	//nolint:gosec // G202: identifiers cannot be bound; these come from sqlite_master/table_info and are quoted by quoteIdent
+	q := "SELECT rowid, " + quoteIdent(col) + " FROM " + quoteIdent(table) +
+		" WHERE " + quoteIdent(col) + " LIKE 'enc::%'"
+	rows, err := db.QueryContext(ctx, q) //nolint:gosec // G701: see quoteIdent; no user input reaches q
+	if err != nil {
+		return nil, fmt.Errorf("%s.%s: %w (%w)", table, col, errNoRowid, err)
+	}
+	defer rows.Close()
+	var found []candidate
+	for rows.Next() {
+		c := candidate{table: table, column: col}
+		if err := rows.Scan(&c.rowid, &c.value); err != nil {
+			return nil, err
+		}
+		found = append(found, c)
+	}
+	return found, rows.Err()
+}
+
+// quoteIdent quotes a table or column name for SQLite. Identifiers cannot be
+// bound as parameters, so they are quoted instead: wrapped in double quotes,
+// with any double quote inside doubled. The names come from sqlite_master
+// and table_info, never from user input.
+func quoteIdent(name string) string {
+	return `"` + strings.ReplaceAll(name, `"`, `""`) + `"`
+}
+
 // textColumns returns the columns of table whose declared type can hold a
 // string. SQLite is loosely typed, so this is a filter, not a guarantee.
-func textColumns(db *sql.DB, table string) ([]string, error) {
-	rows, err := db.Query(fmt.Sprintf("PRAGMA table_info(%q)", table))
+func textColumns(ctx context.Context, db *sql.DB, table string) ([]string, error) {
+	rows, err := db.QueryContext(ctx, `SELECT name, type FROM pragma_table_info(?)`, table)
 	if err != nil {
 		return nil, fmt.Errorf("table_info %s: %w", table, err)
 	}
@@ -231,23 +259,22 @@ func textColumns(db *sql.DB, table string) ([]string, error) {
 
 	var cols []string
 	for rows.Next() {
-		var (
-			cid        int
-			name, typ  string
-			notNull    int
-			dflt       sql.NullString
-			primaryKey int
-		)
-		if err := rows.Scan(&cid, &name, &typ, &notNull, &dflt, &primaryKey); err != nil {
+		var name, typ string
+		if err := rows.Scan(&name, &typ); err != nil {
 			return nil, err
 		}
-		t := strings.ToUpper(typ)
-		if t == "" || strings.Contains(t, "CHAR") || strings.Contains(t, "TEXT") ||
-			strings.Contains(t, "CLOB") || strings.Contains(t, "BLOB") {
+		if holdsText(typ) {
 			cols = append(cols, name)
 		}
 	}
 	return cols, rows.Err()
+}
+
+// holdsText reports whether a declared SQLite column type can hold a string.
+func holdsText(declared string) bool {
+	t := strings.ToUpper(declared)
+	return t == "" || strings.Contains(t, "CHAR") || strings.Contains(t, "TEXT") ||
+		strings.Contains(t, "CLOB") || strings.Contains(t, "BLOB")
 }
 
 // decryptsWith reports whether fn can read value under passphrase.
@@ -259,24 +286,22 @@ func decryptsWith(fn func(string, string) (string, error), value, passphrase str
 // backupTo writes a consistent copy of the database, WAL included.
 // VACUUM INTO is used rather than copying the file: it produces a single
 // clean database even while a -wal and -shm exist beside the original.
-func backupTo(db *sql.DB, path string) error {
-	if _, err := os.Stat(path); err == nil {
+func backupTo(ctx context.Context, db *sql.DB, path string) error {
+	if _, err := os.Stat(path); err == nil { //nolint:gosec // G703: operator-supplied path; opening it is the point of this admin tool
 		return fmt.Errorf("%s already exists — refusing to overwrite a backup", path)
 	}
-	if dir := filepath.Dir(path); dir != "" {
-		if err := os.MkdirAll(dir, 0o755); err != nil {
-			return err
-		}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil { //nolint:gosec // G703: operator-supplied path; opening it is the point of this admin tool
+		return err
 	}
-	_, err := db.Exec(fmt.Sprintf("VACUUM INTO %q", path))
+	_, err := db.ExecContext(ctx, "VACUUM INTO ?", path)
 	return err
 }
 
 // rewrite re-encrypts every pending value in one transaction. All of them
 // change or none do: a half-migrated database has no way to tell which
 // half is which.
-func rewrite(db *sql.DB, pending []candidate, passphrase string) error {
-	tx, err := db.Begin()
+func rewrite(ctx context.Context, db *sql.DB, pending []candidate, passphrase string) error {
+	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("begin: %w", err)
 	}
@@ -291,8 +316,9 @@ func rewrite(db *sql.DB, pending []candidate, passphrase string) error {
 		if err != nil {
 			return fmt.Errorf("encrypt %s: %w", c.ref(), err)
 		}
-		q := fmt.Sprintf(`UPDATE %q SET %q = ? WHERE rowid = ?`, c.table, c.column)
-		if _, err := tx.Exec(q, enc, c.rowid); err != nil {
+		//nolint:gosec // G202: identifiers cannot be bound; these come from sqlite_master/table_info and are quoted by quoteIdent
+		q := "UPDATE " + quoteIdent(c.table) + " SET " + quoteIdent(c.column) + " = ? WHERE rowid = ?"
+		if _, err := tx.ExecContext(ctx, q, enc, c.rowid); err != nil {
 			return fmt.Errorf("update %s: %w", c.ref(), err)
 		}
 	}

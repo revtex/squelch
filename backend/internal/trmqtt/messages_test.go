@@ -2,6 +2,7 @@ package trmqtt
 
 import (
 	"bytes"
+	"errors"
 	"strings"
 	"testing"
 )
@@ -84,7 +85,7 @@ func TestDecode_UnknownFieldsTolerated(t *testing.T) {
 
 func TestDecode_OversizeRejected(t *testing.T) {
 	big := bytes.Repeat([]byte("a"), MaxPayloadBytes+1)
-	if err := decode(big, &RatesFrame{}); err != ErrOversize {
+	if err := decode(big, &RatesFrame{}); !errors.Is(err, ErrOversize) {
 		t.Fatalf("want ErrOversize, got %v", err)
 	}
 }

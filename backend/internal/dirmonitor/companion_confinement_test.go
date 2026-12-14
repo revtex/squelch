@@ -87,11 +87,11 @@ func TestHandleFile_InDirectorySymlinkSiblingAccepted(t *testing.T) {
 	if err := os.Mkdir(sub, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	real := filepath.Join(sub, "audio.mp3")
-	if err := os.Rename(audioPath, real); err != nil {
+	target := filepath.Join(sub, "audio.mp3")
+	if err := os.Rename(audioPath, target); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Symlink(real, audioPath); err != nil {
+	if err := os.Symlink(target, audioPath); err != nil {
 		t.Skipf("symlinks not supported: %v", err)
 	}
 

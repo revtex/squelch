@@ -99,7 +99,7 @@ func TestScanFindsEveryEncryptedColumn(t *testing.T) {
 	mustExec(t, db, `INSERT INTO tr_instances VALUES (1, ?)`, pw)
 	mustExec(t, db, `INSERT INTO calls VALUES (1, 'not a secret')`)
 
-	found, err := scan(db)
+	found, err := scan(t.Context(), db)
 	if err != nil {
 		t.Fatalf("scan: %v", err)
 	}
@@ -119,11 +119,11 @@ func TestRewriteMigratesAndIsIdempotent(t *testing.T) {
 	const secret = "jwt-secret-value"
 	mustExec(t, db, `INSERT INTO settings VALUES ('jwtSecret', ?)`, encryptLegacy(t, secret))
 
-	found, err := scan(db)
+	found, err := scan(t.Context(), db)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := rewrite(db, found, testPass); err != nil {
+	if err := rewrite(t.Context(), db, found, testPass); err != nil {
 		t.Fatalf("rewrite: %v", err)
 	}
 
@@ -145,7 +145,7 @@ func TestRewriteMigratesAndIsIdempotent(t *testing.T) {
 	}
 
 	// A second pass must find nothing left to do.
-	again, err := scan(db)
+	again, err := scan(t.Context(), db)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -167,7 +167,7 @@ func TestRewriteIsAllOrNothing(t *testing.T) {
 		{table: "settings", column: "value", rowid: 1, value: good},
 		{table: "nope", column: "value", rowid: 1, value: good},
 	}
-	if err := rewrite(db, pending, testPass); err == nil {
+	if err := rewrite(t.Context(), db, pending, testPass); err == nil {
 		t.Fatal("expected rewrite to fail")
 	}
 
@@ -186,7 +186,7 @@ func TestBackupRefusesToOverwrite(t *testing.T) {
 	if err := os.WriteFile(path, []byte("existing"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := backupTo(db, path); err == nil {
+	if err := backupTo(t.Context(), db, path); err == nil {
 		t.Fatal("expected backupTo to refuse an existing file")
 	}
 }
@@ -195,7 +195,7 @@ func TestBackupIsReadable(t *testing.T) {
 	db, _ := newTestDB(t)
 	mustExec(t, db, `INSERT INTO settings VALUES ('branding', 'Squelch')`)
 	path := filepath.Join(t.TempDir(), "backup.db")
-	if err := backupTo(db, path); err != nil {
+	if err := backupTo(t.Context(), db, path); err != nil {
 		t.Fatalf("backupTo: %v", err)
 	}
 	cp, err := sql.Open("sqlite", path)
@@ -248,5 +248,34 @@ func TestKeyFileIsRead(t *testing.T) {
 	}
 	if hex.EncodeToString(a) != hex.EncodeToString(b) {
 		t.Error("key from file derives a different key than the same key inline")
+	}
+}
+
+// Table and column names are quoted as SQL identifiers, so a name holding a
+// double quote is still found and rewritten, and a WITHOUT ROWID table is
+// skipped rather than failing the scan.
+func TestScanAndRewriteQuoteOddNames(t *testing.T) {
+	db, _ := newTestDB(t)
+	mustExec(t, db, `CREATE TABLE "we""ird" ("se""cret" TEXT)`)
+	mustExec(t, db, `CREATE TABLE keyed (k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID`)
+	mustExec(t, db, `INSERT INTO "we""ird" VALUES (?)`, encryptLegacy(t, "odd-name-secret"))
+	mustExec(t, db, `INSERT INTO keyed VALUES ('a', 'enc::not-reachable')`)
+
+	found, err := scan(t.Context(), db)
+	if err != nil {
+		t.Fatalf("scan: %v", err)
+	}
+	if len(found) != 1 || found[0].table != `we"ird` || found[0].column != `se"cret` {
+		t.Fatalf("expected the one value in we\"ird.se\"cret, got %+v", found)
+	}
+	if err := rewrite(t.Context(), db, found, testPass); err != nil {
+		t.Fatalf("rewrite: %v", err)
+	}
+	var stored string
+	if err := db.QueryRow(`SELECT "se""cret" FROM "we""ird"`).Scan(&stored); err != nil {
+		t.Fatal(err)
+	}
+	if plain, err := auth.DecryptString(stored, testPass); err != nil || plain != "odd-name-secret" {
+		t.Fatalf("rewritten value = %q, %v; want it readable on the current scheme", plain, err)
 	}
 }

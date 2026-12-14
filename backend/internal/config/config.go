@@ -546,7 +546,7 @@ Run 'squelch help <command>' for details on a specific command.
 }
 
 // commandHelp maps command names to their detailed help text.
-var commandHelp = map[string]string{
+var commandHelp = map[string]string{ //nolint:gosec // G101: help text that mentions passwords, not a credential
 	"setup": `Usage: squelch setup [flags]
 
 Install Squelch as a system service. Creates config file, database

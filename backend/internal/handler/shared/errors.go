@@ -24,7 +24,7 @@ import (
 // envelope rewriter and the most common 4xx/5xx branches.
 const (
 	CodeValidationFailed   = "validation_failed"
-	CodeInvalidCredentials = "invalid_credentials"
+	CodeInvalidCredentials = "invalid_credentials" //nolint:gosec // G101: an error code, not a credential
 	CodeForbidden          = "forbidden"
 	CodeNotFound           = "not_found"
 	CodeCallNotFound       = "call_not_found"

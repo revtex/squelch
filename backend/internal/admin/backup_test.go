@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -106,7 +107,7 @@ func TestBackupPreview_RejectsWhatIsNotABackup(t *testing.T) {
 	for _, raw := range []string{`{"hello":"world"}`, `[]`, `{"mode":"sideways","systems":[]}`} {
 		if _, err := ops.BackupPreview(context.Background(), json.RawMessage(raw), 1); err == nil {
 			t.Errorf("BackupPreview(%s) accepted", raw)
-		} else if _, ok := err.(UserError); !ok {
+		} else if ue := UserError(""); !errors.As(err, &ue) {
 			t.Errorf("BackupPreview(%s) error %T, want a user error", raw, err)
 		}
 	}

@@ -180,7 +180,7 @@ func (h *Hub) broadcastBoth(legacy, v1 []byte, filter func(*Client) bool) {
 // spikeCount, talkerAlias, site, channel, decoder) are reused verbatim
 // inside the native call.new envelope. Also notifies admin clients so the
 // activity dashboard can refresh.
-func (h *Hub) BroadcastCAL(payload map[string]any, filter func(*Client) bool) {
+func (h *Hub) BroadcastCAL(ctx context.Context, payload map[string]any, filter func(*Client) bool) {
 	legacy, err := NewCALMessage(payload)
 	if err != nil {
 		slog.Error("ws: failed to build legacy CAL", "error", err)
@@ -197,7 +197,7 @@ func (h *Hub) BroadcastCAL(payload map[string]any, filter func(*Client) bool) {
 		return
 	}
 	h.broadcastBoth(legacy, v1, filter)
-	h.notifyCall(payload)
+	h.notifyCall(ctx, payload)
 	h.BroadcastAdminEvent("activity.updated", nil)
 }
 
@@ -249,7 +249,7 @@ func (h *Hub) SetCallNotifier(fn func(context.Context, int64)) {
 // notifyCall hands the call id to the registered sink, if any. Runs in its
 // own goroutine because the sink transcodes audio, which must never block
 // the WebSocket fan-out.
-func (h *Hub) notifyCall(payload map[string]any) {
+func (h *Hub) notifyCall(ctx context.Context, payload map[string]any) {
 	if h.callNotifier == nil {
 		return
 	}
@@ -267,7 +267,8 @@ func (h *Hub) notifyCall(payload map[string]any) {
 	if id <= 0 {
 		return
 	}
-	go h.callNotifier(context.Background(), id)
+	// The notifier runs on after the upload that triggered it returns.
+	go h.callNotifier(context.WithoutCancel(ctx), id)
 }
 
 // BroadcastCFG rebuilds the CFG message from the database and sends it to

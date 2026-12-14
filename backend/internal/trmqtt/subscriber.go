@@ -71,8 +71,8 @@ type topicSpec struct {
 // caller is responsible for not invoking handle on payloads larger than
 // MaxPayloadBytes (the Client wrapper enforces the cap and counts oversize).
 func (s *subscriber) handle(ctx context.Context, topic string, payload []byte) {
-	switch {
-	case topic == s.baseTopic+"/rates":
+	switch topic {
+	case s.baseTopic + "/rates":
 		var f RatesFrame
 		if !s.decodeAndCheck(topic, payload, &f, &f.frameCommon) {
 			return
@@ -80,7 +80,7 @@ func (s *subscriber) handle(ctx context.Context, topic string, payload []byte) {
 		s.snapshot.setRates(f)
 		s.out.emit(Event{Type: EventRates, InstanceID: s.instanceID, Label: s.label, Payload: f})
 
-	case topic == s.baseTopic+"/recorders":
+	case s.baseTopic + "/recorders":
 		var f RecordersFrame
 		if !s.decodeAndCheck(topic, payload, &f, &f.frameCommon) {
 			return
@@ -88,7 +88,7 @@ func (s *subscriber) handle(ctx context.Context, topic string, payload []byte) {
 		s.snapshot.setRecorders(f)
 		s.out.emit(Event{Type: EventRecorders, InstanceID: s.instanceID, Label: s.label, Payload: f})
 
-	case topic == s.baseTopic+"/calls_active":
+	case s.baseTopic + "/calls_active":
 		var f CallsActiveFrame
 		if !s.decodeAndCheck(topic, payload, &f, &f.frameCommon) {
 			return
@@ -96,21 +96,21 @@ func (s *subscriber) handle(ctx context.Context, topic string, payload []byte) {
 		s.snapshot.setCallsActive(f)
 		s.out.emit(Event{Type: EventCallsActive, InstanceID: s.instanceID, Label: s.label, Payload: f})
 
-	case topic == s.baseTopic+"/call_start":
+	case s.baseTopic + "/call_start":
 		var f CallStartFrame
 		if !s.decodeAndCheck(topic, payload, &f, &f.frameCommon) {
 			return
 		}
 		s.out.emit(Event{Type: EventCallStart, InstanceID: s.instanceID, Label: s.label, Payload: f})
 
-	case topic == s.baseTopic+"/call_end":
+	case s.baseTopic + "/call_end":
 		var f CallEndFrame
 		if !s.decodeAndCheck(topic, payload, &f, &f.frameCommon) {
 			return
 		}
 		s.out.emit(Event{Type: EventCallEnd, InstanceID: s.instanceID, Label: s.label, Payload: f})
 
-	case topic == s.baseTopic+"/system":
+	case s.baseTopic + "/system":
 		var f SystemFrame
 		if !s.decodeAndCheck(topic, payload, &f, &f.frameCommon) {
 			return
@@ -118,7 +118,7 @@ func (s *subscriber) handle(ctx context.Context, topic string, payload []byte) {
 		s.snapshot.mergeSystem(f)
 		s.out.emit(Event{Type: EventSystem, InstanceID: s.instanceID, Label: s.label, Payload: f})
 
-	case topic == s.baseTopic+"/systems":
+	case s.baseTopic + "/systems":
 		var f SystemsFrame
 		if !s.decodeAndCheck(topic, payload, &f, &f.frameCommon) {
 			return
@@ -126,7 +126,7 @@ func (s *subscriber) handle(ctx context.Context, topic string, payload []byte) {
 		s.snapshot.setSystems(f)
 		s.out.emit(Event{Type: EventSystems, InstanceID: s.instanceID, Label: s.label, Payload: f})
 
-	case topic == s.baseTopic+"/config":
+	case s.baseTopic + "/config":
 		var f ConfigFrame
 		if !s.decodeAndCheck(topic, payload, &f, &f.frameCommon) {
 			return
@@ -134,7 +134,7 @@ func (s *subscriber) handle(ctx context.Context, topic string, payload []byte) {
 		s.snapshot.setConfig(f)
 		s.out.emit(Event{Type: EventConfig, InstanceID: s.instanceID, Label: s.label, Payload: f})
 
-	case topic == s.baseTopic+"/trunk_recorder/status":
+	case s.baseTopic + "/trunk_recorder/status":
 		var f PluginStatusFrame
 		if !s.decodeAndCheck(topic, payload, &f, &f.frameCommon) {
 			return

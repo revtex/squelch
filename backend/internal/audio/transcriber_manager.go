@@ -203,9 +203,9 @@ func (m *TranscriberManager) admit(ctx context.Context, job TranscriptionJob) (p
 	if p == nil {
 		return nil, nil, false
 	}
-	if min := m.minDurationMs.Load(); !job.Force && min > 0 && job.DurationMs > 0 && job.DurationMs < min {
+	if minMs := m.minDurationMs.Load(); !job.Force && minMs > 0 && job.DurationMs > 0 && job.DurationMs < minMs {
 		if rec != nil {
-			rec.Skipped(ctx, job.CallID, p.Model(), fmt.Sprintf("shorter than %.1f s", float64(min)/1000))
+			rec.Skipped(ctx, job.CallID, p.Model(), fmt.Sprintf("shorter than %.1f s", float64(minMs)/1000))
 		}
 		return nil, nil, false
 	}

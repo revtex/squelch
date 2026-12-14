@@ -26,7 +26,7 @@ func TestConnect(ctx context.Context, cfg ClientConfig) error {
 	// the broker disconnect handshake.
 	defer func() {
 		go func() {
-			stopCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			stopCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 			defer cancel()
 			_ = c.Stop(stopCtx)
 		}()

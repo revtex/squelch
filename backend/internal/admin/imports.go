@@ -245,8 +245,7 @@ func (o *Operations) ImportConfig(ctx context.Context, params json.RawMessage, c
 		if err != nil {
 			return nil, fmt.Errorf("failed to look up restored talkgroup (system=%d tg=%d): %w", newSystemID, tg.TalkgroupID, err)
 		}
-		if lookupErr == nil {
-		} else {
+		if lookupErr != nil {
 			res.Created++
 		}
 		tgRemap[tg.ID] = row.ID

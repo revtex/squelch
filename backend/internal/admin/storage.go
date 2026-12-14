@@ -100,10 +100,9 @@ func (c *storageCache) measure(dir string, done chan struct{}) {
 	defer close(done)
 	var bytes, files int64
 	err := filepath.WalkDir(dir, func(_ string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return nil // a file that vanished mid-walk is not worth stopping for
-		}
-		if d.Type().IsRegular() {
+		// A file that vanished mid-walk (err != nil) is not worth stopping
+		// for: it is skipped and the walk goes on.
+		if err == nil && d.Type().IsRegular() {
 			if fi, err := d.Info(); err == nil {
 				bytes += fi.Size()
 				files++

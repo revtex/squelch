@@ -201,7 +201,7 @@ func TestTrustedAddressList(t *testing.T) {
 	if err != nil {
 		t.Fatalf("TrustedAddressList: %v", err)
 	}
-	var strs []string
+	strs := make([]string, 0, len(got))
 	for _, p := range got {
 		strs = append(strs, p.String())
 	}

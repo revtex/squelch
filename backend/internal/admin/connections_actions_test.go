@@ -106,7 +106,7 @@ func activeFamilies(t *testing.T, q *db.Queries, userID int64) []string {
 	if err != nil {
 		t.Fatalf("list sessions: %v", err)
 	}
-	var out []string
+	out := make([]string, 0, len(rows))
 	for _, r := range rows {
 		out = append(out, r.FamilyID)
 	}

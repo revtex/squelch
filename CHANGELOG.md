@@ -53,6 +53,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The Transcription page keeps up with a burst of failures.** The jobs list
   and stats refetched on every job event, hundreds of them when a batch
   fails together; they now refetch once the burst settles.
+- **`squelch-rekey` quotes names the way SQLite expects.** It quoted table
+  and column names with Go's string escaping rather than SQL's, so a name
+  holding a double quote was skipped without a word, and the backup path was
+  passed as a quoted identifier rather than a value. Names are now quoted as
+  SQL identifiers and the backup path is a bound parameter.
+- **A hung FFmpeg can no longer stall startup.** The check for the
+  `libfdk_aac` encoder now gives up after 10 seconds.
 
 ### Security
 

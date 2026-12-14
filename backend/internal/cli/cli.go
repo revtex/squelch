@@ -19,7 +19,7 @@ import (
 )
 
 // tokenFileName is the file in the user's home directory that stores the JWT.
-const tokenFileName = ".squelch-token"
+const tokenFileName = ".squelch-token" //nolint:gosec // G101: a file name, not a credential
 
 // Run checks os.Args for a CLI subcommand and executes it.
 // Returns true if a subcommand was handled (caller should exit), false otherwise.

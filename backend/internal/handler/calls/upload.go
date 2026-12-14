@@ -575,7 +575,7 @@ func (h *Handler) PostCallUpload(c *gin.Context) {
 			slog.Error("failed to build CAL message", "error", err)
 		} else {
 			_ = calMsg
-			h.hub.BroadcastCAL(calPayload, func(cl *ws.Client) bool {
+			h.hub.BroadcastCAL(ctx, calPayload, func(cl *ws.Client) bool {
 				return cl.CanReceive(system.ID, talkgroup.ID)
 			})
 			slog.Debug("call-upload: ws broadcast sent", "call_id", callID)

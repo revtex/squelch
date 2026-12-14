@@ -162,7 +162,9 @@ func (s *Service) runDirMonitor(ctx context.Context, dw db.Dirmonitor) {
 
 	if err != nil {
 		s.status.Stopped(dw.ID, err.Error())
-		_ = s.queries.CreateLog(context.Background(), db.CreateLogParams{
+		// ctx may already be cancelled (that is often why the monitor
+		// stopped), and the log line must still be written.
+		_ = s.queries.CreateLog(context.WithoutCancel(ctx), db.CreateLogParams{
 			DateTime: time.Now().Unix(),
 			Level:    "error",
 			Message:  fmt.Sprintf("Folder monitor %s stopped: %s", dw.Directory, err.Error()),
@@ -790,7 +792,7 @@ func (s *Service) ingestCall(ctx context.Context, dw db.Dirmonitor, parsed *Pars
 			slog.Error("dirmonitor: failed to build CAL message", "error", err)
 		} else {
 			_ = calMsg
-			s.hub.BroadcastCAL(calPayload, func(cl *ws.Client) bool {
+			s.hub.BroadcastCAL(ctx, calPayload, func(cl *ws.Client) bool {
 				return cl.CanReceive(system.ID, talkgroup.ID)
 			})
 		}
@@ -1033,11 +1035,11 @@ func openWithinDir(dir, path string) (*os.File, error) {
 	if err != nil {
 		return nil, err
 	}
-	real, err := filepath.EvalSymlinks(filepath.Clean(path))
+	resolved, err := filepath.EvalSymlinks(filepath.Clean(path))
 	if err != nil {
 		return nil, err
 	}
-	rel, err := filepath.Rel(base, real)
+	rel, err := filepath.Rel(base, resolved)
 	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) || filepath.IsAbs(rel) {
 		return nil, fmt.Errorf("%s resolves outside %s", path, dir)
 	}

@@ -722,7 +722,9 @@ func (p *program) run() {
 	hasFFmpeg := audio.CheckFFmpeg()
 	hasFDKAAC := false
 	if hasFFmpeg {
-		hasFDKAAC = audio.CheckLibFDKAAC()
+		probeCtx, cancelProbe := context.WithTimeout(context.Background(), 10*time.Second)
+		hasFDKAAC = audio.CheckLibFDKAAC(probeCtx)
+		cancelProbe()
 	}
 
 	persistedLogLevel := ""
@@ -1079,7 +1081,8 @@ func (p *program) run() {
 	sslEnabled := cfg.SSLAutoCert != "" || (cfg.SSLCert != "" && cfg.SSLKey != "")
 	if sslEnabled {
 		srv.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			http.Redirect(w, r, "https://"+r.Host+r.RequestURI, http.StatusMovedPermanently)
+			// G710: the plain-HTTP to HTTPS bounce; the Host header only redirects the sender's own request.
+			http.Redirect(w, r, "https://"+r.Host+r.RequestURI, http.StatusMovedPermanently) //nolint:gosec // G710: see above
 		})
 	}
 
