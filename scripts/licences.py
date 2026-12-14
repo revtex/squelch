@@ -33,6 +33,9 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import licences_names
+
 ALLOWED = {
     "0BSD", "Apache-2.0", "BlueOak-1.0.0", "BSD-2-Clause", "BSD-3-Clause", "BSL-1.0", "CC0-1.0",
     "CC-BY-4.0", "ISC", "MIT", "MIT-0", "MPL-2.0", "OFL-1.1", "PSF-2.0", "Python-2.0", "Unicode-3.0",
@@ -123,28 +126,57 @@ def npm_packages(folder):
 
 
 def python_packages(folder="."):
-    """(name, version, licence) for DIR/pyproject's dependencies and theirs, as installed here."""
+    """(name, version, licence) for DIR/pyproject's dependencies and theirs, as installed here,
+    following the requirements of every extra asked for (requests[socks] brings PySocks)."""
     import tomllib
-    from importlib import metadata
 
     pyproject = (ROOT / folder / "pyproject.toml").read_text()
-    wanted = tomllib.loads(pyproject)["project"].get("dependencies", [])
-    queue, seen, found = list(wanted), set(), []
+    queue = list(tomllib.loads(pyproject)["project"].get("dependencies", []))
+    seen, found = set(), {}
     while queue:
         requirement = queue.pop()
-        name = _req_name(requirement)
-        if name.lower() in seen:
+        name, extras = _req_name(requirement), _req_extras(requirement)
+        if (name.lower(), extras) in seen:
             continue
-        seen.add(name.lower())
-        try:
-            dist = metadata.distribution(name)
-        except metadata.PackageNotFoundError:
-            if ";" in requirement:  # only needed on other platforms or Python versions
-                continue
-            sys.exit(f"{name} is not installed: install the project first (.venv/bin/pip install -e .)")
-        found.append((name, dist.version, _python_licence(dist.metadata)))
-        queue += [r for r in dist.requires or [] if "extra ==" not in r]
-    return found
+        seen.add((name.lower(), extras))
+        dist = _python_dist(name, requirement)
+        if dist is not None:
+            found[name.lower()] = (name, dist.version, _python_licence(dist.metadata))
+            queue += _python_requires(dist, extras)
+    return list(found.values())
+
+
+def _python_dist(name, requirement):
+    """The installed distribution, or None for one only needed on other platforms or Pythons."""
+    from importlib import metadata
+
+    try:
+        return metadata.distribution(name)
+    except metadata.PackageNotFoundError:
+        if ";" in requirement:
+            return None
+        sys.exit(f"{name} is not installed: install the project first (.venv/bin/pip install -e .)")
+
+
+def _normal(name):
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def _req_extras(requirement):
+    """The extras a requirement asks for: requests[socks, security] gives {socks, security}."""
+    found = re.match(r"\s*[A-Za-z0-9._-]+\s*\[([^\]]*)\]", requirement)
+    return frozenset(_normal(e.strip()) for e in found.group(1).split(",") if e.strip()) if found else frozenset()
+
+
+def _python_requires(dist, extras):
+    """dist's own requirements, and those of the extras asked for."""
+    needed = []
+    for requirement in dist.requires or []:
+        marker = requirement.partition(";")[2]
+        wanted = {_normal(e) for e in re.findall(r"""\bextra\s*==\s*['"]([^'"]+)['"]""", marker)}
+        if not wanted or wanted & extras:
+            needed.append(requirement)
+    return needed
 
 
 def nuget_packages():
@@ -169,17 +201,7 @@ def _nuget_licence(name, version):
 
 
 GO_LIST = "{{with .Module}}{{if not .Main}}{{.Path}}\t{{.Version}}\t{{.Dir}}{{end}}{{end}}"
-# Phrases that identify a licence file's text, checked in order.
 MAIN_LICENCE = re.compile(r"(?i)(licen[cs]e|copying)(\.(md|txt|rst))?")
-LICENCE_TEXTS = [
-    ("GNU LESSER GENERAL PUBLIC LICENSE", "LGPL"), ("GNU AFFERO GENERAL PUBLIC LICENSE", "AGPL"),
-    ("GNU GENERAL PUBLIC LICENSE", "GPL"), ("Apache License", "Apache-2.0"),
-    ("Mozilla Public License", "MPL-2.0"), ("free and unencumbered software", "Unlicense"),
-    ("Permission is hereby granted, free of charge", "MIT"), ("Neither the name", "BSD-3-Clause"),
-    ("Redistribution and use in source and binary forms", "BSD-2-Clause"),
-    ("with or without fee is hereby granted, provided that", "ISC"),
-    ("with or without fee is hereby granted", "0BSD"),
-]
 
 
 def go_packages():
@@ -197,18 +219,7 @@ def _go_licence(path, folder):
     # The package's own licence file wins: notices for bundled code (LICENSE-3RD-PARTY) quote
     # other licences, which can name ones the package itself isn't under.
     own = [f for f in files if MAIN_LICENCE.fullmatch(f.name)]
-    text = " ".join(" ".join(f.read_text(errors="replace").split()) for f in own or files)
-    return next((spdx for phrase, spdx in LICENCE_TEXTS if phrase.lower() in text.lower()), None)
-
-
-# POM licence names are free text: the usual spellings, mapped to SPDX ids, checked in order.
-POM_LICENCES = [
-    (r"lesser|lgpl", "LGPL"), (r"affero|agpl", "AGPL"), (r"gnu general|\bgpl", "GPL"),
-    (r"apache", "Apache-2.0"), (r"\bmit\b", "MIT"), (r"eclipse distribution|\bedl\b", "BSD-3-Clause"),
-    (r"eclipse public license.*2|epl.?2", "EPL-2.0"), (r"eclipse public|\bepl\b", "EPL-1.0"),
-    (r"mozilla|mpl", "MPL-2.0"), (r"bsd.*(2|simplified|two)", "BSD-2-Clause"), (r"bsd", "BSD-3-Clause"),
-    (r"\bcddl\b", "CDDL-1.0"), (r"public domain|cc0", "CC0-1.0"), (r"unicode", "Unicode-3.0"),
-]
+    return licences_names.from_text(" ".join(" ".join(f.read_text(errors="replace").split()) for f in own or files))
 
 
 def gradle_packages():
@@ -231,8 +242,7 @@ def _pom_licence(group, name, version, depth=0):
     pom = re.sub(r"(?s)<!--.*?-->", "", poms[0].read_text(errors="replace"))
     licence = re.search(r"(?s)<licenses>.*?<name>([^<]+)</name>", pom)
     if licence:
-        text = licence.group(1).lower()
-        return next((spdx for pattern, spdx in POM_LICENCES if re.search(pattern, text)), licence.group(1).strip())
+        return licences_names.from_pom_name(licence.group(1))
     parent = re.search(r"(?s)<parent>.*?<groupId>([^<]+)</groupId>.*?<artifactId>([^<]+)</artifactId>"
                        r".*?<version>([^<]+)</version>", pom)
     return _pom_licence(*(x.strip() for x in parent.groups()), depth + 1) if parent and depth < 5 else None
@@ -253,7 +263,7 @@ def _powershell_licence(folder):
         return found
     manifests = sorted(pathlib.Path(folder).glob("*.psd1"))
     uri = re.search(r"LicenseUri\s*=\s*['\"]([^'\"]+)", manifests[0].read_text(errors="replace")) if manifests else None
-    return next((spdx for pattern, spdx in POM_LICENCES if re.search(pattern, uri.group(1).lower())), None) if uri else None
+    return licences_names.from_uri(uri.group(1)) if uri else None
 
 
 def _req_name(requirement):

@@ -6,13 +6,20 @@ on:
     - cron: "17 5 * * 1"
   workflow_dispatch:
 
-permissions:
-  packages: write
+# Nothing by default; the prune job adds what deleting versions needs.
+permissions: {}
+
+# One prune at a time; a second one waits rather than cutting the first off halfway.
+concurrency:
+  group: ghcr-cleanup
+  cancel-in-progress: false
 
 jobs:
   prune:
     name: Prune untagged / sha-only versions
     runs-on: ubuntu-latest
+    permissions:
+      packages: write # delete old versions of the squelch container image
     steps:
       - name: Delete untagged container versions
         uses: actions/delete-package-versions@e5bc658cc4c965c472efe991f8beea3981499c55 # v5.0.0

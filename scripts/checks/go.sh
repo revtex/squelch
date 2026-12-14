@@ -12,8 +12,14 @@ swagger() {
     }
     (cd backend && swag init -q -d cmd/server,internal/handler -g main.go --parseDependency --parseInternal -o docs)
 }
-format_check() { (cd backend && golangci-lint fmt --diff ./...); }
-lint() { swagger && (cd backend && golangci-lint run ./...); }
+need_linter() {
+    command -v golangci-lint >/dev/null || {
+        echo "golangci-lint is missing: install it (your package manager, or its release binary)." >&2
+        return 1
+    }
+}
+format_check() { need_linter && (cd backend && golangci-lint fmt --diff ./...); }
+lint() { need_linter && swagger && (cd backend && golangci-lint run ./...); }
 run_tests() { swagger && (cd backend && go test -race -count=1 ./...); }
 audit() {
     need_lockfile backend/go.sum "go mod tidy in backend/" || return 1
@@ -26,5 +32,28 @@ audit() {
     }
     swagger && (cd backend && govulncheck ./...)
 }
-# Per-edit lint (scripts/check.sh --loop): only problems new since the last commit.
-lint_files() { swagger && (cd backend && golangci-lint run --new-from-rev=HEAD ./...); }
+# Per-edit lint (scripts/check.sh --loop): only the packages of the changed Go files, so it stays
+# fast on a large module, and only problems new since the last commit. Paths are relative to
+# backend/, where golangci-lint runs.
+lint_files() {
+    set --
+    while IFS= read -r dir; do
+        # backend/ itself holds only tools.go, behind the tools build tag, so it has no package
+        # to lint; the full lint covers it.
+        case "$dir" in '' | .) continue ;; esac
+        if has_go_files "backend/${dir#./}"; then set -- "$@" "$dir"; fi
+    done <<EOF
+$(printf '%s\n' "$CHANGED_FILES" | grep '^backend/.*\.go$' | sed -e 's|^backend/|./|' -e 's|/[^/]*$||' | sort -u || true)
+EOF
+    [ $# -gt 0 ] || return 0
+    need_linter && swagger || return 1
+    if git rev-parse --verify -q HEAD >/dev/null 2>&1; then set -- --new-from-rev=HEAD "$@"; fi
+    (cd backend && golangci-lint run "$@")
+}
+has_go_files() {
+    [ -d "$1" ] || return 1
+    for f in "$1"/*.go; do
+        [ ! -f "$f" ] || return 0
+    done
+    return 1
+}

@@ -16,7 +16,7 @@
 # every file there runs, in name order.
 set -eu
 cd "$(dirname "$0")/.."
-LIMIT=450 # also in scripts/baseline.py and scripts/loop-check.sh
+LIMIT=450 # also in scripts/baseline.py, which loop-check.sh runs
 MODE="${1:-}"
 case "$MODE" in
     "" | --quick | --loop | --offline) ;;

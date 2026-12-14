@@ -34,24 +34,46 @@ def sections(lines):
 
 
 def release_key(match):
-    """Sort key: version numbers, then a pre-release before its release."""
+    """Sort key in SemVer order: version numbers, then a pre-release before its release."""
     major, minor, patch, pre = match.group(1, 2, 3, 4)
-    return (int(major), int(minor), int(patch), pre is None, pre or "")
+    return (int(major), int(minor), int(patch), pre is None, pre_release_key(pre or "-"))
+
+
+def pre_release_key(pre):
+    """SemVer pre-release order: dot-separated parts compared one by one, numbers by value and
+    below words, and fewer parts first when the rest are equal (rc.2 < rc.10 < rc.10.1)."""
+    return [(0, int(part), "") if part.isdigit() else (1, 0, part) for part in pre[1:].split(".")]
 
 
 def body_errors(n, heading, body):
-    errors, seen, current, filled = [], {}, None, set()
+    headings, filled = contents(body)
+    first = {}
+    for m, kind in headings:
+        first.setdefault(kind, m)
+    empty = [f"line {m}: '{t}' under {heading} is empty" for t, m in first.items() if t in TYPES and t not in filled]
+    return heading_errors(headings, heading) + empty
+
+
+def contents(body):
+    """(line number, type) for each ### heading in a section, and the types with entries under them."""
+    headings, filled, current = [], set(), None
     for m, line in body:
         if line.startswith("### "):
             current = line[4:].strip()
-            if current not in TYPES:
-                errors.append(f"line {m}: '{current}' isn't a change type ({', '.join(TYPES)})")
-            elif current in seen:
-                errors.append(f"line {m}: '{current}' appears twice under {heading}")
-            seen.setdefault(current, m)
+            headings.append((m, current))
         elif current and line.strip() and not LINK.match(line):
             filled.add(current)
-    errors += [f"line {m}: '{t}' under {heading} is empty" for t, m in seen.items() if t in TYPES and t not in filled]
+    return headings, filled
+
+
+def heading_errors(headings, heading):
+    errors, seen = [], set()
+    for m, kind in headings:
+        if kind not in TYPES:
+            errors.append(f"line {m}: '{kind}' isn't a change type ({', '.join(TYPES)})")
+        elif kind in seen:
+            errors.append(f"line {m}: '{kind}' appears twice under {heading}")
+        seen.add(kind)
     return errors
 
 

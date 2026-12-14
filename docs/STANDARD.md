@@ -47,12 +47,12 @@ Each new project carries a copy of this file in `docs/STANDARD.md`, so the proje
   - `docs/STANDARD.md`
   - `scripts/check.sh`, and `scripts/loop-check.sh` for the per-edit checks
   - `scripts/checks/<part>.sh` (each language's format, lint, test and audit commands)
-  - `scripts/quality.py`, `scripts/quality_braces.py` and `scripts/quality_changed.py`
+  - `scripts/quality.py`, with `scripts/quality_strip.py`, `scripts/quality_braces.py`, `scripts/quality_rust.py`, `scripts/quality_python.py` and `scripts/quality_changed.py`
   - `scripts/baseline.py`, and `scripts/quality-baseline.json` in a project that adopted the standard late
   - `scripts/changes.py` (what changed since the last commit, for the per-edit checks)
-  - `scripts/licences.py`
+  - `scripts/licences.py` and `scripts/licences_names.py`
   - `scripts/changelog.py`
-  - `scripts/rule_changes.py`
+  - `scripts/rule_changes.py` and `scripts/rule_changes_packages.py`
   - `scripts/trend.py`, and `docs/quality-trend.md` from the first release on
   - `scripts/architecture.py` and `scripts/architecture_imports.py`
   - `scripts/agent-check.sh`, run after every edit (`.claude/settings.json` wires it up for Claude Code)
@@ -96,7 +96,7 @@ Use [agent0ai/dox](https://github.com/agent0ai/dox), a hierarchy of `AGENTS.md` 
    | Unit interfacing (parameters) | ≥ 7: 0.7% · ≥ 5: 2.7% · ≥ 3: 13.8% |
    | Duplication (repeated 6-line blocks) | 4.6% of all code |
 
-   `quality.py` measures Rust, Python, JavaScript, TypeScript, Svelte, Vue, C, C++, Java, C# and Go itself. For other languages it uses [lizard](https://github.com/terryyin/lizard), if it is installed. If a language can't be measured, the gate fails rather than passing unmeasured code. It approximates SIG's Sigrid tool; it is not Sigrid. Sigrid also rates architecture, which section 3 covers.
+   `quality.py` measures Rust, Python, JavaScript, TypeScript, Svelte, Vue, C, C++, Java, C# and Go itself. For other languages it uses [lizard](https://github.com/terryyin/lizard), if it is installed. If a language can't be measured, or a file can't be read or parsed, the gate fails rather than passing unmeasured code. It leaves out generated code, git-ignored files, and `scripts/`, `docs/` and build output (`target/`, `dist/`, `build/` and the like) only at the project root or a package root, so a source folder named `build` deeper down is still measured. It approximates SIG's Sigrid tool; it is not Sigrid. Sigrid also rates architecture, which section 3 covers.
 4. **Architecture.** `scripts/architecture.py` reads each file's imports and fails on:
    - a source file that belongs to no component
    - a use between components that the table doesn't declare (it names the import)
@@ -113,7 +113,7 @@ Use [agent0ai/dox](https://github.com/agent0ai/dox), a hierarchy of `AGENTS.md` 
 
 Every package is code from a stranger that runs with the user's rights, at install time as well as at run time. Supply-chain attacks go through exactly this: in March 2026 a hijacked maintainer account published two Axios versions whose new dependency ran an install script that stole cloud keys, SSH keys and tokens, and the first machine was infected 89 seconds after release. Projects that installed only exact, locked versions were untouched. So:
 
-- **A new package needs the user's OK,** like any loosened rule: say what it is for, who maintains it, and why the standard library or code already in the project won't do. `scripts/rule_changes.py` lists every new package in `Cargo.toml`, `package.json`, `pyproject.toml`, `requirements*.txt`, `Directory.Packages.props`, `*.csproj`, `go.mod`, `gradle/libs.versions.toml`, `*.gradle.kts`, PowerShell module manifests (`*.psd1`) and the base images in a `Dockerfile`. Prefer a few well-known packages to many small ones.
+- **A new package needs the user's OK,** like any loosened rule: say what it is for, who maintains it, and why the standard library or code already in the project won't do. `scripts/rule_changes.py` lists every new package in `Cargo.toml`, `package.json`, `pyproject.toml`, `requirements*.txt`, `Directory.Packages.props`, `*.csproj`, `go.mod`, `gradle/libs.versions.toml`, `*.gradle.kts`, PowerShell module manifests (`*.psd1`), the base images in a `Dockerfile` (also `Dockerfile.*`, `*.Dockerfile`, `Containerfile` and `COPY --from`), images in a `compose.yaml`, and new package sources: `go.mod` `replace`, Cargo `[patch]`, and package indexes in `requirements*.txt`. Prefer a few well-known packages to many small ones.
 - **Lockfiles are committed** (`Cargo.lock`, `package-lock.json`, each .NET project's `packages.lock.json`, `go.sum`, each Gradle project's `gradle.lockfile`), and the checks fail without them. Checks and builds use exactly what is locked: `cargo … --locked`, `dotnet restore --locked-mode`, Go with `-mod=readonly`, Gradle with strict dependency locking, PowerShell modules pinned with `RequiredVersion` in the manifest (PowerShell has no lockfile), and `npm ci` rather than `npm install` on a fresh checkout.
 - **Exact versions.** npm packages are recorded with exact versions (`save-exact`), Python's runtime dependencies use `==`, and .NET package versions are exact ranges (`[1.2.3]`) in `Directory.Packages.props`, the only place versions are written. Update deliberately, one package at a time, reading what changed, never by a blanket `npm update`.
 - **npm, in each project's `.npmrc`:** dependency install scripts fail the install unless approved (`strict-allow-scripts`); a version must have been published at least 7 days ago (`min-release-age=7`), which is longer than poisoned releases usually last; and no dependencies straight from git. Approving an install script (`npm approve-scripts`) is a loosened rule. To install a security fix sooner, use `--min-release-age=0` for that one install and say so.
@@ -135,7 +135,7 @@ Every check has a legitimate way to let something through. An agent stuck on a f
 - a new third-party package, or an npm install script approved in `allowScripts`
 - recording the baseline again (`scripts/quality-baseline.json`)
 - a change to the checks: `scripts/`, the per-edit hook, `licences-allow.txt`, `quality-exclude.txt`, an ignored vulnerability
-- a change to lint, format or type-check settings
+- a change to lint, format or type-check settings, including a checker's ignore file (`.prettierignore` and the like), `.cargo/` flags, any Gradle build file, and warning settings in MSBuild files
 - a suppression in code (`#[allow(...)]`, `# noqa`, `eslint-disable`, `@ts-ignore` and the like)
 
 `scripts/check.sh` ends by listing every such change since the last commit (`scripts/rule_changes.py`), and its last line says when some are waiting for the user's OK.
@@ -158,7 +158,7 @@ Checks that run only at the end let mistakes pile up. Checks the agent gets back
 
 A project that predates the standard is usually over the limits, and fixing everything first is rarely worth it. Fix what you touch instead:
 
-1. Run the starter's `adopt.py PROJECT --with ADD-ONS`. It adds the standard's tools, checks, docs and per-edit hook, never overwrites the project's own files, and lists what is left to do by hand.
+1. Run the starter's `adopt.py PROJECT --with ADD-ONS`. It adds the standard's tools, checks, docs and per-edit hook, never loses one of the project's own files (a file of the same name that isn't one of the starter's versions is kept and listed), and lists what is left to do by hand, including what it found the checks will need.
 2. Write the Components table in `docs/architecture.md` from the code as it is, and record any use between components that ought not to be there under Decisions as debt to remove.
 3. With the user's OK, run `scripts/baseline.py --record` and commit `scripts/quality-baseline.json`. From then on the full checks fail only where the code got worse: a 4-star measure rising above its recorded share, or a new file over 450 lines.
 4. New and changed code meets the standard in full, through the per-edit checks.

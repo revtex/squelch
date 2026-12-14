@@ -13,14 +13,19 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same branch or pull request makes an older analysis pointless.
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   analyze:
     name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
     permissions:
-      actions: read
+      actions: read # CodeQL reads the workflow run it belongs to
       contents: read
-      security-events: write
+      security-events: write # upload the results to code scanning
 
     strategy:
       fail-fast: false

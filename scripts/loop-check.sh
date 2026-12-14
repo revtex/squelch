@@ -3,7 +3,8 @@
 # edit). They cover only what changed since the last commit, so they stay fast and stay
 # usable on a project that is already over the limits: what you touch must meet the standard,
 # and the rest waits until it is touched (docs/STANDARD.md section 5).
-#   - changed source files: at most 450 lines (one already over is a note, not a failure)
+#   - changed source files: at most 450 lines (scripts/baseline.py long-files --changed; one
+#     already over, under its old name if it was renamed, is a note, not a failure)
 #   - changed functions: the hard caps, ratcheted the same way (scripts/quality_changed.py)
 #   - new imports: allowed by docs/architecture.md (scripts/architecture.py --changed)
 #   - CHANGELOG.md, if it changed
@@ -12,45 +13,26 @@
 # get worse is listed as a note, not a failure.
 set -eu
 cd "$(dirname "$0")/.."
-LIMIT=450
 
 all_files() {
     find . \( -name '.?*' -o -name target -o -name node_modules -o -name vendor -o -name venv \
         -o -name dist -o -name build -o -name __pycache__ \) -prune -o -type f -print | sed 's|^\./||'
 }
 
-if git rev-parse --verify HEAD >/dev/null 2>&1; then
+# Paths as they are (core.quotePath=false), not quoted with octal escapes: src/café.py stays
+# src/café.py. --relative keeps them relative to the project folder.
+if git rev-parse --verify -q HEAD >/dev/null 2>&1; then
     CHANGED_FILES=$({
-        git diff --name-only HEAD
-        git ls-files --others --exclude-standard
+        git -c core.quotePath=false diff --name-only --relative HEAD
+        git -c core.quotePath=false ls-files --others --exclude-standard
     } | sort -u)
 else
     CHANGED_FILES=$(all_files)
 fi
 export CHANGED_FILES
 
-echo "== file length (changed files, max $LIMIT lines)"
-too_long=$(printf '%s\n' "$CHANGED_FILES" | while read -r f; do
-    case "$f" in
-        *.rs | *.py | *.go | *.c | *.h | *.cc | *.cpp | *.hpp | *.java | *.kt | *.cs | *.js | *.jsx | *.mjs | \
-            *.ts | *.tsx | *.swift | *.rb | *.php | *.lua | *.scala | *.svelte | *.vue | *.sh)
-            [ -f "$f" ] && n=$(wc -l <"$f") && [ "$n" -gt "$LIMIT" ] || continue
-            was=$(git show "HEAD:$f" 2>/dev/null | wc -l)
-            if [ "$was" -gt "$LIMIT" ]; then echo "note $n $f (was $was)"; else echo "$n $f"; fi
-            ;;
-    esac
-done || true)
-notes=$(printf '%s\n' "$too_long" | sed -n 's/^note //p')
-too_long=$(printf '%s\n' "$too_long" | grep -v '^note ' || true)
-if [ -n "$notes" ]; then
-    echo "Note: these files were already over $LIMIT lines (not blocking); put new code in new files:"
-    echo "$notes"
-fi
-if [ -n "$too_long" ]; then
-    echo "These files are over $LIMIT lines; split them by responsibility:"
-    echo "$too_long"
-    exit 1
-fi
+echo "== file length (changed source files, max 450 lines)"
+python3 -I scripts/baseline.py long-files --changed
 
 echo "== maintainability (changed functions)"
 python3 -I scripts/quality_changed.py

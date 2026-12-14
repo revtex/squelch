@@ -35,9 +35,9 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import architecture_imports  # noqa: E402
-import changes  # noqa: E402
-import quality  # noqa: E402
+import architecture_imports
+import changes
+import quality
 
 ROOT = quality.ROOT
 DOC = ROOT / "docs" / "architecture.md"
@@ -69,6 +69,10 @@ def parse_table(text):
     return None
 
 
+class TableError(ValueError):
+    """The Components table can't be read."""
+
+
 def table_rows(lines, head):
     col = {name: head.index(name) for name in ("component", "paths", "depends on")}
     table = {}
@@ -76,6 +80,9 @@ def table_rows(lines, head):
         if not line.lstrip().startswith("|"):
             break
         row = cells(line)
+        if len(row) <= max(col.values()):
+            raise TableError(f"the Components row '{line.strip()}' has {len(row)} cells, but the table has "
+                             f"{len(head)} columns: fill in every column (write 'nothing' for no dependencies)")
         deps = row[col["depends on"]]
         table[row[col["component"]].strip("`")] = {
             "paths": names_in(row[col["paths"]]),
@@ -165,28 +172,42 @@ def plural(n, word):
     return f"{n} {word}" + ("" if n == 1 else "s")
 
 
-def report(files, table, owner, found, listing):
+def report(view, listing):
+    """Prints each component's files and uses; view is (files, table, owner, found)."""
+    _, table, _, found = view
     print(f"{plural(len(table), 'component')}, {plural(len(found), 'use')} between them")
-    for name in table:
-        count = sum(1 for p in files if owner(p) == name)
-        uses = sorted(b for a, b in found if a == name)
-        used_by = sorted(a for a, b in found if b == name)
-        print(f"  {name}: {plural(count, 'file')}; uses {', '.join(uses) or 'nothing'}; "
-              f"used by {', '.join(used_by) or 'nothing'}")
-    for name, comp in table.items():
-        unused = [d for d in comp["deps"] if d in table and (name, d) not in found]
-        if unused:
-            print(f"  note: {name} lists {', '.join(unused)} but doesn't use it; drop it if that's settled")
-    unread = sorted({p.suffix for p in files if p.suffix.lower() not in architecture_imports.READ})
-    if unread:
-        print(f"  note: imports aren't read for {', '.join(unread)} files: check their dependencies by hand")
+    for line in [component_line(name, view) for name in table] + notes(view):
+        print(line)
     if listing:
         for (a, b), places in sorted(found.items()):
             print(f"  {a} -> {b}: " + ", ".join(f"{f}:{n}" for f, n in places))
 
 
-def summary(table, files, owner, found, errors):
+def component_line(name, view):
+    files, _, owner, found = view
+    count = sum(1 for p in files if owner(p) == name)
+    uses = ", ".join(sorted(b for a, b in found if a == name)) or "nothing"
+    used_by = ", ".join(sorted(a for a, b in found if b == name)) or "nothing"
+    return f"  {name}: {plural(count, 'file')}; uses {uses}; used by {used_by}"
+
+
+def notes(view):
+    """Dependencies listed but not used, and file types whose imports aren't read."""
+    files, table, _, found = view
+    out = []
+    for name, comp in table.items():
+        unused = [d for d in comp["deps"] if d in table and (name, d) not in found]
+        if unused:
+            out.append(f"  note: {name} lists {', '.join(unused)} but doesn't use it; drop it if that's settled")
+    unread = sorted({p.suffix for p in files if p.suffix.lower() not in architecture_imports.READ})
+    if unread:
+        out.append(f"  note: imports aren't read for {', '.join(unread)} files: check their dependencies by hand")
+    return out
+
+
+def summary(view, errors):
     """Numbers for the trend record: sizes in code lines, uses, and problems."""
+    files, table, owner, found = view
     sizes = {}
     for path in files:
         lines = sum(1 for x in path.read_text(errors="replace").splitlines() if x.strip())
@@ -198,12 +219,20 @@ def summary(table, files, owner, found, errors):
 
 
 def main():
-    listing = "--list" in sys.argv
-    table, files = read_table(), checked_files()
+    try:
+        table = read_table()
+    except TableError as error:
+        print(f"docs/architecture.md: {error}")
+        return 1
+    files = checked_files()
     if "--json" in sys.argv:
         return json_main(table, files)
     if "--changed" in sys.argv:
         return changed_main(table, files)
+    return check_main(table, files, "--list" in sys.argv)
+
+
+def check_main(table, files, listing):
     if table is None:
         if not files:
             print("No components declared yet (and no source files).")
@@ -215,7 +244,7 @@ def main():
     errors += [f"{f} belongs to no component: add its path to the table" for f in loose]
     found = edges(files, owner)
     errors += dependency_errors(found, table)
-    report(files, table, owner, found, listing)
+    report((files, table, owner, found), listing)
     for error in errors:
         print(error)
     if errors:
@@ -223,23 +252,33 @@ def main():
     return 1 if errors else 0
 
 
+def relative(path):
+    return path.relative_to(ROOT).as_posix()
+
+
 def changed_main(table, files):
     if table is None:
         print("No Components table in docs/architecture.md yet, so imports aren't checked.")
         return 0
     changed, owner = changes.changed_lines(), owner_of(table)
-    rel = lambda p: p.relative_to(ROOT).as_posix()  # noqa: E731
-    files = [p for p in files if changed is None or rel(p) in changed]
+    files = [p for p in files if changed is None or relative(p) in changed]
     errors = table_errors(table)
-    errors += [f"{rel(p)} belongs to no component: add its path to the table" for p in files if owner(p) is None]
-    for (a, b), places in sorted(edges(files, owner).items()):
-        new = [(f, n) for f, n in places if changes.touches(changed, f.as_posix(), n, n)]
-        if new and b not in table[a]["deps"]:
-            errors.append(f"{a} uses {b}, which its Depends on doesn't list ({new[0][0]}:{new[0][1]})")
+    errors += [f"{relative(p)} belongs to no component: add its path to the table" for p in files if owner(p) is None]
+    errors += new_crossings(table, edges(files, owner), changed)
     print(f"{len(files)} changed source files checked against docs/architecture.md")
     for error in errors:
         print(error)
     return 1 if errors else 0
+
+
+def new_crossings(table, found, changed):
+    """Undeclared uses between components that changed lines make."""
+    errors = []
+    for (a, b), places in sorted(found.items()):
+        new = [(f, n) for f, n in places if changes.touches(changed, f.as_posix(), n, n)]
+        if new and b not in table[a]["deps"]:
+            errors.append(f"{a} uses {b}, which its Depends on doesn't list ({new[0][0]}:{new[0][1]})")
+    return errors
 
 
 def json_main(table, files):
@@ -248,7 +287,7 @@ def json_main(table, files):
     errors += [p for p in files if owner(p) is None] if table is not None else []
     found = edges(files, owner)
     errors += dependency_errors(found, table) if table is not None else []
-    print(json.dumps(summary(table, files, owner, found, errors)))
+    print(json.dumps(summary((files, table, owner, found), errors)))
     return 1 if errors else 0
 
 

@@ -7,64 +7,89 @@ section 5), so none can happen quietly. Each one needs the user's OK and a recor
 What counts as loosening:
   - a dependency added to a component's Depends on in docs/architecture.md
   - a new third-party package (Cargo.toml, package.json, pyproject.toml, requirements*.txt,
-    Directory.Packages.props, *.csproj, go.mod, gradle/libs.versions.toml, *.gradle.kts, PowerShell *.psd1,
-    Dockerfile base images):
-    every one is a new party to trust with the user's machine; and an npm install script
-    approved in package.json's allowScripts (npm approve-scripts)
+    Directory.Packages.props, *.csproj, go.mod, gradle/libs.versions.toml, *.gradle.kts, PowerShell *.psd1),
+    a new image (Dockerfile FROM and COPY --from, compose image:) or a new package source (go.mod
+    and go.work replace, Cargo.toml [patch], a requirements index): every one is a new party to
+    trust with the user's machine; and an npm install script approved in package.json's
+    allowScripts (npm approve-scripts)
   - any change to the checks themselves: scripts/, scripts/checks/, the per-edit hook in
     .claude/settings.json, and the allow and exclude lists (licences-allow.txt,
     quality-exclude.txt)
   - any change to lint, format or type-check settings: eslint, tsconfig, prettier, rustfmt,
-    clippy, ruff and golangci-lint files, the root Gradle build and settings, PSScriptAnalyzerSettings.psd1, .shellcheckrc, .sqlfluff,
-    sqlc.yaml, .hadolint.yaml, .editorconfig, Directory.Build.props/targets,
-    global.json and analyzer rule sets, and the lint sections of Cargo.toml and pyproject.toml
+    clippy, ruff and golangci-lint files, .cargo/ (rustflags), every Gradle build file and
+    gradle.properties, PSScriptAnalyzerSettings.psd1, .shellcheckrc, .sqlfluff, sqlc.yaml,
+    .hadolint.yaml, .editorconfig, Directory.Build.props/targets, global.json and analyzer rule
+    sets, the lint sections of Cargo.toml and pyproject.toml, and the warning and analyzer
+    settings of .csproj and other MSBuild files (added or removed)
+  - a path added to a checker's ignore file (.prettierignore, .eslintignore, .sqlfluffignore...)
   - a suppression added in code: #[allow(...)], # noqa, # type: ignore, eslint-disable,
     @ts-ignore, #pragma warning disable, [SuppressMessage], <NoWarn>, //nolint, #nosec and the like
 Not every one is wrong, but none goes in without the user knowing.
 """
 
-import fnmatch
-import json
 import pathlib
 import re
 import subprocess
 import sys
-import tomllib
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import architecture  # noqa: E402
+import architecture
+import rule_changes_packages as packages
 
 ROOT = architecture.ROOT
-GUARDED_PATHS = ["scripts/*", "scripts/checks/*", ".claude/settings.json", "build.gradle.kts", "settings.gradle.kts",
-                 "gradle.properties", "gradle/wrapper/*", ".gitea/workflows/*", ".github/workflows/*"]
+GUARDED_PATHS = ["scripts/*", "scripts/checks/*", ".claude/settings.json", "gradle/wrapper/*",
+                 ".gitea/workflows/*", ".github/workflows/*", ".gitea/requirements/*", ".cargo/*", "*/.cargo/*"]
 GUARDED_NAMES = [".npmrc", "eslint.config.*", ".eslintrc*", "tsconfig*.json", ".prettierrc*", "rustfmt.toml",
                  ".rustfmt.toml", "clippy.toml", ".clippy.toml", "ruff.toml", ".ruff.toml", "setup.cfg",
                  ".editorconfig", "Directory.Build.props", "Directory.Build.targets", "global.json",
                  "*.ruleset", ".globalconfig", ".golangci.yml", ".golangci.yaml", ".golangci.toml",
-                 ".golangci.json", "staticcheck.conf", "PSScriptAnalyzerSettings.psd1", ".shellcheckrc", ".sqlfluff", "sqlc.yaml", ".hadolint.yaml", ".hadolint.yml"]
-LINT_SECTIONS = {"Cargo.toml": r"(workspace\.)?lints", "pyproject.toml": r"tool\.(ruff|mypy|pytest|pylint)"}
-SUPPRESSION = re.compile(
-    r"#!?\[(allow|expect)\(|\bnoqa\b|type:\s*ignore|eslint-disable|@ts-(ignore|expect-error|nocheck)"
-    r"|svelte-ignore|pylint:\s*disable|\bNOLINT|@SuppressWarnings|//\s*nolint|prettier-ignore|rustfmt::skip"
-    r"|#pragma\s+warning\s+disable|SuppressMessage(Attribute)?\(|<NoWarn>|//\s*lint:(ignore|file-ignore)|#nosec|shellcheck\s+disable|hadolint\s+ignore|zizmor:\s*ignore|dotnet_diagnostic\.\S+\.severity\s*=\s*(none|silent)"
+                 ".golangci.json", "staticcheck.conf", "PSScriptAnalyzerSettings.psd1", ".shellcheckrc",
+                 ".sqlfluff", "sqlc.yaml", ".hadolint.yaml", ".hadolint.yml", "*.gradle.kts", "*.gradle",
+                 "gradle.properties", "osv-scanner.toml", "deny.toml"]
+# Files that list paths a checker skips (.gitignore and .dockerignore aren't about checks).
+IGNORE_FILES = [".prettierignore", ".eslintignore", ".stylelintignore", ".sqlfluffignore", ".markdownlintignore",
+                ".semgrepignore", ".trivyignore*", ".gitleaksignore", ".codespellignore"]
+LINT_SECTIONS = {"Cargo.toml": r"(workspace\.)?lints",
+                 "pyproject.toml": r"tool\.(ruff|mypy|pyright|basedpyright|pytest|pylint|coverage|bandit)"}
+# MSBuild files hold other things too, so only the lines setting warnings and analyzers count.
+SETTING_FILES = ["*.csproj", "*.fsproj", "*.vbproj", "*.props", "*.targets"]
+MSBUILD_SETTING = re.compile(
+    r"<((?:MSBuild|CodeAnalysis)?TreatWarningsAsErrors|WarningsAsErrors|WarningsNotAsErrors|WarningLevel"
+    r"|AnalysisLevel\w*|AnalysisMode\w*|EnableNETAnalyzers|EnforceCodeStyleInBuild|RunAnalyzers\w*|Nullable"
+    r"|CodeAnalysisRuleSet|NuGetAudit\w*|RestoreLockedMode|RestorePackagesWithLockFile)\b"
 )
+SUPPRESSION = re.compile(
+    r"#!?\[\s*(?:cfg_attr\s*\(.*)?\b(?:allow|expect)\s*\(|rustfmt::skip"
+    r"|\bnoqa\b|(?:type|pyright):\s*ignore|pyright:\s*(?:basic|report\w+\s*=\s*(?:false|none))"
+    r"|mypy:\s*(?:ignore-errors|disable-error-code)|pylint:\s*disable|#\s*nosec\b|\bfmt:\s*(?:off|skip)\b"
+    r"|eslint-disable|@ts-(?:ignore|expect-error|nocheck)|svelte-ignore|prettier-ignore|biome-ignore"
+    r"|deno-lint-ignore|stylelint-disable|markdownlint-disable"
+    r"|\bNOLINT|//\s*nolint\b|//\s*lint:(?:ignore|file-ignore)"
+    r"|@Suppress\w*|\bNOSONAR\b|\bNOPMD\b|CHECKSTYLE:\s*OFF"
+    r"|#pragma\s+warning\s+disable|SuppressMessage(?:Attribute)?\s*\(|<NoWarn>|\bNoWarn\s*=\s*\""
+    r"|dotnet_diagnostic\.\S+\.severity\s*=\s*(?:none|silent)"
+    r"|clang-format\s+off|shellcheck\s+disable|hadolint\s+ignore|zizmor:\s*ignore"
+)
+DOCS = (".md", ".txt", ".rst", ".adoc")  # docs may name a suppression without adding one
 
 
 def git(*args):
-    out = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
+    command = ["git", "-c", "core.quotePath=false", "--literal-pathspecs", "-C", str(ROOT), *args]
+    out = subprocess.run(command, check=False, capture_output=True, text=True, encoding="utf-8", errors="replace")
     return out.stdout if out.returncode == 0 else None
 
 
 def changed_files():
-    """Files changed since the last commit, staged or not, plus new untracked files."""
-    tracked = git("diff", "--name-only", "HEAD") or ""
-    untracked = git("ls-files", "--others", "--exclude-standard") or ""
-    return sorted(set(tracked.split("\n") + untracked.split("\n")) - {""})
+    """Files changed since the last commit, staged or not, plus new untracked files, as paths
+    relative to the project (-z: names with spaces or accents come out as they are)."""
+    tracked = git("diff", "--name-only", "--relative", "-z", "HEAD") or ""
+    untracked = git("ls-files", "--others", "--exclude-standard", "-z") or ""
+    return sorted(set(tracked.split("\0") + untracked.split("\0")) - {""})
 
 
 def before(rel):
     """The file's text at the last commit ("" if it is new)."""
-    return git("show", f"HEAD:{rel}") or ""
+    return git("show", f"HEAD:./{rel}") or ""
 
 
 def now(rel):
@@ -72,9 +97,12 @@ def now(rel):
     return path.read_text(errors="replace") if path.is_file() else ""
 
 
+def name_of(rel):
+    return rel.rsplit("/", 1)[-1]
+
+
 def guarded(rel):
-    name = rel.rsplit("/", 1)[-1]
-    return any(fnmatch.fnmatch(rel, p) for p in GUARDED_PATHS) or any(fnmatch.fnmatch(name, p) for p in GUARDED_NAMES)
+    return packages.matches(rel, GUARDED_PATHS) or packages.matches(name_of(rel), GUARDED_NAMES)
 
 
 def sections(text, pattern):
@@ -89,159 +117,83 @@ def sections(text, pattern):
 
 
 def added_dependencies(rel):
-    old = architecture.parse_table(before(rel)) or {}
-    new = architecture.parse_table(now(rel)) or {}
+    try:
+        old = architecture.parse_table(before(rel)) or {}
+        new = architecture.parse_table(now(rel)) or {}
+    except architecture.TableError as error:
+        return [f"{rel}: {error}"]
     return [f"{rel}: {name} may now use {dep}" for name, comp in new.items()
             for dep in comp["deps"] if dep not in old.get(name, {}).get("deps", [])]
 
 
+def parse_diff(diff):
+    """(sign, line number, text) for each + and - line of a one-file `git diff -U0`; a removed
+    line has its number at the last commit. Lines before the first hunk are headers."""
+    found, numbers = [], {}
+    for line in diff.split("\n"):
+        hunk = re.match(r"@@ -(\d+)\S* \+(\d+)", line)
+        if hunk:
+            numbers = {"-": int(hunk.group(1)), "+": int(hunk.group(2))}
+        elif numbers and line[:1] in numbers:
+            found.append((line[0], numbers[line[0]], line[1:]))
+            numbers[line[0]] += 1
+    return found
+
+
+def diff_lines(rel):
+    """parse_diff for rel since the last commit; every line of a new, untracked file is added."""
+    diff = git("diff", "-U0", "--no-color", "--no-ext-diff", "HEAD", "--", rel)
+    if diff is None or not diff and not before(rel):
+        return [("+", n, text) for n, text in enumerate(now(rel).removesuffix("\n").split("\n"), 1)]
+    return parse_diff(diff)
+
+
 def added_lines(rel):
     """(line number, text) for each line added to rel since the last commit."""
-    diff = git("diff", "-U0", "HEAD", "--", rel)
-    if diff is None or not diff and not before(rel):  # new, untracked file: every line is new
-        return list(enumerate(now(rel).splitlines(), 1))
-    found, number = [], 0
-    for line in diff.splitlines():
-        hunk = re.match(r"@@ -\S+ \+(\d+)", line)
-        if hunk:
-            number = int(hunk.group(1))
-        elif line.startswith("+") and not line.startswith("+++"):
-            found.append((number, line[1:]))
-            number += 1
-    return found
+    return [(n, text) for sign, n, text in diff_lines(rel) if sign == "+"]
 
 
-def requirement_names(items):
-    return {re.match(r"[A-Za-z0-9._-]+", r.strip()).group(0).lower() for r in items
-            if r.strip() and not r.strip().startswith(("#", "-"))}
+def ignored_entries(rel):
+    """Paths added to a checker's ignore file."""
+    return [f"{rel}:{n}: now left out of the checks: {text.strip()[:80]}" for n, text in added_lines(rel)
+            if text.strip() and not text.lstrip().startswith("#")]
 
 
-def cargo_packages(text):
-    data = tomllib.loads(text) if text else {}
-    tables = [data, data.get("workspace", {})] + list(data.get("target", {}).values())
-    kinds = ("dependencies", "dev-dependencies", "build-dependencies")
-    local = lambda spec: isinstance(spec, dict) and ("path" in spec or "workspace" in spec)  # noqa: E731
-    return {name for t in tables for kind in kinds for name, spec in t.get(kind, {}).items() if not local(spec)}
+def msbuild_settings(rel):
+    """Warning and analyzer settings added, changed or removed in an MSBuild file."""
+    changed = [(sign, n, text.strip()[:80], m.group(1)) for sign, n, text in diff_lines(rel)
+               for m in [MSBUILD_SETTING.search(text)] if m]
+    added = {name for sign, _, _, name in changed if sign == "+"}
+    return [setting_message(rel, c) for c in changed if c[0] == "+" or c[3] not in added]
 
 
-def npm_packages(text):
-    data = json.loads(text) if text else {}
-    kinds = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
-    local = ("file:", "link:", "workspace:")
-    return {name for kind in kinds for name, spec in data.get(kind, {}).items() if not str(spec).startswith(local)}
+def setting_message(rel, change):
+    sign, n, text, _ = change
+    return f"{rel}:{n}: build setting changed: {text}" if sign == "+" else f"{rel}: build setting removed: {text}"
 
 
-def python_packages(text):
-    data = tomllib.loads(text) if text else {}
-    project = data.get("project", {})
-    lists = [project.get("dependencies", [])] + list(project.get("optional-dependencies", {}).values())
-    lists += list(data.get("dependency-groups", {}).values())
-    return requirement_names(r for group in lists for r in group if isinstance(r, str))
-
-
-def npm_scripts_allowed(text):
-    """Entries of package.json's allowScripts that let a dependency run its install scripts."""
-    allowed = json.loads(text).get("allowScripts", {}) if text else {}
-    if isinstance(allowed, list):
-        return set(allowed)
-    return {name for name, ok in allowed.items() if ok is not False}
-
-
-def nuget_packages(text):
-    """Packages a Directory.Packages.props or .csproj lists (PackageVersion, PackageReference)."""
-    pattern = r'<Package(?:Version|Reference)\s+(?:Include|Update)="([^"]+)"'
-    return {name.lower() for name in re.findall(pattern, text or "")}
-
-
-def go_packages(text):
-    """Modules go.mod requires (single lines and require blocks)."""
-    blocks = re.findall(r"(?ms)^require\s*\((.*?)^\)", text or "")
-    singles = re.findall(r"(?m)^require\s+([^\s(]+)", text or "")
-    listed = [line.split()[0] for block in blocks for line in block.splitlines()
-              if line.strip() and not line.strip().startswith("//")]
-    return set(singles + listed)
-
-
-def gradle_packages(text):
-    """Libraries and plugins a version catalog lists, or coordinates a build file names directly."""
-    if not text:
-        return set()
-    if "[libraries]" in text or "[plugins]" in text:
-        data = tomllib.loads(text)
-        found = {str(v.get("module") or v.get("group", "") + ":" + v.get("name", "")) if isinstance(v, dict)
-                 else str(v).rsplit(":", 1)[0] for v in data.get("libraries", {}).values()}
-        return found | {str(v.get("id") if isinstance(v, dict) else v).split(":")[0]
-                        for v in data.get("plugins", {}).values()}
-    return set(re.findall(r'"([\w.-]+:[\w.-]+)(?::[^"]*)?"', text))
-
-
-def powershell_modules(text):
-    """Modules a PowerShell manifest's RequiredModules lists, by name."""
-    block = re.search(r"(?ism)RequiredModules\s*=\s*@\((.*?)\)\s*$", text or "")
-    if not block:
-        return set()
-    named = re.findall(r"(?i)ModuleName\s*=\s*['\"]([^'\"]+)", block.group(1))
-    bare = re.findall(r"(?m)^\s*['\"]([\w.-]+)['\"]\s*,?\s*$", block.group(1))
-    return set(named) | set(bare)
-
-
-def base_images(text):
-    """The images a Dockerfile builds from, without tag or digest (a stage name isn't one)."""
-    stages, images = set(), set()
-    for image, stage in re.findall(r"(?im)^\s*FROM\s+(?:--\S+\s+)*(\S+)(?:\s+AS\s+(\S+))?", text or ""):
-        name = image.split("@")[0]
-        if ":" in name.rsplit("/", 1)[-1]:  # a tag, not a registry's port
-            name = name.rsplit(":", 1)[0]
-        if name.lower() not in stages and name != "scratch":
-            images.add(name)
-        stages.add(stage.lower())
-    return images
-
-
-MANIFESTS = {"Cargo.toml": cargo_packages, "package.json": npm_packages, "pyproject.toml": python_packages,
-             "Directory.Packages.props": nuget_packages, "go.mod": go_packages,
-             "libs.versions.toml": gradle_packages,
-             "Dockerfile": base_images}
-
-
-def new_packages(rel):
-    """Third-party packages a manifest lists now that it didn't at the last commit."""
-    name = rel.rsplit("/", 1)[-1]
-    reader = MANIFESTS.get(name)
-    if reader is None and name.endswith(".psd1") and name != "PSScriptAnalyzerSettings.psd1":
-        reader = powershell_modules
-    if reader is None and name.endswith(".gradle.kts"):
-        reader = gradle_packages
-    if reader is None and name.endswith(".csproj"):
-        reader = nuget_packages
-    if reader is None and fnmatch.fnmatch(name, "requirements*.txt"):
-        reader = lambda text: requirement_names(text.splitlines())  # noqa: E731
-    if reader is None:
-        return []
-    try:
-        added = reader(now(rel)) - reader(before(rel))
-    except (tomllib.TOMLDecodeError, json.JSONDecodeError):
-        return [f"{rel}: can't be read, so new packages can't be listed"]
-    found = [f"{rel}: new package {p}: a new party to trust" for p in sorted(added)]
-    if name == "package.json":
-        scripts = npm_scripts_allowed(now(rel)) - npm_scripts_allowed(before(rel))
-        found += [f"{rel}: install scripts allowed for {p}" for p in sorted(scripts)]
-    return found
-
-
-def findings(rel):
-    name = rel.rsplit("/", 1)[-1]
-    if rel == "docs/architecture.md":
-        return added_dependencies(rel)
-    if guarded(rel):
-        return [f"{rel}: a check, its settings or an allow list changed"]
-    found = new_packages(rel)
-    if name in LINT_SECTIONS and sections(before(rel), LINT_SECTIONS[name]) != sections(now(rel), LINT_SECTIONS[name]):
-        found.append(f"{rel}: lint settings changed")
-    if rel.endswith((".md", ".txt")):  # docs may name a suppression without adding one
+def line_findings(rel):
+    """Lines that loosen a rule: ignore-file entries, MSBuild settings and suppressions."""
+    name = name_of(rel)
+    if packages.matches(name, IGNORE_FILES):
+        return ignored_entries(rel)
+    found = msbuild_settings(rel) if packages.matches(name, SETTING_FILES) else []
+    if name.endswith(DOCS):
         return found
     return found + [f"{rel}:{n}: suppression added: {text.strip()[:80]}"
                     for n, text in added_lines(rel) if SUPPRESSION.search(text)]
+
+
+def findings(rel):
+    if rel == "docs/architecture.md":
+        return added_dependencies(rel)
+    found = packages.new_packages(rel, (before(rel), now(rel)))
+    if guarded(rel):
+        return [f"{rel}: a check, its settings or an allow list changed"] + found
+    lint = LINT_SECTIONS.get(name_of(rel))
+    if lint and sections(before(rel), lint) != sections(now(rel), lint):
+        found.append(f"{rel}: lint settings changed")
+    return found + line_findings(rel)
 
 
 def main():

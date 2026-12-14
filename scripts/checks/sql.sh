@@ -47,7 +47,7 @@ lint() {
 # new migration instead.
 migrations_unchanged() {
     git rev-parse --verify -q HEAD >/dev/null || return 0
-    changed=$(git diff --name-only --diff-filter=DMR HEAD -- 'backend/migrations/*.sql')
+    changed=$(git -c core.quotePath=false diff --name-only --diff-filter=DMR HEAD -- 'backend/migrations/*.sql')
     [ -z "$changed" ] || {
         printf 'Committed migrations changed (add a new migration instead):\n%s\n' "$changed" >&2
         return 1

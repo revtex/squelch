@@ -38,7 +38,7 @@ def rust_crates():
     crates = {}
     for manifest in ROOT.rglob("Cargo.toml"):
         folders = manifest.relative_to(ROOT).parts[:-1]
-        if quality.SKIP_DIRS & set(folders) or any(f.startswith(".") for f in folders):
+        if quality.skipped_folder(folders):
             continue
         found = re.search(r'(?ms)^\[package\].*?^name\s*=\s*"([^"]+)"', manifest.read_text())
         if found:
@@ -61,15 +61,60 @@ def rust_module(crate_dir, segments):
     return first_existing([src / "lib.rs", src / "main.rs"]) or crate_dir
 
 
+RUST_USE = re.compile(r"\buse\s+([\w:{}\s,*]+);")
+RUST_PATH = re.compile(r"\b\w+(?:::\w+)+")
+
+
+def split_top(text):
+    """text split at the commas outside braces, empty parts left out."""
+    parts, depth = [""], 0
+    for char in text:
+        depth += (char == "{") - (char == "}")
+        if char == "," and depth == 0:
+            parts.append("")
+        else:
+            parts[-1] += char
+    return [p.strip() for p in parts if p.strip()]
+
+
+def expand_use(tree, prefix=()):
+    """Each path a use tree names, as segments: `crate::{a, b::{self, c as d}}` gives crate::a,
+    crate::b and crate::b::c (renames and globs dropped; `self` past the start is its prefix)."""
+    head, brace, inner = re.sub(r"\s+as\s+\w+", "", tree).partition("{")
+    path = list(prefix) + [s.strip() for s in head.split("::") if s.strip() not in ("", "*")]
+    if not brace:
+        return [[s for i, s in enumerate(path) if s != "self" or i == 0]]
+    return [found for part in split_top(inner[: inner.rfind("}")]) for found in expand_use(part, path)]
+
+
 def rust_paths(text):
-    """(line, crate word, segments) for every `word::a::b` and `word::{a, b}` path."""
-    found = []
-    for line, m in numbered(text, re.compile(r"\b(\w+)::(\{[^}]*\}|\w+(?:::\w+)*)")):
-        word, rest = m.group(1), m.group(2)
-        for part in rest.strip("{}").split(","):
-            segments = [s for s in re.findall(r"\w+", part.split(" as ")[0]) if s != "self"]
-            found.append((line, word, segments))
-    return found
+    """(line, offset, segments) for every path in a use statement or elsewhere in the code."""
+    found = [(line, m.start(), segments) for line, m in numbered(text, RUST_USE) for segments in expand_use(m.group(1))]
+    rest = RUST_USE.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
+    return found + [(line, m.start(), m.group(0).split("::")) for line, m in numbered(rest, RUST_PATH)]
+
+
+def block_end(text, i):
+    """The index just past the brace that closes the block opened just before i."""
+    depth = 1
+    while i < len(text) and depth:
+        depth += (text[i] == "{") - (text[i] == "}")
+        i += 1
+    return i
+
+
+def inline_modules(text):
+    """(start, end, name) of every `mod name { ... }` written inline in a file."""
+    return [(m.start(), block_end(text, m.end()), m.group(1)) for m in re.finditer(r"\bmod\s+(\w+)\s*\{", text)]
+
+
+def module_of(path):
+    """A Rust file's module path in its crate (src/a/b.rs is a::b), or None outside src/."""
+    try:
+        parts = list(path.relative_to(crate_of(path) / "src").with_suffix("").parts)
+    except ValueError:
+        return None
+    return parts[:-1] if parts[-1] in ("mod", "lib", "main") else parts
 
 
 def module_dir(path):
@@ -77,22 +122,39 @@ def module_dir(path):
     return path.parent if path.name in ("mod.rs", "lib.rs", "main.rs") else path.with_suffix("")
 
 
-def rust_target(path, word, segments, crates):
-    """The file or folder a path starting with `word::` refers to, if it is in the project."""
-    own = crate_of(path)
+def rust_relative(path, segments, inline):
+    """The file a `self::` or `super::` path refers to, from the module the path is written in."""
+    module = module_of(path)
+    if module is None:
+        return None
+    module = module + inline
+    while segments and segments[0] in ("self", "super"):
+        if segments[0] == "super" and not module:
+            return None
+        module = module[:-1] if segments[0] == "super" else module
+        segments = segments[1:]
+    return rust_module(crate_of(path), module + segments)
+
+
+def rust_target(path, segments, inline, crates):
+    """The file or folder a path refers to, if it is in the project."""
+    own, word, rest = crate_of(path), segments[0], segments[1:]
     if word == "crate":
-        return rust_module(own, segments)
+        return rust_module(own, rest)
+    if word in ("self", "super"):
+        return rust_relative(path, segments, inline)
     if word in crates and crates[word] != own:
-        return rust_module(crates[word], segments)
+        return rust_module(crates[word], rest)
     child = module_dir(path) / word  # a child module, named without crate::
     return first_existing([child.with_suffix(".rs"), child / "mod.rs"])
 
 
 def rust_uses(path):
     text = quality.strip_rust(path.read_text())
-    crates = rust_crates()
-    found = [(line, rust_target(path, w, s, crates)) for line, w, s in rust_paths(text)]
-    return [(line, t) for line, t in found if t]
+    crates, modules = rust_crates(), inline_modules(text)
+    found = [(line, rust_target(path, segments, [n for a, b, n in modules if a <= at < b], crates))
+             for line, at, segments in rust_paths(text) if segments]
+    return sorted(((line, t) for line, t in found if t), key=lambda use: use[0])
 
 
 # ---- Python -------------------------------------------------------------------------------
@@ -173,13 +235,20 @@ def go_module():
     return found.group(1) if found else None
 
 
+GO_IMPORT = re.compile(r'\bimport\s*(?:\([^)]*\)|[\w.]*\s*"[^"]*")')
+
+
 def go_uses(path):
+    """Project packages a Go file imports (import declarations only; comments are skipped)."""
     module = go_module()
-    if not module:
-        return []
-    pattern = re.compile(r'"' + re.escape(module) + r'/([^"]+)"')
-    return [(line, ROOT / m.group(1)) for line, m in numbered(path.read_text(), pattern)
-            if (ROOT / m.group(1)).exists()]
+    text = quality_braces.strip(path.read_text(), keep_strings=True) if module else ""
+    pattern = re.compile(r'"' + re.escape(module or "") + r'/([^"]+)"')
+    out = []
+    for block in GO_IMPORT.finditer(text):
+        for m in pattern.finditer(text, block.start(), block.end()):
+            if (ROOT / m.group(1)).exists():
+                out.append((text.count("\n", 0, m.start()) + 1, ROOT / m.group(1)))
+    return out
 
 
 def c_uses(path):
@@ -278,4 +347,7 @@ READ.update(dict.fromkeys([".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh"], c_
 
 def uses(path):
     reader = READ.get(path.suffix.lower())
-    return [(line, pathlib.Path(t)) for line, t in reader(path)] if reader else []
+    try:
+        return [(line, pathlib.Path(t)) for line, t in reader(path)] if reader else []
+    except (UnicodeDecodeError, SyntaxError, ValueError):
+        return []  # a file that can't be read or parsed: quality.py lists it and fails the checks

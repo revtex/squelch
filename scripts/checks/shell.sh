@@ -1,7 +1,7 @@
 # shellcheck shell=sh
-# Shell checks, run by scripts/check.sh: shfmt formats (4-space indents, indented case items) and
-# ShellCheck lints (settings in .shellcheckrc) every shell script git knows: *.sh, and files with
-# no extension whose first line runs sh, bash or dash.
+# Shell checks, run by scripts/check.sh: shfmt formats (4-space indents, indented case items)
+# and ShellCheck lints (settings in .shellcheckrc) every shell script of the project: *.sh, and
+# files with no extension whose first line runs sh, bash or dash.
 is_shell() {
     [ -f "$1" ] || return 1
     case "${1##*/}" in
@@ -10,8 +10,18 @@ is_shell() {
     esac
     head -n 1 "$1" | grep -qE '^#! ?(/usr)?/bin/(env +)?(ba|da)?sh( |$)'
 }
+# Every file git knows (as they are, not quoted: core.quotePath=false); before `git init`, every
+# file outside hidden folders and the usual dependency and build folders.
+project_files() {
+    if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+        git -c core.quotePath=false ls-files --cached --others --exclude-standard
+    else
+        find . \( -name '.?*' -o -name node_modules -o -name target -o -name vendor -o -name venv \
+            -o -name dist -o -name build \) -prune -o -type f -print | sed 's|^\./||'
+    fi
+}
 shell_files() {
-    git ls-files --cached --others --exclude-standard | while IFS= read -r f; do
+    project_files | while IFS= read -r f; do
         if is_shell "$f"; then printf '%s\n' "$f"; fi
     done
 }
@@ -35,12 +45,11 @@ run_tests() { :; }
 audit() { :; }
 # Per-edit lint (scripts/check.sh --loop): ShellCheck on the changed shell scripts.
 lint_files() {
-    command -v shellcheck >/dev/null || return 0
     set --
     while IFS= read -r f; do
         if is_shell "$f"; then set -- "$@" "$f"; fi
     done <<LIST
 $CHANGED_FILES
 LIST
-    [ $# -eq 0 ] || shellcheck "$@"
+    [ $# -eq 0 ] || { need shellcheck && shellcheck "$@"; }
 }

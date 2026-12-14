@@ -11,15 +11,17 @@ code base can be held at roughly 4 stars:
   duplication      lines in exact repeated 6-line blocks: <= 4.6%
 
 A unit is a function or method; closures and lambdas count toward the function
-that holds them. Rust, Python, JavaScript, TypeScript, Svelte, Vue, C, C++,
-Java, C# and Go are measured here (brace languages in quality_braces.py), PowerShell
-with pwsh's own parser (quality_powershell.py); other
-languages through lizard (https://github.com/terryyin/lizard) when it is
-installed. Code that cannot be measured fails the check.
+that holds them. Rust (quality_rust.py), Python (quality_python.py), JavaScript,
+TypeScript, Svelte, Vue, C, C++, Java, C# and Go (quality_braces.py) are measured
+here, PowerShell with pwsh's own parser (quality_powershell.py), other languages
+through lizard (https://github.com/terryyin/lizard) when it is installed. Code
+that cannot be measured, or a file that can't be parsed, fails the check.
 
 Left out: tests, examples, benchmarks, vendored and generated code (by name, or marked
-"Code generated ... DO NOT EDIT."), scripts/,
-and any glob listed in scripts/quality-exclude.txt (one per line).
+"Code generated ... DO NOT EDIT."), any glob listed in scripts/quality-exclude.txt (one
+per line), files git ignores, and scripts/, docs/ and build output (target, obj, dist,
+build, out) at the project's root or a package's root; src/build or internal/scripts is
+measured.
 
   scripts/quality.py           print the measures, exit 1 if any is over its limit
   scripts/quality.py --list    also list the units that count against each limit
@@ -28,10 +30,10 @@ and any glob listed in scripts/quality-exclude.txt (one per line).
 PROJECT_ROOT, if set, measures that folder instead of the one this script is in.
 """
 
-import ast
 import collections
 import csv
 import fnmatch
+import functools
 import io
 import json
 import os
@@ -42,9 +44,13 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import baseline  # noqa: E402  (beside this file; -I leaves it off the path)
-import quality_braces  # noqa: E402
-import quality_powershell  # noqa: E402
+import baseline
+import quality_braces
+import quality_powershell
+import quality_python
+import quality_rust
+
+strip_rust = quality_rust.strip_rust  # architecture_imports.py reads Rust imports through it
 
 ROOT = pathlib.Path(os.environ.get("PROJECT_ROOT") or pathlib.Path(__file__).parent.parent).resolve()
 LIMITS = [
@@ -54,14 +60,18 @@ LIMITS = [
 ]
 DUPLICATION_LIMIT = 4.6
 BLOCK = 6
-SKIP_DIRS = {
-    ".git", ".hg", ".svn", "target", "node_modules", "vendor", "third_party", "venv", ".venv",
-    "__pycache__", ".tox", ".mypy_cache", "tests", "test", "__tests__",
-    "spec", "fixtures", "examples", "benches", "scripts", "docs", "e2e", ".svelte-kit",
-    "generated", "__generated__", "obj",
+# Folders left out wherever they are (any folder starting with "." is too).
+ANYWHERE_DIRS = {
+    "node_modules", "vendor", "third_party", "venv", "__pycache__", "tests", "test", "__tests__",
+    "spec", "fixtures", "examples", "benches", "e2e", "generated", "__generated__",
 }
-# Build output folders, skipped only outside a src folder: src/build is source code.
-OUTPUT_DIRS = {"dist", "build", "out"}
+# Build output, and the standard's scripts and docs: left out only at the project's root or a
+# package's root (a folder with its own manifest), so src/build or internal/scripts is measured.
+ROOT_DIRS = {"target", "obj", "dist", "build", "out", "scripts", "docs"}
+MANIFESTS = ["package.json", "Cargo.toml", "pyproject.toml", "setup.py", "go.mod", "pom.xml",
+             "build.gradle", "build.gradle.kts", "*.csproj", "*.fsproj", "*.vbproj"]
+# Every name above at any depth, for older callers; skipped_folder() is the rule quality.py uses.
+SKIP_DIRS = ANYWHERE_DIRS | ROOT_DIRS
 TEST_FILES = ["test_*.py", "*_test.py", "conftest.py", "*_test.go", "*.test.*", "*.spec.*",
               "*Test.java", "*Tests.java", "*Tests.cs", "*Test.kt", "*.d.ts", "*.generated.*",
               "*.gen.*", "*_pb2.py", "*.pb.go", "*.g.cs", "*.Designer.cs", "*.Tests.ps1",
@@ -86,15 +96,41 @@ def excludes():
 
 def measured(path, extra):
     rel = path.relative_to(ROOT).as_posix()
-    folders = path.relative_to(ROOT).parts[:-1]
-    if SKIP_DIRS & set(folders) or any(f.startswith(".") for f in folders):  # .git, .claude worktrees
-        return False
-    outside_src = folders[: folders.index("src")] if "src" in folders else folders
-    if OUTPUT_DIRS & set(outside_src):
+    parts = path.relative_to(ROOT).parts
+    if skipped_folder(parts[:-1]) or git_ignored(parts):
         return False
     if any(fnmatch.fnmatch(path.name, p) for p in TEST_FILES) or generated(path):
         return False
     return not any(fnmatch.fnmatch(rel, p) for p in extra)
+
+
+def skipped_folder(folders):
+    """Whether a file in these folders (relative to the project) is left out."""
+    for k, name in enumerate(folders):
+        if name in ANYWHERE_DIRS or name.startswith("."):  # .git, .venv, .claude worktrees
+            return True
+        if name in ROOT_DIRS and package_root(ROOT.joinpath(*folders[:k])):
+            return True
+    return False
+
+
+def git_ignored(parts):
+    """Whether git ignores the file at these path parts, or a folder it is in."""
+    return any("/".join(parts[:k]) in ignored() for k in range(1, len(parts) + 1))
+
+
+@functools.cache
+def ignored():
+    """What git ignores (build output, wherever it is written), relative to the project."""
+    out = subprocess.run(["git", "-C", str(ROOT), "-c", "core.quotePath=false", "ls-files", "-z", "--others",
+                          "--ignored", "--exclude-standard", "--directory"],
+                         capture_output=True, encoding="utf-8", errors="surrogateescape", check=False)
+    return {p.rstrip("/") for p in out.stdout.split("\0") if p} if out.returncode == 0 else set()
+
+
+@functools.cache
+def package_root(folder):
+    return folder == ROOT or any(next(folder.glob(m), None) for m in MANIFESTS)
 
 
 def generated(path):
@@ -108,174 +144,6 @@ def source_files():
     wanted = {".rs", ".py"} | quality_braces.EXTENSIONS | quality_powershell.EXTENSIONS | LIZARD_EXTS
     files = (p for p in ROOT.rglob("*") if p.suffix.lower() in wanted and p.is_file())
     return sorted(p for p in files if measured(p, extra))
-
-
-# ---- Rust ---------------------------------------------------------------------------------
-
-def blank_comment(src, i):
-    if src.startswith("//", i):
-        j = src.find("\n", i)
-        return "", len(src) if j < 0 else j
-    j = src.find("*/", i)
-    j = len(src) if j < 0 else j + 2
-    return "\n" * src.count("\n", i, j), j
-
-
-def blank_string(src, i, raw):
-    if raw:
-        end = '"' + raw.group(1)
-        j = src.find(end, i + len(raw.group(0)))
-        j = len(src) if j < 0 else j + len(end)
-    else:
-        j = i + 1
-        while j < len(src) and src[j] != '"':
-            j += 2 if src[j] == "\\" else 1
-        j += 1
-    return '""' + "\n" * src.count("\n", i, j), j
-
-
-def raw_string_at(src, i):
-    if src[i] != "r" or (i > 0 and (src[i - 1].isalnum() or src[i - 1] == "_")):
-        return None
-    return re.match(r'r(#*)"', src[i : i + 10])
-
-
-def strip_rust(src):
-    """Blank out comments and string contents, keeping line numbers."""
-    out, i = [], 0
-    while i < len(src):
-        raw = raw_string_at(src, i)
-        char = re.match(r"'(\\.|[^\\'])'", src[i : i + 5]) if src[i] == "'" else None
-        if src.startswith(("//", "/*"), i):
-            text, i = blank_comment(src, i)
-        elif raw or src[i] == '"':
-            text, i = blank_string(src, i, raw)
-        elif char:
-            text, i = "' '", i + len(char.group(0))
-        else:
-            text, i = src[i], i + 1
-        out.append(text)
-    return "".join(out)
-
-
-def closing(s, i, pair):
-    depth = 1
-    while i < len(s) and depth:
-        depth += {pair[0]: 1, pair[1]: -1}.get(s[i], 0)
-        i += 1
-    return i
-
-
-def split_top_level(text):
-    depth, parts, cur = 0, [], ""
-    for ch in text:
-        depth += 1 if ch in "<([" else -1 if ch in ">)]" else 0
-        if ch == "," and depth == 0:
-            parts.append(cur)
-            cur = ""
-        else:
-            cur += ch
-    return parts + [cur]
-
-
-def rust_params(text):
-    self_arg = re.compile(r"\s*&?\s*('\w+\s+)?(mut\s+)?self(\s*:.*)?\s*", re.S)
-    return sum(1 for p in split_top_level(text) if p.strip() and not self_arg.fullmatch(p))
-
-
-RUST_BRANCH = re.compile(r"\b(if|while|for|loop)\b|&&|\|\||\?|=>")
-
-
-def rust_unit(rel, s, fm):
-    close = closing(s, fm.end(), "()")
-    brace, semi = s.find("{", close), s.find(";", close)
-    if brace < 0 or 0 <= semi < brace:
-        return None
-    end = closing(s, brace + 1, "{}")
-    body = s[brace:end]
-    return {
-        "where": f"{rel}:{s.count(chr(10), 0, fm.start()) + 1}",
-        "name": fm.group(1),
-        "loc": sum(1 for x in s[fm.start() : end].split("\n") if x.strip()),
-        "cc": 1 + len(RUST_BRANCH.findall(body)) - len(re.findall(r"\bmatch\b", body)),
-        "params": rust_params(s[fm.end() : close - 1]),
-        "last": s.count("\n", 0, end) + 1,
-    }
-
-
-def rust_units(path, rel):
-    s = strip_rust(path.read_text())
-    for tests in reversed(list(re.finditer(r"#\[cfg\(test\)\]\s*mod\s+\w+\s*\{", s))):
-        end = closing(s, tests.end(), "{}")  # blank the test module, keeping line numbers
-        s = s[: tests.start()] + re.sub(r"[^\n]", " ", s[tests.start() : end]) + s[end:]
-    found = (rust_unit(rel, s, m) for m in re.finditer(r"\bfn\s+(\w+)\s*(<[^{;]*?>)?\s*\(", s))
-    return [u for u in found if u], s.split("\n")
-
-
-# ---- Python -------------------------------------------------------------------------------
-
-PY_BRANCH = (ast.If, ast.IfExp, ast.For, ast.AsyncFor, ast.While, ast.ExceptHandler,
-             ast.Assert, ast.comprehension)
-FUNCS = (ast.FunctionDef, ast.AsyncFunctionDef)
-
-
-def py_complexity(node):
-    cc = 1
-    for n in walk_own(node):
-        cc += isinstance(n, PY_BRANCH)
-        cc += len(n.values) - 1 if isinstance(n, ast.BoolOp) else 0
-        cc += len(n.ifs) if isinstance(n, ast.comprehension) else 0
-        cc += len(n.cases) - 1 if isinstance(n, ast.Match) else 0
-    return cc
-
-
-def walk_own(node):
-    """The nodes of a function, without the functions and classes nested in it."""
-    todo = list(ast.iter_child_nodes(node))
-    while todo:
-        n = todo.pop()
-        if not isinstance(n, (*FUNCS, ast.ClassDef)):
-            yield n
-            todo.extend(ast.iter_child_nodes(n))
-
-
-def py_lines(node, code_lines):
-    own = set(range(node.lineno, node.end_lineno + 1))
-    for n in ast.walk(node):
-        if n is not node and isinstance(n, (*FUNCS, ast.ClassDef)):
-            own -= set(range(n.lineno, n.end_lineno + 1))
-    return len(own & code_lines)
-
-
-def py_params(node):
-    a = node.args
-    names = [x.arg for x in a.posonlyargs + a.args + a.kwonlyargs]
-    names += [x.arg for x in (a.vararg, a.kwarg) if x]
-    return len(names) - (1 if names[:1] in (["self"], ["cls"]) else 0)
-
-
-def py_code_lines(src, tree):
-    docs = set()
-    for n in ast.walk(tree):
-        body = getattr(n, "body", None)
-        first = body[0] if isinstance(body, list) and body else None
-        if isinstance(first, ast.Expr) and isinstance(getattr(first, "value", None), ast.Constant):
-            docs |= set(range(first.lineno, first.end_lineno + 1))
-    lines = src.split("\n")
-    return {i for i, t in enumerate(lines, 1) if t.strip() and not t.strip().startswith("#")} - docs
-
-
-def python_units(path, rel):
-    src = path.read_text()
-    tree = ast.parse(src)
-    code = py_code_lines(src, tree)
-    units = [
-        {"where": f"{rel}:{n.lineno}", "name": n.name, "loc": py_lines(n, code),
-         "cc": py_complexity(n), "params": py_params(n), "last": n.end_lineno}
-        for n in ast.walk(tree) if isinstance(n, FUNCS)
-    ]
-    lines = src.split("\n")
-    return units, [lines[i - 1] if i in code else "" for i in range(1, len(lines) + 1)]
 
 
 # ---- other languages, through lizard ------------------------------------------------------
@@ -292,7 +160,7 @@ def lizard_units(paths):
             UNMEASURED.extend(names)
             return []
         sys.exit(f"Cannot measure {', '.join(names)} files: install lizard (pip install lizard).")
-    out = subprocess.run(["lizard", "--csv", *map(str, paths)], capture_output=True, text=True)
+    out = subprocess.run(["lizard", "--csv", *map(str, paths)], capture_output=True, text=True, check=False)
     return [lizard_row(r) for r in csv.reader(io.StringIO(out.stdout)) if len(r) >= 10]
 
 
@@ -309,29 +177,55 @@ def plain_lines(path):
 
 # ---- measuring ----------------------------------------------------------------------------
 
-READERS = {".rs": rust_units, ".py": python_units}
+READERS = {".rs": quality_rust.rust_units, ".py": quality_python.python_units}
+UNREADABLE = []  # "file: why" for each file its reader couldn't parse; the gate fails on them
+
+
+def reader_for(path):
+    """The reader for a file's language, or None when lizard or pwsh measures it."""
+    if path.suffix in quality_braces.EXTENSIONS:
+        return quality_braces.units
+    return READERS.get(path.suffix)
+
+
+def read(path, rel):
+    """(units, code lines) of one file; one that can't be parsed is listed in UNREADABLE."""
+    try:
+        return reader_for(path)(path, rel)
+    except (SyntaxError, ValueError) as e:  # ValueError: not UTF-8, or a null byte
+        UNREADABLE.append(f"{rel}: {why_unreadable(e)}")
+        return [], []
+
+
+def why_unreadable(e):
+    if isinstance(e, SyntaxError):
+        return f"line {e.lineno}: {e.msg}"
+    if isinstance(e, UnicodeDecodeError):
+        return f"not UTF-8 text (byte {e.start})"
+    return str(e)
+
+
+def squeezed(text):
+    return [re.sub(r"\s+", " ", t.strip()) for t in text]
 
 
 def scan(only=None):
     """Units and code lines of every measured file, or only of the files named in `only`."""
     units, lines, others, shells = [], {}, [], []
+    UNREADABLE.clear()
     for path in source_files():
-        if only is not None and path.relative_to(ROOT).as_posix() not in only:
+        rel = path.relative_to(ROOT).as_posix()
+        if only is not None and rel not in only:
             continue
         if path.suffix in quality_powershell.EXTENSIONS:
             shells.append(path)
-            continue
-        rel = path.relative_to(ROOT).as_posix()
-        reader = READERS.get(path.suffix) or (
-            quality_braces.units if path.suffix in quality_braces.EXTENSIONS else None
-        )
-        if reader:
-            found, text = reader(path, rel)
+        elif reader_for(path):
+            found, text = read(path, rel)
             units.extend(found)
+            lines[rel] = squeezed(text)
         else:
             others.append(path)
-            text = plain_lines(path)
-        lines[rel] = [re.sub(r"\s+", " ", t.strip()) for t in text]
+            lines[rel] = squeezed(plain_lines(path))
     units.extend(lizard_units(others))
     units.extend(powershell_units(shells, lines))
     return units, lines
@@ -344,7 +238,7 @@ def powershell_units(paths, lines):
         return []
     if measured_ is None:
         sys.exit("Cannot measure .ps1 files: install PowerShell 7.4 or later (pwsh).")
-    lines.update({rel: [re.sub(r"\s+", " ", t.strip()) for t in text] for rel, text in measured_[1].items()})
+    lines.update({rel: squeezed(text) for rel, text in measured_[1].items()})
     return measured_[0]
 
 
@@ -376,7 +270,8 @@ def report_limit(units, total, limit, listing):
 def measures(units, lines):
     """The measures as numbers: each limit's share, duplication, and which are over."""
     total = sum(u["loc"] for u in units)
-    found = {"units": len(units), "lines": total, "shares": {}, "over": [], "unmeasured": UNMEASURED}
+    found = {"units": len(units), "lines": total, "shares": {}, "over": [], "unmeasured": UNMEASURED,
+             "unreadable": UNREADABLE}
     for _, key, bands in LIMITS:
         for lower, cap in bands:
             share = sum(u["loc"] for u in units if u[key] > lower) / total * 100 if total else 0.0
@@ -396,33 +291,46 @@ def caps():
     return found | {"duplication": DUPLICATION_LIMIT}
 
 
-def main():
-    listing = "--list" in sys.argv
-    units, lines = scan()
-    if "--json" in sys.argv:
-        found = measures(units, lines)
-        print(json.dumps(found))
-        return 1 if found["over"] else 0
+def print_measures(units, lines, listing):
+    """Print every measure; whether all are within their limits."""
     total = sum(u["loc"] for u in units)
     print(f"{len(units)} production units, {total} lines in units")
     reports = [report_limit(units, total, limit, listing) for limit in LIMITS]  # print every limit
-    ok = all(reports)
     dup, files = duplication(lines)
-    ok &= dup <= DUPLICATION_LIMIT
     print(f"duplication       {dup:4.1f}% (max {DUPLICATION_LIMIT}){' OVER' if dup > DUPLICATION_LIMIT else ''}")
     if listing and files:
         print("    in " + ", ".join(files))
-    if ok:
-        return 0
+    return all(reports) and dup <= DUPLICATION_LIMIT
+
+
+def held_by_baseline(units, lines):
+    """Whether measures over their limits are no worse than the recorded baseline."""
     worse = baseline.worse_measures(measures(units, lines))
     if worse == []:
         print("Over the 4-star limits, but no worse than scripts/quality-baseline.json: passing.")
         print("New and changed code is held to the limits in full (scripts/check.sh --loop).")
-        return 0
+        return True
     if worse:
         print("Worse than scripts/quality-baseline.json: " + ", ".join(worse))
     print("Some measures are over the 4-star limit: split or simplify the units listed by --list.")
-    return 1
+    return False
+
+
+def print_unreadable():
+    if UNREADABLE:
+        print("These files can't be parsed, so they weren't measured; fix them:")
+        print("\n".join(f"    {x}" for x in UNREADABLE))
+
+
+def main():
+    units, lines = scan()
+    if "--json" in sys.argv:
+        found = measures(units, lines)
+        print(json.dumps(found))
+        return 1 if found["over"] or UNREADABLE else 0
+    ok = print_measures(units, lines, "--list" in sys.argv) or held_by_baseline(units, lines)
+    print_unreadable()
+    return 0 if ok and not UNREADABLE else 1
 
 
 if __name__ == "__main__":
