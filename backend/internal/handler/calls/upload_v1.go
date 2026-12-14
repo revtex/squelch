@@ -62,7 +62,7 @@ import (
 //	@Failure		500	{object}	shared.APIErrorResponse	"Internal error"
 //	@Router			/v1/calls [post]
 func (h *Handler) PostCallUploadV1(c *gin.Context) {
-	apiKeyID, ok := h.admitUpload(c, "v1", v1Refusal)
+	apiKeyID, ok := h.admitUpload(c, v1Upload)
 	if !ok {
 		return
 	}
@@ -93,7 +93,7 @@ func v1Call(c *gin.Context, apiKeyID int64) (*ingest.Call, bool) {
 		v1Invalid(c, "audio file is required", map[string]any{"field": "audio"})
 		return nil, false
 	}
-	call := formCall(c, "v1", numberFields{frequency: "frequencyHz", duration: "durationMs", source: "unitId"})
+	call := formCall(c, v1Upload)
 	call.Time, call.SystemID, call.TalkgroupID = startedAt, systemID, talkgroupID
 	call.Audio = uploadedAudio{file: file}
 	call.APIKeyID = sql.NullInt64{Int64: apiKeyID, Valid: true}

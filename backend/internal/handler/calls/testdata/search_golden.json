@@ -1,0 +1,2237 @@
+{
+  "admin": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000480,
+          "id": 9,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000420,
+          "id": 8,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 0,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000360,
+          "id": 7,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000300,
+          "id": 6,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000240,
+          "id": 5,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "traffic stop"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000180,
+          "id": 4,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000120,
+          "id": 3,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": true,
+          "dateTime": 1700000060,
+          "id": 2,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "engine fire on main"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "channel": "ch 5",
+          "dateTime": 1700000000,
+          "decoder": "P25",
+          "duration": 4200,
+          "errorCount": 2,
+          "frequency": 851012500,
+          "id": 1,
+          "site": "Site 3",
+          "source": 7001,
+          "spikeCount": 1,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkerAlias": "Engine 4",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        }
+      ],
+      "total": 9
+    }
+  },
+  "admin bookmarked only": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": true,
+          "dateTime": 1700000060,
+          "id": 2,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "engine fire on main"
+        }
+      ],
+      "total": 1
+    }
+  },
+  "admin with public access off": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000480,
+          "id": 9,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000420,
+          "id": 8,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 0,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        }
+      ],
+      "total": 9
+    }
+  },
+  "anonymous bookmarked only": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000480,
+          "id": 9,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000420,
+          "id": 8,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 0,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000360,
+          "id": 7,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000300,
+          "id": 6,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000240,
+          "id": 5,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "traffic stop"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000180,
+          "id": 4,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000120,
+          "id": 3,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000060,
+          "id": 2,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "engine fire on main"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "channel": "ch 5",
+          "dateTime": 1700000000,
+          "decoder": "P25",
+          "duration": 4200,
+          "errorCount": 2,
+          "frequency": 851012500,
+          "id": 1,
+          "site": "Site 3",
+          "source": 7001,
+          "spikeCount": 1,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkerAlias": "Engine 4",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        }
+      ],
+      "total": 9
+    }
+  },
+  "anonymous with public access off": {
+    "Status": 401,
+    "Body": {
+      "error": {
+        "code": "invalid_credentials",
+        "message": "authentication required"
+      }
+    }
+  },
+  "anonymous, no filter": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000480,
+          "id": 9,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000420,
+          "id": 8,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 0,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000360,
+          "id": 7,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000300,
+          "id": 6,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000240,
+          "id": 5,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "traffic stop"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000180,
+          "id": 4,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000120,
+          "id": 3,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000060,
+          "id": 2,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "engine fire on main"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "channel": "ch 5",
+          "dateTime": 1700000000,
+          "decoder": "P25",
+          "duration": 4200,
+          "errorCount": 2,
+          "frequency": 851012500,
+          "id": 1,
+          "site": "Site 3",
+          "source": 7001,
+          "spikeCount": 1,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkerAlias": "Engine 4",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        }
+      ],
+      "total": 9
+    }
+  },
+  "bad date_from": {
+    "Status": 400,
+    "Body": {
+      "error": {
+        "code": "validation_failed",
+        "message": "invalid date_from"
+      }
+    }
+  },
+  "bad date_to": {
+    "Status": 400,
+    "Body": {
+      "error": {
+        "code": "validation_failed",
+        "message": "invalid date_to"
+      }
+    }
+  },
+  "bad limit": {
+    "Status": 400,
+    "Body": {
+      "error": {
+        "code": "validation_failed",
+        "message": "invalid limit"
+      }
+    }
+  },
+  "bad sort": {
+    "Status": 400,
+    "Body": {
+      "error": {
+        "code": "validation_failed",
+        "message": "sort must be asc or desc"
+      }
+    }
+  },
+  "bad system id": {
+    "Status": 400,
+    "Body": {
+      "error": {
+        "code": "validation_failed",
+        "message": "invalid system_ids"
+      }
+    }
+  },
+  "bad talkgroup id": {
+    "Status": 400,
+    "Body": {
+      "error": {
+        "code": "validation_failed",
+        "message": "invalid talkgroup_ids"
+      }
+    }
+  },
+  "date range": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000300,
+          "id": 6,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000240,
+          "id": 5,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "traffic stop"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000180,
+          "id": 4,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000120,
+          "id": 3,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        }
+      ],
+      "total": 4
+    }
+  },
+  "group": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000480,
+          "id": 9,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000360,
+          "id": 7,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000180,
+          "id": 4,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "channel": "ch 5",
+          "dateTime": 1700000000,
+          "decoder": "P25",
+          "duration": 4200,
+          "errorCount": 2,
+          "frequency": 851012500,
+          "id": 1,
+          "site": "Site 3",
+          "source": 7001,
+          "spikeCount": 1,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkerAlias": "Engine 4",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        }
+      ],
+      "total": 4
+    }
+  },
+  "group and tag": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000480,
+          "id": 9,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000360,
+          "id": 7,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000180,
+          "id": 4,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "channel": "ch 5",
+          "dateTime": 1700000000,
+          "decoder": "P25",
+          "duration": 4200,
+          "errorCount": 2,
+          "frequency": 851012500,
+          "id": 1,
+          "site": "Site 3",
+          "source": 7001,
+          "spikeCount": 1,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkerAlias": "Engine 4",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        }
+      ],
+      "total": 4
+    }
+  },
+  "groups, one unknown": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000480,
+          "id": 9,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000360,
+          "id": 7,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000180,
+          "id": 4,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "channel": "ch 5",
+          "dateTime": 1700000000,
+          "decoder": "P25",
+          "duration": 4200,
+          "errorCount": 2,
+          "frequency": 851012500,
+          "id": 1,
+          "site": "Site 3",
+          "source": 7001,
+          "spikeCount": 1,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkerAlias": "Engine 4",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        }
+      ],
+      "total": 4
+    }
+  },
+  "legacy path": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000480,
+          "id": 9,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000420,
+          "id": 8,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 0,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        }
+      ],
+      "total": 9
+    }
+  },
+  "legacy path, bad page": {
+    "Status": 400,
+    "Body": {
+      "error": "invalid page"
+    }
+  },
+  "legacy single group": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000240,
+          "id": 5,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "traffic stop"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000060,
+          "id": 2,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "engine fire on main"
+        }
+      ],
+      "total": 2
+    }
+  },
+  "legacy single system": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000420,
+          "id": 8,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 0,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000300,
+          "id": 6,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000120,
+          "id": 3,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        }
+      ],
+      "total": 3
+    }
+  },
+  "legacy single talkgroup": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000240,
+          "id": 5,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "traffic stop"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000060,
+          "id": 2,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "engine fire on main"
+        }
+      ],
+      "total": 2
+    }
+  },
+  "limit over 100": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000480,
+          "id": 9,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000420,
+          "id": 8,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 0,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000360,
+          "id": 7,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000300,
+          "id": 6,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000240,
+          "id": 5,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "traffic stop"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000180,
+          "id": 4,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000120,
+          "id": 3,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000060,
+          "id": 2,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "engine fire on main"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "channel": "ch 5",
+          "dateTime": 1700000000,
+          "decoder": "P25",
+          "duration": 4200,
+          "errorCount": 2,
+          "frequency": 851012500,
+          "id": 1,
+          "site": "Site 3",
+          "source": 7001,
+          "spikeCount": 1,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkerAlias": "Engine 4",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        }
+      ],
+      "total": 9
+    }
+  },
+  "limit zero": {
+    "Status": 400,
+    "Body": {
+      "error": {
+        "code": "validation_failed",
+        "message": "invalid limit"
+      }
+    }
+  },
+  "listener bookmarked only": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": true,
+          "dateTime": 1700000180,
+          "id": 4,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": true,
+          "channel": "ch 5",
+          "dateTime": 1700000000,
+          "decoder": "P25",
+          "duration": 4200,
+          "errorCount": 2,
+          "frequency": 851012500,
+          "id": 1,
+          "site": "Site 3",
+          "source": 7001,
+          "spikeCount": 1,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkerAlias": "Engine 4",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        }
+      ],
+      "total": 2
+    }
+  },
+  "listener filtering outside their grant": {
+    "Status": 200,
+    "Body": {
+      "calls": [],
+      "total": 0
+    }
+  },
+  "listener with one system": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000420,
+          "id": 8,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 0,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000300,
+          "id": 6,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000120,
+          "id": 3,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        }
+      ],
+      "total": 3
+    }
+  },
+  "listener with one talkgroup": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000480,
+          "id": 9,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000360,
+          "id": 7,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": true,
+          "dateTime": 1700000180,
+          "id": 4,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": true,
+          "channel": "ch 5",
+          "dateTime": 1700000000,
+          "decoder": "P25",
+          "duration": 4200,
+          "errorCount": 2,
+          "frequency": 851012500,
+          "id": 1,
+          "site": "Site 3",
+          "source": 7001,
+          "spikeCount": 1,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkerAlias": "Engine 4",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        }
+      ],
+      "total": 4
+    }
+  },
+  "listener with one talkgroup, second page": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": true,
+          "dateTime": 1700000180,
+          "id": 4,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        }
+      ],
+      "total": 5
+    }
+  },
+  "listener with one talkgroup, short page": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000480,
+          "id": 9,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        }
+      ],
+      "total": 1
+    }
+  },
+  "one system": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000480,
+          "id": 9,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000360,
+          "id": 7,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000240,
+          "id": 5,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "traffic stop"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000180,
+          "id": 4,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000060,
+          "id": 2,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "engine fire on main"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "channel": "ch 5",
+          "dateTime": 1700000000,
+          "decoder": "P25",
+          "duration": 4200,
+          "errorCount": 2,
+          "frequency": 851012500,
+          "id": 1,
+          "site": "Site 3",
+          "source": 7001,
+          "spikeCount": 1,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkerAlias": "Engine 4",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        }
+      ],
+      "total": 6
+    }
+  },
+  "page past the end": {
+    "Status": 200,
+    "Body": {
+      "calls": [],
+      "total": 9
+    }
+  },
+  "page zero": {
+    "Status": 400,
+    "Body": {
+      "error": {
+        "code": "validation_failed",
+        "message": "invalid page"
+      }
+    }
+  },
+  "second page": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000300,
+          "id": 6,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000240,
+          "id": 5,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "traffic stop"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000180,
+          "id": 4,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        }
+      ],
+      "total": 9
+    }
+  },
+  "sort ascending": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "channel": "ch 5",
+          "dateTime": 1700000000,
+          "decoder": "P25",
+          "duration": 4200,
+          "errorCount": 2,
+          "frequency": 851012500,
+          "id": 1,
+          "site": "Site 3",
+          "source": 7001,
+          "spikeCount": 1,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkerAlias": "Engine 4",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000060,
+          "id": 2,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "engine fire on main"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000120,
+          "id": 3,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        }
+      ],
+      "total": 9
+    }
+  },
+  "sort in capitals": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000480,
+          "id": 9,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000420,
+          "id": 8,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 0,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000360,
+          "id": 7,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        }
+      ],
+      "total": 9
+    }
+  },
+  "systems list of blanks": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000480,
+          "id": 9,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000420,
+          "id": 8,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 0,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000360,
+          "id": 7,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000300,
+          "id": 6,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000240,
+          "id": 5,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "traffic stop"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000180,
+          "id": 4,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000120,
+          "id": 3,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000060,
+          "id": 2,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "engine fire on main"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "channel": "ch 5",
+          "dateTime": 1700000000,
+          "decoder": "P25",
+          "duration": 4200,
+          "errorCount": 2,
+          "frequency": 851012500,
+          "id": 1,
+          "site": "Site 3",
+          "source": 7001,
+          "spikeCount": 1,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkerAlias": "Engine 4",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        }
+      ],
+      "total": 9
+    }
+  },
+  "systems list wins over single": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000480,
+          "id": 9,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000360,
+          "id": 7,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000240,
+          "id": 5,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "traffic stop"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000180,
+          "id": 4,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000060,
+          "id": 2,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "engine fire on main"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "channel": "ch 5",
+          "dateTime": 1700000000,
+          "decoder": "P25",
+          "duration": 4200,
+          "errorCount": 2,
+          "frequency": 851012500,
+          "id": 1,
+          "site": "Site 3",
+          "source": 7001,
+          "spikeCount": 1,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkerAlias": "Engine 4",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        }
+      ],
+      "total": 6
+    }
+  },
+  "systems repeated": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000480,
+          "id": 9,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000420,
+          "id": 8,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 0,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000360,
+          "id": 7,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000300,
+          "id": 6,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000240,
+          "id": 5,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "traffic stop"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000180,
+          "id": 4,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000120,
+          "id": 3,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000060,
+          "id": 2,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "engine fire on main"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "channel": "ch 5",
+          "dateTime": 1700000000,
+          "decoder": "P25",
+          "duration": 4200,
+          "errorCount": 2,
+          "frequency": 851012500,
+          "id": 1,
+          "site": "Site 3",
+          "source": 7001,
+          "spikeCount": 1,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkerAlias": "Engine 4",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        }
+      ],
+      "total": 9
+    }
+  },
+  "tag": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000240,
+          "id": 5,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "traffic stop"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000060,
+          "id": 2,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "engine fire on main"
+        }
+      ],
+      "total": 2
+    }
+  },
+  "talkgroups": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000480,
+          "id": 9,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000360,
+          "id": 7,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000300,
+          "id": 6,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000180,
+          "id": 4,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000120,
+          "id": 3,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "channel": "ch 5",
+          "dateTime": 1700000000,
+          "decoder": "P25",
+          "duration": 4200,
+          "errorCount": 2,
+          "frequency": 851012500,
+          "id": 1,
+          "site": "Site 3",
+          "source": 7001,
+          "spikeCount": 1,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkerAlias": "Engine 4",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
+        }
+      ],
+      "total": 6
+    }
+  },
+  "transcript": {
+    "Status": 200,
+    "Body": {
+      "calls": [
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000060,
+          "id": 2,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Fire",
+          "talkgroupId": 2202,
+          "talkgroupLabel": "FD",
+          "talkgroupName": "",
+          "talkgroupTag": "EMS",
+          "transcript": "engine fire on main"
+        }
+      ],
+      "total": 1
+    }
+  },
+  "unknown group": {
+    "Status": 200,
+    "Body": {
+      "calls": [],
+      "total": 0
+    }
+  },
+  "unknown group before a bad date": {
+    "Status": 200,
+    "Body": {
+      "calls": [],
+      "total": 0
+    }
+  },
+  "unknown tag": {
+    "Status": 200,
+    "Body": {
+      "calls": [],
+      "total": 0
+    }
+  }
+}

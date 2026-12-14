@@ -51,7 +51,7 @@ import (
 //	@Router			/trunk-recorder-call-upload [post]
 func (h *Handler) PostCallUpload(c *gin.Context) {
 	slog.Debug("call-upload: request received", "ip", c.ClientIP())
-	apiKeyID, ok := h.admitUpload(c, "legacy", legacyRefusal)
+	apiKeyID, ok := h.admitUpload(c, legacyUpload)
 	if !ok {
 		return
 	}
@@ -83,7 +83,7 @@ func legacyCall(c *gin.Context, apiKeyID int64) (*ingest.Call, bool) {
 		c.String(http.StatusExpectationFailed, "Incomplete call data: %s\n", reason)
 		return nil, false
 	}
-	call := formCall(c, "legacy", numberFields{frequency: "frequency", duration: "duration", source: "source"})
+	call := formCall(c, legacyUpload)
 	if !readLegacyKeys(c, call) {
 		return nil, false
 	}

@@ -30,9 +30,25 @@ type uploadError struct {
 // refusal writes an uploadError in an endpoint's own error shape.
 type refusal func(c *gin.Context, e uploadError)
 
+// uploadEndpoint is what differs between the legacy and the v1 upload: its name in logs and
+// in the Call's Via, its error shape, and the names of its number fields.
+type uploadEndpoint struct {
+	via     string
+	refuse  refusal
+	numbers numberFields
+}
+
+var (
+	legacyUpload = uploadEndpoint{via: "legacy", refuse: legacyRefusal,
+		numbers: numberFields{frequency: "frequency", duration: "duration", source: "source"}}
+	v1Upload = uploadEndpoint{via: "v1", refuse: v1Refusal,
+		numbers: numberFields{frequency: "frequencyHz", duration: "durationMs", source: "unitId"}}
+)
+
 // admitUpload returns the API key APIKeyAuth found, once its upload rate allows another Call.
 // Otherwise it refuses the request and returns false.
-func (h *Handler) admitUpload(c *gin.Context, via string, refuse refusal) (int64, bool) {
+func (h *Handler) admitUpload(c *gin.Context, ep uploadEndpoint) (int64, bool) {
+	refuse := ep.refuse
 	v, exists := c.Get("apiKeyID")
 	if !exists {
 		refuse(c, uploadError{http.StatusUnauthorized, shared.CodeInvalidCredentials, "API key required", nil})
@@ -44,7 +60,7 @@ func (h *Handler) admitUpload(c *gin.Context, via string, refuse refusal) (int64
 		return 0, false
 	}
 	if !h.getLimiter(apiKeyID, h.callRate(c)).allow() {
-		slog.Warn("upload: rate limit exceeded", "via", via, "api_key_id", apiKeyID)
+		slog.Warn("upload: rate limit exceeded", "via", ep.via, "api_key_id", apiKeyID)
 		refuse(c, uploadError{http.StatusTooManyRequests, shared.CodeRateLimited, "rate limit exceeded",
 			map[string]any{"retryAfterSeconds": 60}})
 		return 0, false
@@ -74,9 +90,10 @@ type numberFields struct {
 
 // formCall reads the fields both endpoints share, and the endpoint's own number fields, into
 // an ingest.Call. The caller sets the IDs, the time and the audio.
-func formCall(c *gin.Context, via string, names numberFields) *ingest.Call {
+func formCall(c *gin.Context, ep uploadEndpoint) *ingest.Call {
+	names := ep.numbers
 	return &ingest.Call{
-		Via:         via,
+		Via:         ep.via,
 		SystemLabel: c.PostForm("systemLabel"),
 		Talkgroup: ingest.TalkgroupInfo{Label: c.PostForm("talkgroupLabel"), Name: c.PostForm("talkgroupName"),
 			Tag: c.PostForm("talkgroupTag"), Group: c.PostForm("talkgroupGroup")},

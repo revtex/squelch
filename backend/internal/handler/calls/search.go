@@ -1,11 +1,11 @@
 package calls
 
 import (
+	"context"
 	"database/sql"
+	"errors"
 	"log/slog"
 	"net/http"
-	"strconv"
-	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/revtex/squelch/internal/db"
@@ -41,408 +41,96 @@ import (
 //	@Router			/calls [get]
 //	@Router			/v1/calls [get]
 func (h *Handler) GetCalls(c *gin.Context) {
-	ctx := c.Request.Context()
-
 	// Anonymous search is allowed only in public-access mode, the same rule
 	// as call audio and transcripts.
 	if !shared.RequireUserOrPublicAccess(c, h.queries) {
 		return
 	}
-
-	parseCSVInt64 := func(raw string) ([]int64, error) {
-		if strings.TrimSpace(raw) == "" {
-			return nil, nil
-		}
-		parts := strings.Split(raw, ",")
-		vals := make([]int64, 0, len(parts))
-		seen := make(map[int64]struct{})
-		for _, part := range parts {
-			part = strings.TrimSpace(part)
-			if part == "" {
-				continue
-			}
-			n, err := strconv.ParseInt(part, 10, 64)
-			if err != nil {
-				return nil, err
-			}
-			if _, ok := seen[n]; ok {
-				continue
-			}
-			seen[n] = struct{}{}
-			vals = append(vals, n)
-		}
-		if len(vals) == 0 {
-			return nil, nil
-		}
-		return vals, nil
+	s, err := h.parseCallSearch(c)
+	var found foundCalls
+	if err == nil {
+		found, err = h.findCalls(c.Request.Context(), s)
 	}
-
-	parseCSVStrings := func(raw string) []string {
-		if strings.TrimSpace(raw) == "" {
-			return nil
-		}
-		parts := strings.Split(raw, ",")
-		vals := make([]string, 0, len(parts))
-		seen := make(map[string]struct{})
-		for _, part := range parts {
-			v := strings.TrimSpace(part)
-			if v == "" {
-				continue
-			}
-			if _, ok := seen[v]; ok {
-				continue
-			}
-			seen[v] = struct{}{}
-			vals = append(vals, v)
-		}
-		if len(vals) == 0 {
-			return nil
-		}
-		return vals
-	}
-
-	toCSVFilter := func(vals []int64) interface{} {
-		if len(vals) == 0 {
-			return nil
-		}
-		parts := make([]string, 0, len(vals))
-		for _, v := range vals {
-			parts = append(parts, strconv.FormatInt(v, 10))
-		}
-		return strings.Join(parts, ",")
-	}
-
-	// Parse multi-select IDs (new CSV params) with single-select fallback.
-	rawSystemIDs := c.Query("system_ids")
-	if rawSystemIDs == "" {
-		rawSystemIDs = c.Query("system_id")
-	}
-	rawTalkgroupIDs := c.Query("talkgroup_ids")
-	if rawTalkgroupIDs == "" {
-		rawTalkgroupIDs = c.Query("talkgroup_id")
-	}
-
-	systemIDs, err := parseCSVInt64(rawSystemIDs)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid system_ids"})
+		writeSearchError(c, err)
 		return
 	}
-	talkgroupIDs, err := parseCSVInt64(rawTalkgroupIDs)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid talkgroup_ids"})
-		return
-	}
+	found.scope(shared.LoadUserGrants(c, h.queries), s)
+	c.JSON(http.StatusOK, shared.CallSearchResponse{
+		Calls: newResultBuilder(c, h.queries).results(found.calls),
+		Total: found.total,
+	})
+}
 
-	// Parse multi-select labels (new CSV params) with single-select fallback.
-	rawGroups := c.Query("groups")
-	if rawGroups == "" {
-		rawGroups = c.Query("group")
-	}
-	rawTags := c.Query("tags")
-	if rawTags == "" {
-		rawTags = c.Query("tag")
-	}
-	groupLabels := parseCSVStrings(rawGroups)
-	tagLabels := parseCSVStrings(rawTags)
+// foundCalls is one page of matching calls and the number that match in all.
+type foundCalls struct {
+	calls []db.Call
+	total int64
+}
 
-	groupIDs := make([]int64, 0, len(groupLabels))
-	for _, label := range groupLabels {
-		g, err := h.queries.GetGroupByLabel(ctx, label)
-		if err == nil {
-			groupIDs = append(groupIDs, g.ID)
-		}
-	}
-	if len(groupLabels) > 0 && len(groupIDs) == 0 {
-		c.JSON(http.StatusOK, shared.CallSearchResponse{Calls: []shared.CallSearchResult{}, Total: 0})
-		return
-	}
-
-	tagIDs := make([]int64, 0, len(tagLabels))
-	for _, label := range tagLabels {
-		t, err := h.queries.GetTagByLabel(ctx, label)
-		if err == nil {
-			tagIDs = append(tagIDs, t.ID)
-		}
-	}
-	if len(tagLabels) > 0 && len(tagIDs) == 0 {
-		c.JSON(http.StatusOK, shared.CallSearchResponse{Calls: []shared.CallSearchResult{}, Total: 0})
-		return
-	}
-
-	systemIDsCSV := toCSVFilter(systemIDs)
-	talkgroupIDsCSV := toCSVFilter(talkgroupIDs)
-	groupIDsCSV := toCSVFilter(groupIDs)
-	tagIDsCSV := toCSVFilter(tagIDs)
-
-	var transcript interface{}
-	if v := c.Query("transcript"); v != "" {
-		transcript = v
-	}
-
-	var dateFrom, dateTo interface{}
-	if v := c.Query("date_from"); v != "" {
-		n, err := strconv.ParseInt(v, 10, 64)
-		if err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid date_from"})
-			return
-		}
-		dateFrom = n
-	}
-	if v := c.Query("date_to"); v != "" {
-		n, err := strconv.ParseInt(v, 10, 64)
-		if err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid date_to"})
-			return
-		}
-		dateTo = n
-	}
-
-	page := int64(1)
-	if v := c.Query("page"); v != "" {
-		n, err := strconv.ParseInt(v, 10, 64)
-		if err != nil || n < 1 {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid page"})
-			return
-		}
-		page = n
-	}
-
-	limit := int64(25)
-	if v := c.Query("limit"); v != "" {
-		n, err := strconv.ParseInt(v, 10, 64)
-		if err != nil || n < 1 {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid limit"})
-			return
-		}
-		if n > 100 {
-			n = 100
-		}
-		limit = n
-	}
-
-	sortOrder := "desc"
-	if v := c.Query("sort"); v != "" {
-		v = strings.ToLower(v)
-		if v != "asc" && v != "desc" {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "sort must be asc or desc"})
-			return
-		}
-		sortOrder = v
-	}
-
-	offset := (page - 1) * limit
-
-	// Resolve bookmarked_only filter: requires authenticated user.
-	var bookmarkUserID interface{}
-	if c.Query("bookmarked_only") == "true" {
-		if userIDVal, exists := c.Get("userID"); exists {
-			if uid, ok := userIDVal.(int64); ok {
-				bookmarkUserID = uid
-			}
-		}
-	}
-
-	// Count total matching calls.
+// findCalls counts the calls that match and reads the requested page.
+func (h *Handler) findCalls(ctx context.Context, s callSearch) (foundCalls, error) {
+	f := s.filter
 	total, err := h.queries.CountCallsFiltered(ctx, db.CountCallsFilteredParams{
-		SystemIdsCsv:    systemIDsCSV,
-		TalkgroupIdsCsv: talkgroupIDsCSV,
-		GroupIdsCsv:     groupIDsCSV,
-		TagIdsCsv:       tagIDsCSV,
-		DateFrom:        dateFrom,
-		DateTo:          dateTo,
-		BookmarkUserID:  bookmarkUserID,
-		Transcript:      transcript,
+		SystemIdsCsv: f.systemIDs, TalkgroupIdsCsv: f.talkgroupIDs, GroupIdsCsv: f.groupIDs, TagIdsCsv: f.tagIDs,
+		DateFrom: f.dateFrom, DateTo: f.dateTo, BookmarkUserID: f.bookmarkUserID, Transcript: f.transcript,
 	})
 	if err != nil {
 		slog.Error("failed to count calls", "error", err)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
-		return
+		return foundCalls{}, err
 	}
-
-	// Fetch calls page.
-	var calls []db.Call
-	listParams := db.ListCallsParams{
-		SystemIdsCsv:    systemIDsCSV,
-		TalkgroupIdsCsv: talkgroupIDsCSV,
-		GroupIdsCsv:     groupIDsCSV,
-		TagIdsCsv:       tagIDsCSV,
-		DateFrom:        dateFrom,
-		DateTo:          dateTo,
-		BookmarkUserID:  bookmarkUserID,
-		Transcript:      transcript,
-		PageOffset:      sql.NullInt64{Int64: offset, Valid: true},
-		PageSize:        sql.NullInt64{Int64: limit, Valid: true},
-	}
-	if sortOrder == "asc" {
-		calls, err = h.queries.ListCallsAsc(ctx, db.ListCallsAscParams(listParams))
-	} else {
-		calls, err = h.queries.ListCalls(ctx, listParams)
-	}
+	calls, err := h.listCalls(ctx, s)
 	if err != nil {
 		slog.Error("failed to list calls", "error", err)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
+		return foundCalls{}, err
+	}
+	return foundCalls{calls: calls, total: total}, nil
+}
+
+func (h *Handler) listCalls(ctx context.Context, s callSearch) ([]db.Call, error) {
+	f := s.filter
+	params := db.ListCallsParams{
+		SystemIdsCsv: f.systemIDs, TalkgroupIdsCsv: f.talkgroupIDs, GroupIdsCsv: f.groupIDs, TagIdsCsv: f.tagIDs,
+		DateFrom: f.dateFrom, DateTo: f.dateTo, BookmarkUserID: f.bookmarkUserID, Transcript: f.transcript,
+		PageOffset: sql.NullInt64{Int64: s.offset(), Valid: true},
+		PageSize:   sql.NullInt64{Int64: s.limit, Valid: true},
+	}
+	if s.ascending {
+		return h.queries.ListCallsAsc(ctx, db.ListCallsAscParams(params))
+	}
+	return h.queries.ListCalls(ctx, params)
+}
+
+// scope drops the calls the listener may not see. Admins and anonymous public-access
+// callers have nil grants (allow-all). The SQL count does not know about grants, so when
+// the page came back short the total is cut to the calls seen so far. This is an
+// approximation; an exact count would need the grants in the SQL.
+func (f *foundCalls) scope(grants []shared.SystemGrant, s callSearch) {
+	if grants == nil {
 		return
 	}
-
-	// Enforce per-user grants — filter out calls the listener is not
-	// authorised to see. Admins and unauthenticated public-access users
-	// have nil grants (allow-all).
-	grants := shared.LoadUserGrants(c, h.queries)
-	if grants != nil {
-		allowed := calls[:0]
-		for _, call := range calls {
-			if shared.IsGranted(grants, call.SystemID, call.TalkgroupID.Int64) {
-				allowed = append(allowed, call)
-			}
-		}
-		calls = allowed
-		// Adjust total to reflect grant-scoped count. The SQL count does not
-		// know about grants, so cap it to the filtered result set size when
-		// the filter actually removed rows. This is an approximation; an
-		// exact count would require SQL-level grant filtering.
-		if int64(len(calls)) < limit {
-			total = offset + int64(len(calls))
+	allowed := f.calls[:0]
+	for _, call := range f.calls {
+		if shared.IsGranted(grants, call.SystemID, call.TalkgroupID.Int64) {
+			allowed = append(allowed, call)
 		}
 	}
-
-	// Build set of bookmarked call IDs for authenticated users.
-	bookmarkedIDs := make(map[int64]bool)
-	if userIDVal, exists := c.Get("userID"); exists {
-		if uid, ok := userIDVal.(int64); ok {
-			bookmarks, berr := h.queries.ListBookmarksByUser(ctx, sql.NullInt64{Int64: uid, Valid: true})
-			if berr == nil {
-				for _, bm := range bookmarks {
-					bookmarkedIDs[bm.CallID] = true
-				}
-			}
-		}
+	f.calls = allowed
+	if int64(len(f.calls)) < s.limit {
+		f.total = s.offset() + int64(len(f.calls))
 	}
+}
 
-	// Pre-cache lookups to avoid N+1 queries.
-	systemCache := make(map[int64]db.System)
-	tgCache := make(map[int64]db.Talkgroup)
-	groupCache := make(map[int64]string)
-	tagCache := make(map[int64]string)
-
-	// Build response with joined labels and transcripts.
-	results := make([]shared.CallSearchResult, 0, len(calls))
-	for _, call := range calls {
-		r := shared.CallSearchResult{
-			ID:        call.ID,
-			AudioName: call.AudioName,
-			AudioType: call.AudioType,
-			DateTime:  call.DateTime,
-			SystemID:  call.SystemID,
-		}
-
-		if call.Frequency.Valid {
-			r.Frequency = &call.Frequency.Int64
-		}
-		if call.Duration.Valid {
-			r.Duration = &call.Duration.Int64
-		}
-		if call.Source.Valid {
-			r.Source = &call.Source.Int64
-		}
-		if call.ErrorCount.Valid {
-			r.ErrorCount = &call.ErrorCount.Int64
-		}
-		if call.SpikeCount.Valid {
-			r.SpikeCount = &call.SpikeCount.Int64
-		}
-		if call.Site.Valid {
-			r.Site = call.Site.String
-		}
-		if call.Channel.Valid {
-			r.Channel = call.Channel.String
-		}
-		if call.Decoder.Valid {
-			r.Decoder = call.Decoder.String
-		}
-		if call.TalkerAlias.Valid {
-			r.TalkerAlias = call.TalkerAlias.String
-		}
-
-		// Join system label (cached).
-		sys, ok := systemCache[call.SystemID]
-		if !ok {
-			var serr error
-			sys, serr = h.queries.GetSystem(ctx, call.SystemID)
-			if serr == nil {
-				systemCache[call.SystemID] = sys
-			}
-		}
-		if ok || systemCache[call.SystemID].ID != 0 {
-			r.SystemID = sys.SystemID
-			r.SystemLabel = sys.Label
-		}
-
-		// Join talkgroup details (cached).
-		if call.TalkgroupID.Valid {
-			tg, ok := tgCache[call.TalkgroupID.Int64]
-			if !ok {
-				var terr error
-				tg, terr = h.queries.GetTalkgroup(ctx, call.TalkgroupID.Int64)
-				if terr == nil {
-					tgCache[call.TalkgroupID.Int64] = tg
-				}
-			}
-			if ok || tgCache[call.TalkgroupID.Int64].ID != 0 {
-				r.TalkgroupID = tg.TalkgroupID
-				if tg.Label.Valid {
-					r.TalkgroupLabel = tg.Label.String
-				}
-				if tg.Name.Valid {
-					r.TalkgroupName = tg.Name.String
-				}
-				if tg.Led.Valid {
-					r.TalkgroupLed = tg.Led.String
-				}
-				// Resolve group label (cached).
-				if tg.GroupID.Valid {
-					grpLabel, ok := groupCache[tg.GroupID.Int64]
-					if !ok {
-						grp, gerr := h.queries.GetGroup(ctx, tg.GroupID.Int64)
-						if gerr == nil {
-							groupCache[tg.GroupID.Int64] = grp.Label
-							grpLabel = grp.Label
-						}
-					}
-					if ok || grpLabel != "" {
-						r.TalkgroupGroup = grpLabel
-					}
-				}
-				// Resolve tag label (cached).
-				if tg.TagID.Valid {
-					tagLabel, ok := tagCache[tg.TagID.Int64]
-					if !ok {
-						tag, tgerr := h.queries.GetTag(ctx, tg.TagID.Int64)
-						if tgerr == nil {
-							tagCache[tg.TagID.Int64] = tag.Label
-							tagLabel = tag.Label
-						}
-					}
-					if ok || tagLabel != "" {
-						r.TalkgroupTag = tagLabel
-					}
-				}
-			}
-		}
-
-		// Join transcript.
-		trn, terr := h.queries.GetTranscriptionByCallID(ctx, call.ID)
-		if terr == nil {
-			r.Transcript = trn.Text
-		}
-
-		// Bookmark status.
-		r.Bookmarked = bookmarkedIDs[call.ID]
-
-		results = append(results, r)
+// writeSearchError answers a search that stopped early: an empty result when a group or
+// tag filter names none that exist, a 400 for a bad parameter, else a 500.
+func writeSearchError(c *gin.Context, err error) {
+	var bad searchParamError
+	switch {
+	case errors.Is(err, errNoMatch):
+		c.JSON(http.StatusOK, shared.CallSearchResponse{Calls: []shared.CallSearchResult{}, Total: 0})
+	case errors.As(err, &bad):
+		c.JSON(http.StatusBadRequest, gin.H{"error": string(bad)})
+	default:
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
 	}
-
-	c.JSON(http.StatusOK, shared.CallSearchResponse{
-		Calls: results,
-		Total: total,
-	})
 }

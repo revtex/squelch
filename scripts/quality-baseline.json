@@ -1,14 +1,14 @@
 {
   "recorded": "2026-12-14",
   "measures": {
-    "loc>60": 46.3,
-    "loc>30": 62.0,
-    "loc>15": 80.5,
-    "cc>25": 26.6,
-    "cc>10": 47.1,
-    "cc>5": 66.3,
+    "loc>60": 45.5,
+    "loc>30": 61.2,
+    "loc>15": 80.1,
+    "cc>25": 25.8,
+    "cc>10": 46.3,
+    "cc>5": 65.6,
     "params>2": 17.9,
-    "duplication": 7.8
+    "duplication": 7.7
   },
   "long_files": {
     "backend/docs/docs.go": 5661,
