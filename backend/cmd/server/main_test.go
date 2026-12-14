@@ -272,62 +272,55 @@ func (f *fakeStatusErrorService) Status() (service.Status, error) {
 	return service.StatusUnknown, f.err
 }
 
-func TestRunInteractiveSetup_UsesDefaultsAndCancels(t *testing.T) {
-	listen := "127.0.0.1:3022"
-	db := "/var/lib/squelch/squelch.db"
-	rec := "/var/lib/squelch/recordings"
-	cfg := "/etc/squelch/squelch.json"
-	install := "/usr/local/bin/squelch"
+// defaultSetupOptions are the paths a Linux setup starts from.
+func defaultSetupOptions() *setupOptions {
+	return &setupOptions{
+		listen:        "127.0.0.1:3022",
+		dbFile:        "/var/lib/squelch/squelch.db",
+		recordingsDir: "/var/lib/squelch/recordings",
+		configFile:    "/etc/squelch/squelch.json",
+		installBinary: "/usr/local/bin/squelch",
+	}
+}
 
+func TestRunInteractiveSetup_UsesDefaultsAndCancels(t *testing.T) {
+	opts := defaultSetupOptions()
 	in := strings.NewReader("\n\n\n\n\n\nn\n")
 	out := &bytes.Buffer{}
 
-	proceed, err := runInteractiveSetup(in, out, &listen, &db, &rec, &cfg, &install)
+	proceed, err := runInteractiveSetup(in, out, opts)
 	if err != nil {
 		t.Fatalf("runInteractiveSetup returned error: %v", err)
 	}
 	if proceed {
 		t.Fatalf("expected setup to be cancelled")
 	}
-	if listen != "127.0.0.1:3022" || db != "/var/lib/squelch/squelch.db" || rec != "/var/lib/squelch/recordings" || cfg != "/etc/squelch/squelch.json" {
-		t.Fatalf("expected defaults to remain unchanged")
-	}
-	if install != "/usr/local/bin/squelch" {
-		t.Fatalf("expected install path default to remain unchanged")
+	if *opts != *defaultSetupOptions() {
+		t.Fatalf("expected defaults to remain unchanged, got %+v", *opts)
 	}
 }
 
 func TestRunInteractiveSetup_AppliesOverridesAndConfirms(t *testing.T) {
-	listen := "127.0.0.1:3022"
-	db := "/var/lib/squelch/squelch.db"
-	rec := "/var/lib/squelch/recordings"
-	cfg := "/etc/squelch/squelch.json"
-	install := "/usr/local/bin/squelch"
-
+	opts := defaultSetupOptions()
 	in := strings.NewReader("0.0.0.0:3022\n/tmp/squelch.db\n/tmp/recordings\n/tmp/squelch.json\n/tmp/squelch\ny\n")
 	out := &bytes.Buffer{}
 
-	proceed, err := runInteractiveSetup(in, out, &listen, &db, &rec, &cfg, &install)
+	proceed, err := runInteractiveSetup(in, out, opts)
 	if err != nil {
 		t.Fatalf("runInteractiveSetup returned error: %v", err)
 	}
 	if !proceed {
 		t.Fatalf("expected setup to proceed")
 	}
-	if listen != "0.0.0.0:3022" {
-		t.Fatalf("listen override not applied: %s", listen)
+	want := setupOptions{
+		listen:        "0.0.0.0:3022",
+		dbFile:        "/tmp/squelch.db",
+		recordingsDir: "/tmp/recordings",
+		configFile:    "/tmp/squelch.json",
+		installBinary: "/tmp/squelch",
 	}
-	if db != "/tmp/squelch.db" {
-		t.Fatalf("db override not applied: %s", db)
-	}
-	if rec != "/tmp/recordings" {
-		t.Fatalf("recordings override not applied: %s", rec)
-	}
-	if cfg != "/tmp/squelch.json" {
-		t.Fatalf("config override not applied: %s", cfg)
-	}
-	if install != "/tmp/squelch" {
-		t.Fatalf("install path override not applied: %s", install)
+	if *opts != want {
+		t.Fatalf("overrides not applied: got %+v, want %+v", *opts, want)
 	}
 }
 

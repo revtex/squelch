@@ -109,7 +109,7 @@ shared rules and [PROJECT_LAYOUT.md](../PROJECT_LAYOUT.md) for structure.
 
 ```
 backend/
-  cmd/server/main.go         ← config loading, server startup, graceful shutdown (adds `gin.Recovery()`)
+  cmd/server/                ← main.go: config loading; startup*.go and services*.go: server startup (`buildRouter` adds `gin.Recovery()`); listen.go: graceful shutdown
   cmd/migrate/main.go        ← standalone migration runner (`migrate up`)
   cmd/rekey/main.go          ← `squelch-rekey`, re-encrypts `enc::` values under the current key derivation
   docs/                      ← swaggo-generated OpenAPI artifacts (written by `swag init` in `make build`; gitignored)

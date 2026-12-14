@@ -72,7 +72,7 @@ Packaged workflows live in `.claude/skills/` and are invoked as `/<name>`:
 **Single-binary deployment.** `make build` compiles the React app, embeds `frontend/dist/` into the Go binary via `go:embed` (`backend/internal/static`), and links it into one executable. There is no separate web server in production — the Go process serves both the API and the SPA.
 
 **Backend** (`backend/`, Go 1.27, Gin) follows golang-standards/project-layout:
-- `cmd/server/main.go` wires everything; `cmd/migrate` is a separate migration binary.
+- `cmd/server/` wires everything (`main.go` is the entry point, `startup.go` the start-up order); `cmd/migrate` is a separate migration binary.
 - `internal/` holds all code (no public Go API). Each subpackage is one feature or cross-cutting concern: `audio` (FFmpeg worker pool), `auth` (passwords, JWTs, the `enc::` cipher; refresh-token family rotation is in `handler/auth`), `ws` (WebSocket hub + protocol), `dirmonitor` (filesystem ingest watchers), `downstream`, `stream` (the server-side background audio stream), `trmqtt`, `secrets`, `safehttp` (hardened outbound HTTP client), `seed`, `db` (sqlc output + connection), etc. RadioReference lives under `handler/admin/radioreference/`, not as a top-level package.
 - **Transport vs. business logic split:** HTTP handlers (`internal/handler/`, feature-scoped subpackages, wired in `handler/routes/`) and WebSocket (`internal/ws/`) are thin transports; admin business logic lives in `internal/admin/`. Today the admin WebSocket reaches it through `admin.Operations`, and the HTTP admin handlers use it only for the CSV import parse and preview; new admin logic goes there, not in a transport.
 
