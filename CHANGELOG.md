@@ -17,6 +17,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The talkgroup import API now imports a file exactly as the import wizard
+  does.** `POST /api/v1/admin/import/talkgroups` (and the deprecated
+  `/api/admin/import/talkgroups`) read a RadioReference frequency in MHz as
+  nothing, created `police` beside an existing `Police`, and in overwrite mode
+  cleared every field whose cell was blank, so a RadioReference file wiped
+  colours, frequencies and order. It now keeps fields with blank cells, matches
+  group and tag names whatever their case, refuses LED colours the scanner
+  can't show (counted as failed rows), keeps the first row for a repeated
+  talkgroup, writes an audit line and updates open admin pages and listeners.
+  Numeric `tag_id` and `group_id` columns are no longer read, and an unchanged
+  talkgroup counts as skipped. The modes and the reply are the same.
 - **Log lines for receiving a call read the same for every way in**: the
   ingest steps now log `ingest: ...` with a `via` field (`legacy`, `v1` or
   `folder`) instead of three differently worded sets.

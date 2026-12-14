@@ -1,0 +1,2512 @@
+{
+  "bad rows": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 3,
+        "inserted": 1,
+        "skipped": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 600,
+          "Label": "Fine",
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 3,
+        "inserted": 1,
+        "skipped": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 600,
+          "Label": "Fine",
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 600,
+          "Label": "Fine",
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (fill)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 600,
+          "Label": "Fine",
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (overwrite)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    }
+  },
+  "blank cells": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "skipped": 1,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "skipped": 1,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 0,
+        "ok": true,
+        "unchanged": 1,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (fill)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 0,
+        "ok": true,
+        "unchanged": 1,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (overwrite)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    }
+  },
+  "empty file": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "message": "file is empty",
+        "skipped": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": null
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "message": "file is empty",
+        "skipped": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": null
+    },
+    "wizard fill": {
+      "Reply": "preview refused: the file is empty",
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": null
+    },
+    "wizard overwrite": {
+      "Reply": "preview refused: the file is empty",
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": null
+    }
+  },
+  "frequency in MHz": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 900,
+          "Label": "Nine",
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": 851012500,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 900,
+          "Label": "Nine",
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": 851012500,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 900,
+          "Label": "Nine",
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": 851012500,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (fill)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 900,
+          "Label": "Nine",
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": 851012500,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (overwrite)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    }
+  },
+  "group and tag in other case": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 300,
+          "Label": "Three",
+          "Name": null,
+          "Led": null,
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 300,
+          "Label": "Three",
+          "Name": null,
+          "Led": null,
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 300,
+          "Label": "Three",
+          "Name": null,
+          "Led": null,
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (fill)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 300,
+          "Label": "Three",
+          "Name": null,
+          "Led": null,
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (overwrite)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    }
+  },
+  "new and existing talkgroups": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 2,
+        "skipped": 0,
+        "updated": 2
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": "Two",
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 400,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 300,
+          "Label": "Three",
+          "Name": "Third",
+          "Led": "green",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 853000000,
+          "Order": 1
+        },
+        {
+          "TG": 100,
+          "Label": "New label",
+          "Name": "New name",
+          "Led": "blue",
+          "Group": "Fire",
+          "Tag": "EMS",
+          "Frequency": 852000000,
+          "Order": 5
+        }
+      ],
+      "Groups": [
+        "Police",
+        "Fire"
+      ],
+      "Tags": [
+        "Law",
+        "EMS"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 2 created, 2 updated, 0 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 2,
+        "skipped": 2,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 400,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 300,
+          "Label": "Three",
+          "Name": "Third",
+          "Led": "green",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 853000000,
+          "Order": 1
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 2 created, 0 updated, 2 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 2,
+        "ok": true,
+        "unchanged": 1,
+        "updated": 1
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": "Two",
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 400,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 300,
+          "Label": "Three",
+          "Name": "Third",
+          "Led": "green",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 853000000,
+          "Order": 1
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 2 created, 1 updated, 1 unchanged (fill)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 2,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 2
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": "Two",
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 400,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 300,
+          "Label": "Three",
+          "Name": "Third",
+          "Led": "green",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 853000000,
+          "Order": 1
+        },
+        {
+          "TG": 100,
+          "Label": "New label",
+          "Name": "New name",
+          "Led": "blue",
+          "Group": "Fire",
+          "Tag": "EMS",
+          "Frequency": 852000000,
+          "Order": 5
+        }
+      ],
+      "Groups": [
+        "Police",
+        "Fire"
+      ],
+      "Tags": [
+        "Law",
+        "EMS"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 2 created, 2 updated, 0 unchanged (overwrite)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    }
+  },
+  "no header": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 800,
+          "Label": "Eight",
+          "Name": "Eighth",
+          "Led": "yellow",
+          "Group": null,
+          "Tag": null,
+          "Frequency": 860000000,
+          "Order": 2
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 800,
+          "Label": "Eight",
+          "Name": "Eighth",
+          "Led": "yellow",
+          "Group": null,
+          "Tag": null,
+          "Frequency": 860000000,
+          "Order": 2
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 800,
+          "Label": "Eight",
+          "Name": "Eighth",
+          "Led": "yellow",
+          "Group": null,
+          "Tag": null,
+          "Frequency": 860000000,
+          "Order": 2
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (fill)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 800,
+          "Label": "Eight",
+          "Name": "Eighth",
+          "Led": "yellow",
+          "Group": null,
+          "Tag": null,
+          "Frequency": 860000000,
+          "Order": 2
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (overwrite)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    }
+  },
+  "no talkgroup id column": {
+    "http overwrite": {
+      "Status": 400,
+      "Reply": {
+        "error": {
+          "code": "validation_failed",
+          "message": "no talkgroup id column was found (talkgroup_id, dec or decimal)"
+        }
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": null
+    },
+    "http skip": {
+      "Status": 400,
+      "Reply": {
+        "error": {
+          "code": "validation_failed",
+          "message": "no talkgroup id column was found (talkgroup_id, dec or decimal)"
+        }
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": null
+    },
+    "wizard fill": {
+      "Reply": "preview refused: no talkgroup id column was found (talkgroup_id, dec or decimal)",
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": null
+    },
+    "wizard overwrite": {
+      "Reply": "preview refused: no talkgroup id column was found (talkgroup_id, dec or decimal)",
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": null
+    }
+  },
+  "radioreference format": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "skipped": 0,
+        "updated": 1
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "RR label",
+          "Name": "RR description",
+          "Led": "red",
+          "Group": "Sheriff",
+          "Tag": "Law Dispatch",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police",
+        "Sheriff"
+      ],
+      "Tags": [
+        "Law",
+        "Law Dispatch"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 0 created, 1 updated, 0 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "skipped": 1,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 0,
+        "ok": true,
+        "unchanged": 1,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (fill)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 0,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 1
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "RR label",
+          "Name": "RR description",
+          "Led": "red",
+          "Group": "Sheriff",
+          "Tag": "Law Dispatch",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police",
+        "Sheriff"
+      ],
+      "Tags": [
+        "Law",
+        "Law Dispatch"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 0 created, 1 updated, 0 unchanged (overwrite)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    }
+  },
+  "rdio-scanner format": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0,
+        "updated": 1
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 700,
+          "Label": "Seven",
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "RS label",
+          "Name": "RS description",
+          "Led": "red",
+          "Group": "Fire",
+          "Tag": "Fire Tac",
+          "Frequency": 851000000,
+          "Order": 2
+        }
+      ],
+      "Groups": [
+        "Police",
+        "Fire"
+      ],
+      "Tags": [
+        "Law",
+        "Fire Tac"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 1 updated, 0 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 1,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 700,
+          "Label": "Seven",
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 1 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 1,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 700,
+          "Label": "Seven",
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 1 unchanged (fill)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 1
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 700,
+          "Label": "Seven",
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "RS label",
+          "Name": "RS description",
+          "Led": "red",
+          "Group": "Fire",
+          "Tag": "Fire Tac",
+          "Frequency": 851000000,
+          "Order": 2
+        }
+      ],
+      "Groups": [
+        "Police",
+        "Fire"
+      ],
+      "Tags": [
+        "Law",
+        "Fire Tac"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 1 updated, 0 unchanged (overwrite)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    }
+  },
+  "same values as stored": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "skipped": 1,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "skipped": 1,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 0,
+        "ok": true,
+        "unchanged": 1,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (fill)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 0,
+        "ok": true,
+        "unchanged": 1,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (overwrite)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    }
+  },
+  "talkgroup repeated": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 300,
+          "Label": "First",
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 300,
+          "Label": "First",
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 300,
+          "Label": "First",
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (fill)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 300,
+          "Label": "First",
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (overwrite)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    }
+  },
+  "unterminated quote": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "skipped": 0,
+        "updated": 1
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "open quote,,,,,,",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 0 created, 1 updated, 0 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "skipped": 1,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 0,
+        "ok": true,
+        "unchanged": 1,
+        "updated": 0
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "Old",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (fill)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 0,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 1
+      },
+      "Talkgroups": [
+        {
+          "TG": 200,
+          "Label": null,
+          "Name": null,
+          "Led": null,
+          "Group": null,
+          "Tag": null,
+          "Frequency": null,
+          "Order": 0
+        },
+        {
+          "TG": 100,
+          "Label": "open quote,,,,,,",
+          "Name": "Old name",
+          "Led": "red",
+          "Group": "Police",
+          "Tag": "Law",
+          "Frequency": 851000000,
+          "Order": 3
+        }
+      ],
+      "Groups": [
+        "Police"
+      ],
+      "Tags": [
+        "Law"
+      ],
+      "Audit": [
+        "admin: talkgroups imported into system \"County\" by admin: 0 created, 1 updated, 0 unchanged (overwrite)"
+      ],
+      "Events": [
+        "talkgroups.updated",
+        "groups.updated",
+        "tags.updated",
+        "CFG"
+      ]
+    }
+  }
+}

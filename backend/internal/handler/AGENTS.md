@@ -20,7 +20,7 @@ The HTTP handlers of both API surfaces, the canonical `/api/v1/*` and the deprec
 - `stream/stream.go`: `GET /api/v1/listener/stream`, the BKGND audio stream over HTTP, plus `NewManager`, which wires `internal/stream` to the database (the Call's file path, contained in the recordings folder) and to each Listener's Selection, AVOIDs and grants.
 - `health/health.go`: `GET /api/health` and `/api/v1/health`. `setup/setup.go`: first-run status and creating the first admin (serialised by a mutex).
 - `admin/`: the admin REST endpoints that can't go over the admin WebSocket:
-  - `imports/`: `imports.go`: CSV import of Talkgroups, Units, groups and tags (Squelch, rdio-scanner and RadioReference columns); `preview.go`: the v1 preview endpoints, which write nothing.
+  - `imports/`: `talkgroups.go`: the Talkgroup CSV import, read by `admin.ParseTalkgroupCSV` and applied by `admin.ImportTalkgroups` like the wizard's (docs/adr/0018), with its own modes (overwrite, skip) and reply; `imports.go`: CSV import of Units, groups and tags; `preview.go`: the v1 preview endpoints, which write nothing. `tgimport_golden_test.go` runs the same files through the API and the wizard against `testdata/tgimport_golden.json`.
   - `radioreference/radioreference.go`: the RadioReference CSV preview against a System.
   - `transcriptions/transcriptions.go`: transcription status.
   - `legacyusage/handler.go`: `GET /api/v1/admin/legacy-usage`, read from `middleware.DefaultLegacyUsageStore`.
@@ -47,7 +47,7 @@ The HTTP handlers of both API surfaces, the canonical `/api/v1/*` and the deprec
 
 - Go rules: `.github/conventions/go.md`; test patterns and coverage minima: `.github/conventions/testing.md`. New HTTP endpoint tests go in `routes/` with the existing helpers.
 - Changing a legacy response breaks its `legacy_contract_test.go` on purpose: legacy shapes stay frozen for rdio-scanner Recorders.
-- `admin/imports/imports.go`, `admin/trmqtt/trmqtt.go`, `auth/auth.go` and `share/share.go` are over the 450-line limit and on the baseline: split by responsibility rather than adding to them.
+- `admin/trmqtt/trmqtt.go`, `auth/auth.go` and `share/share.go` are over the 450-line limit and on the baseline: split by responsibility rather than adding to them.
 
 ## Verification
 

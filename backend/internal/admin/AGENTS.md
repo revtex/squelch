@@ -14,9 +14,9 @@ The admin's business logic, independent of any transport. Every admin operation 
 - `ipblocks.go`: `IPBlocksList`, `IPBlocksCreate`, `IPBlocksDelete` (docs/adr/0008).
 - `api_keys.go`: lists API keys with their usage; creates, updates, rotates and deletes them. A rotated key keeps working for `rotationGrace` (24 h).
 - `systems.go`, `talkgroups.go`, `units.go`, `groups.go`, `tags.go`: create, update and delete for the radio data. Systems also have reorder and the auto-populate skip list (`SystemsBlock`, `SystemsUnblock`); talkgroups have `TalkgroupsBulk`. A group or tag that talkgroups use is deleted only when the request says where those talkgroups go.
-- `tgimport.go`: `ParseTalkgroupCSV` (Squelch, rdio-scanner and RadioReference formats, up to `MaxImportRows`), `PreviewTalkgroupImport`, and `TalkgroupsImport` (fill or overwrite).
+- `tgimport.go`: `ParseTalkgroupCSV` (Squelch, rdio-scanner and RadioReference formats, up to `MaxImportRows`; `ErrEmptyImport`) and `PreviewTalkgroupImport`.
+- `tgimport_apply.go`: `ImportTalkgroups`, the one talkgroup import (docs/adr/0018) for the wizard's `TalkgroupsImport` and the HTTP API: modes fill, overwrite and skip, groups and tags matched without regard to case, first row wins, then the audit and the broadcasts.
 - `csvimport.go`: parse, preview and import for unit and label (group and tag) CSVs. The parse and preview functions are also called by `internal/handler/admin/imports`.
-- `radioreference.go`: `RadioReferenceApply`, which merges RadioReference talkgroup data into one system.
 - `settings.go`: `ConfigGet`, `ConfigUpdate`, `checkSetting` with its `settingRanges` and `settingChoices`, and `ApplyLoginLimits`.
 - `storage.go`, `storage_unix.go`, `storage_windows.go`: `Storage`, the storage figures on the Settings page. The recordings-folder walk is cached for `storageTTL` and refreshed in the background; `volumeSpace` is per platform.
 - `shared_links.go`: lists, revokes and restores (same token) shared links, and revokes expired ones; the expiry comes from the `sharedLinkExpiry` setting.
@@ -55,7 +55,7 @@ The admin's business logic, independent of any transport. Every admin operation 
 ## Work Guidance
 
 - A new admin operation goes here and is registered under its wire name in `internal/ws/admin_router.go`. Settle the request and response shape first (`CONVENTIONS.md` § Change ordering).
-- `backup.go`, `operations.go`, `tgimport.go`, `transcription.go` and `transcription_test.go` are over the 450-line limit and are listed in `scripts/quality-baseline.json`. Don't grow them: put new work in a new file and list it under Ownership.
+- `backup.go`, `operations.go`, `transcription.go` and `transcription_test.go` are over the 450-line limit and are listed in `scripts/quality-baseline.json`. Don't grow them: put new work in a new file and list it under Ownership.
 - Tests build `Operations` with `newTestOperations(t, encryptionKey)` and seed rows through `db.Queries`.
 
 ## Verification

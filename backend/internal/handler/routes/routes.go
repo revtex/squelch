@@ -12,6 +12,8 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/revtex/squelch/internal/admin"
+
 	"github.com/gin-gonic/gin"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
@@ -90,6 +92,15 @@ func newIngester(deps Deps) *ingest.Service {
 		Notifier: deps.DownstreamNotifier, Transcriber: deps.Transcriber})
 }
 
+// adminEvents is the hub as the admin operations' event sink; nil when there is no hub, so
+// they send nothing.
+func adminEvents(hub *ws.Hub) admin.EventSink {
+	if hub == nil {
+		return nil
+	}
+	return hub
+}
+
 // RegisterRoutes wires all API routes onto the Gin engine.
 func RegisterRoutes(r *gin.Engine, deps Deps) {
 	// The @version annotation in main.go is a build-time literal that goes
@@ -113,7 +124,7 @@ func RegisterRoutes(r *gin.Engine, deps Deps) {
 	callHandler := calls.New(deps.Queries, deps.Processor, newIngester(deps))
 	shareHandler := share.New(deps.Queries, deps.Processor)
 	bookmarkHandler := bookmarks.New(deps.Queries)
-	importsHandler := imports.New(deps.Queries, deps.Hub)
+	importsHandler := imports.New(deps.Queries, deps.Hub, admin.New(deps.Queries, admin.Deps{}, adminEvents(deps.Hub)))
 	rrHandler := radioreference.New(deps.Queries)
 	transcriptionsHandler := transcriptions.New(deps.Queries, deps.WhisperAvailable)
 	legacyUsageHandler := legacyusage.New(nil, nil)

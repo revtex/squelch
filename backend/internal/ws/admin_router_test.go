@@ -47,7 +47,6 @@ func TestAdminOpHandlers_CoversEveryWireOp(t *testing.T) {
 		"groups.create", "groups.delete", "groups.import", "groups.list", "groups.update",
 		"import.config",
 		"logs.audit", "logs.counts", "logs.level", "logs.query",
-		"radioreference.apply",
 		"ipblocks.create", "ipblocks.delete", "ipblocks.list",
 		"lockouts.clear", "lockouts.list",
 		"sessions.list", "sessions.revoke",

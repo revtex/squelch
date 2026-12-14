@@ -50,6 +50,7 @@ than invent it: a reconstructed alternative is worse than none.
 | [0015](0015-go-1-27-and-sqlc-1-31.md) | Go 1.27.5 and sqlc 1.31.1 | Accepted |
 | [0016](0016-installs-are-system-wide.md) | Squelch installs system-wide: the container or `squelch setup` | Accepted |
 | [0017](0017-one-ingest-path.md) | One ingest path for every way a Call arrives | Accepted |
+| [0018](0018-one-talkgroup-import.md) | One talkgroup import, shared by the wizard and the API | Accepted |
 
 ## Not yet written
 

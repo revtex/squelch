@@ -2,9 +2,7 @@ package admin
 
 import (
 	"context"
-	"database/sql"
 	"encoding/csv"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -42,6 +40,9 @@ const (
 	FormatRadioReference = "radioreference"
 )
 
+// ErrEmptyImport is a CSV import file with no rows at all.
+var ErrEmptyImport = errors.New("the file is empty")
+
 // MaxImportRows caps a CSV import.
 const MaxImportRows = 100_000
 
@@ -61,7 +62,7 @@ func ParseTalkgroupCSV(r io.Reader) (format string, rows []ImportRow, problems [
 		return "", nil, nil, errors.New("the file is not valid CSV")
 	}
 	if len(records) == 0 {
-		return "", nil, nil, errors.New("the file is empty")
+		return "", nil, nil, ErrEmptyImport
 	}
 
 	cols := tgColumns{id: 0, label: 1, name: 2, tag: -1, group: -1, led: 6, frequency: 5, order: 7}
@@ -289,176 +290,4 @@ func importChanges(tg db.Talkgroup, row ImportRow, groups, tags map[int64]string
 		add("order", strconv.FormatInt(tg.Order, 10), &after)
 	}
 	return out
-}
-
-// TalkgroupsImport applies rows from the wizard to a system. Mode "fill"
-// sets only fields that are empty today; "overwrite" replaces label, name,
-// group, tag, led, frequency and order with what the file has. New talkgroups are
-// always created. Group and tag names that do not exist yet are created.
-func (o *Operations) TalkgroupsImport(ctx context.Context, params json.RawMessage, callerID int64) (any, error) {
-	var req struct {
-		SystemID int64       `json:"systemId"`
-		Mode     string      `json:"mode"`
-		Rows     []ImportRow `json:"rows"`
-	}
-	if err := json.Unmarshal(params, &req); err != nil {
-		return nil, UserError("invalid request body")
-	}
-	if req.SystemID <= 0 {
-		return nil, UserError("systemId is required")
-	}
-	if req.Mode == "" {
-		req.Mode = "fill"
-	}
-	if req.Mode != "fill" && req.Mode != "overwrite" {
-		return nil, UserError("mode must be fill or overwrite")
-	}
-	if len(req.Rows) == 0 {
-		return nil, UserError("there are no rows to import")
-	}
-	if len(req.Rows) > MaxImportRows {
-		return nil, UserError("too many rows at once")
-	}
-	system, err := o.Queries.GetSystem(ctx, req.SystemID)
-	if err != nil {
-		return nil, UserError("system not found")
-	}
-	for i := range req.Rows {
-		if err := checkLed(req.Rows[i].Led); err != nil {
-			return nil, UserError(fmt.Sprintf("row %d: %s", req.Rows[i].Row, err.Error()))
-		}
-	}
-
-	groupIDs := map[string]int64{}
-	if gs, err := o.Queries.ListGroups(ctx); err == nil {
-		for _, g := range gs {
-			groupIDs[strings.ToLower(g.Label)] = g.ID
-		}
-	}
-	tagIDs := map[string]int64{}
-	if ts, err := o.Queries.ListTags(ctx); err == nil {
-		for _, t := range ts {
-			tagIDs[strings.ToLower(t.Label)] = t.ID
-		}
-	}
-	groupFor := func(name *string) (*int64, error) {
-		if name == nil {
-			return nil, nil
-		}
-		key := strings.ToLower(strings.TrimSpace(*name))
-		if id, ok := groupIDs[key]; ok {
-			return &id, nil
-		}
-		id, err := o.Queries.CreateGroup(ctx, strings.TrimSpace(*name))
-		if err != nil {
-			return nil, fmt.Errorf("create group %q: %w", *name, err)
-		}
-		groupIDs[key] = id
-		return &id, nil
-	}
-	tagFor := func(name *string) (*int64, error) {
-		if name == nil {
-			return nil, nil
-		}
-		key := strings.ToLower(strings.TrimSpace(*name))
-		if id, ok := tagIDs[key]; ok {
-			return &id, nil
-		}
-		id, err := o.Queries.CreateTag(ctx, strings.TrimSpace(*name))
-		if err != nil {
-			return nil, fmt.Errorf("create tag %q: %w", *name, err)
-		}
-		tagIDs[key] = id
-		return &id, nil
-	}
-
-	created, updated, unchanged := 0, 0, 0
-	seen := map[int64]bool{}
-	for _, row := range req.Rows {
-		if seen[row.TalkgroupID] {
-			continue
-		}
-		seen[row.TalkgroupID] = true
-		tg, err := o.Queries.GetTalkgroupBySystemAndTGID(ctx, db.GetTalkgroupBySystemAndTGIDParams{SystemID: req.SystemID, TalkgroupID: row.TalkgroupID})
-		if err != nil {
-			gid, gerr := groupFor(row.Group)
-			if gerr != nil {
-				return nil, gerr
-			}
-			tid, terr := tagFor(row.Tag)
-			if terr != nil {
-				return nil, terr
-			}
-			var order int64
-			if row.Order != nil {
-				order = *row.Order
-			}
-			if _, err := o.Queries.CreateTalkgroup(ctx, db.CreateTalkgroupParams{
-				SystemID: req.SystemID, TalkgroupID: row.TalkgroupID,
-				Label: ptrToNullStr(trimPtr(row.Label)), Name: ptrToNullStr(trimPtr(row.Name)),
-				Frequency: ptrToNullInt(row.Frequency), Led: ptrToNullStr(row.Led),
-				GroupID: ptrToNullInt(gid), TagID: ptrToNullInt(tid), Order: order,
-			}); err != nil {
-				return nil, fmt.Errorf("create talkgroup %d: %w", row.TalkgroupID, err)
-			}
-			created++
-			continue
-		}
-
-		next := db.UpdateTalkgroupParams{
-			ID: tg.ID, TalkgroupID: tg.TalkgroupID, Label: tg.Label, Name: tg.Name, Frequency: tg.Frequency,
-			Led: tg.Led, GroupID: tg.GroupID, TagID: tg.TagID, Order: tg.Order,
-		}
-		overwrite := req.Mode == "overwrite"
-		changed := false
-		setStr := func(dst *sql.NullString, v *string) {
-			if v == nil || (!overwrite && strings.TrimSpace(dst.String) != "") || dst.String == *v {
-				return
-			}
-			dst.String, dst.Valid, changed = *v, true, true
-		}
-		setStr(&next.Label, trimPtr(row.Label))
-		setStr(&next.Name, trimPtr(row.Name))
-		setStr(&next.Led, row.Led)
-		if row.Frequency != nil && (overwrite || !next.Frequency.Valid) && next.Frequency.Int64 != *row.Frequency {
-			next.Frequency, changed = ptrToNullInt(row.Frequency), true
-		}
-		if row.Order != nil && overwrite && next.Order != *row.Order {
-			next.Order, changed = *row.Order, true
-		}
-		if row.Group != nil && (overwrite || !next.GroupID.Valid) {
-			gid, gerr := groupFor(row.Group)
-			if gerr != nil {
-				return nil, gerr
-			}
-			if !next.GroupID.Valid || next.GroupID.Int64 != *gid {
-				next.GroupID, changed = ptrToNullInt(gid), true
-			}
-		}
-		if row.Tag != nil && (overwrite || !next.TagID.Valid) {
-			tid, terr := tagFor(row.Tag)
-			if terr != nil {
-				return nil, terr
-			}
-			if !next.TagID.Valid || next.TagID.Int64 != *tid {
-				next.TagID, changed = ptrToNullInt(tid), true
-			}
-		}
-		if !changed {
-			unchanged++
-			continue
-		}
-		if err := o.Queries.UpdateTalkgroup(ctx, next); err != nil {
-			return nil, fmt.Errorf("update talkgroup %d: %w", row.TalkgroupID, err)
-		}
-		updated++
-	}
-
-	o.audit(ctx, fmt.Sprintf("admin: talkgroups imported into system %q by %s: %d created, %d updated, %d unchanged (%s)",
-		system.Label, o.callerName(ctx, callerID), created, updated, unchanged, req.Mode))
-	o.broadcastAdminEvent("talkgroups.updated", nil)
-	o.broadcastAdminEvent("groups.updated", nil)
-	o.broadcastAdminEvent("tags.updated", nil)
-	o.broadcastCFG(ctx)
-	return map[string]any{"ok": true, "created": created, "updated": updated, "unchanged": unchanged}, nil
 }

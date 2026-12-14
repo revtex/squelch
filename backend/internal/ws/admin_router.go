@@ -151,9 +151,6 @@ func (c *Client) adminOpHandlers() map[string]adminOp {
 		"backup.preview": o.BackupPreview,
 		"backup.counts":  o.BackupCounts,
 
-		// RadioReference
-		"radioreference.apply": o.RadioReferenceApply,
-
 		// Transcription model management
 		"transcription.status":   o.TranscriptionStatus,
 		"transcription.models":   o.TranscriptionModels,
