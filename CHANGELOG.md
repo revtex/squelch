@@ -36,6 +36,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A folder monitor set to a fixed system or talkgroup now sends its calls
+  there.** It used the system's and talkgroup's internal database numbers as
+  if they were radio numbers, so calls went to whichever system happened to
+  have that radio number, or to a new one created for it, and to a wrong or
+  new talkgroup. Calls already filed that way stay where they are.
 - **Deleting a system or talkgroup a folder monitor sends to now works.** It
   failed with "internal error", and a Replace restore whose backup lacked
   that system failed and was rolled back. The monitor now stays, with its

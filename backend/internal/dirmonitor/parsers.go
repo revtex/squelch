@@ -253,14 +253,8 @@ func parseSDRTrunk(dw db.Dirmonitor, triggeredPath string) (*ParsedCall, error) 
 		dt = info.ModTime()
 	}
 
-	// Config overrides take precedence.
-	if dw.SystemID.Valid {
-		sysID = dw.SystemID.Int64
-		systemLabel = ""
-	}
-	if dw.TalkgroupID.Valid {
-		tgID = dw.TalkgroupID.Int64
-	}
+	// The monitor's frequency takes precedence. Its fixed System and Talkgroup are applied
+	// at ingest (destination), which can look up their radio numbers.
 	if dw.Frequency.Valid {
 		freq = dw.Frequency.Int64
 	}
@@ -535,12 +529,6 @@ func parseRTLSDRAirband(dw db.Dirmonitor, triggeredPath string) (*ParsedCall, er
 	}
 
 	var sysID, tgID, freq int64
-	if dw.SystemID.Valid {
-		sysID = dw.SystemID.Int64
-	}
-	if dw.TalkgroupID.Valid {
-		tgID = dw.TalkgroupID.Int64
-	}
 	if dw.Frequency.Valid {
 		freq = dw.Frequency.Int64
 	}
@@ -695,14 +683,6 @@ func parseDSDPlus(dw db.Dirmonitor, triggeredPath string) (*ParsedCall, error) {
 		}
 	}
 
-	// Config overrides take precedence.
-	if dw.SystemID.Valid {
-		sysID = dw.SystemID.Int64
-	}
-	if dw.TalkgroupID.Valid {
-		tgID = dw.TalkgroupID.Int64
-	}
-
 	return &ParsedCall{
 		AudioFilePath:  triggeredPath,
 		DateTime:       dt,
@@ -748,19 +728,7 @@ func parseProScan(dw db.Dirmonitor, triggeredPath string) (*ParsedCall, error) {
 	if err != nil {
 		return nil, err
 	}
-	var sysID, tgID int64
-	if dw.SystemID.Valid {
-		sysID = dw.SystemID.Int64
-	}
-	if dw.TalkgroupID.Valid {
-		tgID = dw.TalkgroupID.Int64
-	}
-	return &ParsedCall{
-		AudioFilePath: triggeredPath,
-		DateTime:      info.ModTime(),
-		SystemID:      sysID,
-		TalkgroupID:   tgID,
-	}, nil
+	return &ParsedCall{AudioFilePath: triggeredPath, DateTime: info.ModTime()}, nil
 }
 
 // ── Generic fallback ──────────────────────────────────────────────────────────
@@ -773,19 +741,7 @@ func parseGeneric(dw db.Dirmonitor, triggeredPath string) (*ParsedCall, error) {
 	if err != nil {
 		return nil, err
 	}
-	var sysID, tgID int64
-	if dw.SystemID.Valid {
-		sysID = dw.SystemID.Int64
-	}
-	if dw.TalkgroupID.Valid {
-		tgID = dw.TalkgroupID.Int64
-	}
-	return &ParsedCall{
-		AudioFilePath: triggeredPath,
-		DateTime:      info.ModTime(),
-		SystemID:      sysID,
-		TalkgroupID:   tgID,
-	}, nil
+	return &ParsedCall{AudioFilePath: triggeredPath, DateTime: info.ModTime()}, nil
 }
 
 // extractBracketContents collects the text inside each [...] pair in s.

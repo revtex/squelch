@@ -253,7 +253,7 @@ func TestParseSDRTrunk_FilenamePattern(t *testing.T) {
 	}
 }
 
-func TestParseSDRTrunk_DirMonitorSystemIDOverride(t *testing.T) {
+func TestParseSDRTrunk_LeavesTheSystemLinkToIngest(t *testing.T) {
 	dir := t.TempDir()
 	audioPath := filepath.Join(dir, "1_12345_1700000000.mp3")
 	os.WriteFile(audioPath, []byte("ID3FAKE"), 0644)
@@ -272,9 +272,9 @@ func TestParseSDRTrunk_DirMonitorSystemIDOverride(t *testing.T) {
 	if parsed == nil {
 		t.Fatal("expected non-nil ParsedCall")
 	}
-	// DirMonitor SystemID should override the filename-parsed value.
-	if parsed.SystemID != 99 {
-		t.Errorf("SystemID = %d, want 99 (dirmonitor override)", parsed.SystemID)
+	// The file name's System stands; ingest applies the monitor's link (destination).
+	if parsed.SystemID != 1 {
+		t.Errorf("SystemID = %d, want 1 (from the file name)", parsed.SystemID)
 	}
 	// TalkgroupID from filename is still 12345 (no talkgroup override set).
 	if parsed.TalkgroupID != 12345 {
@@ -282,7 +282,7 @@ func TestParseSDRTrunk_DirMonitorSystemIDOverride(t *testing.T) {
 	}
 }
 
-func TestParseSDRTrunk_DirMonitorTalkgroupIDOverride(t *testing.T) {
+func TestParseSDRTrunk_LeavesTheTalkgroupLinkToIngest(t *testing.T) {
 	dir := t.TempDir()
 	audioPath := filepath.Join(dir, "1_12345_1700000000.mp3")
 	os.WriteFile(audioPath, []byte("ID3FAKE"), 0644)
@@ -301,8 +301,8 @@ func TestParseSDRTrunk_DirMonitorTalkgroupIDOverride(t *testing.T) {
 	if parsed == nil {
 		t.Fatal("expected non-nil ParsedCall")
 	}
-	if parsed.TalkgroupID != 999 {
-		t.Errorf("TalkgroupID = %d, want 999 (dirmonitor override)", parsed.TalkgroupID)
+	if parsed.TalkgroupID != 12345 {
+		t.Errorf("TalkgroupID = %d, want 12345 (from the file name; ingest applies the link)", parsed.TalkgroupID)
 	}
 }
 
@@ -374,7 +374,7 @@ func TestParserForType_SDRTrunkAlias(t *testing.T) {
 
 // ── RTL-SDR Airband ───────────────────────────────────────────────────────────
 
-func TestParseRTLSDRAirband_WithDirMonitorOverrides(t *testing.T) {
+func TestParseRTLSDRAirband_FrequencyFromMonitorLinksLeftToIngest(t *testing.T) {
 	dir := t.TempDir()
 	audioPath := filepath.Join(dir, "rec.wav")
 	os.WriteFile(audioPath, []byte("RIFF"), 0644)
@@ -395,11 +395,8 @@ func TestParseRTLSDRAirband_WithDirMonitorOverrides(t *testing.T) {
 	if parsed == nil {
 		t.Fatal("expected non-nil ParsedCall")
 	}
-	if parsed.SystemID != 7 {
-		t.Errorf("SystemID = %d, want 7", parsed.SystemID)
-	}
-	if parsed.TalkgroupID != 42 {
-		t.Errorf("TalkgroupID = %d, want 42", parsed.TalkgroupID)
+	if parsed.SystemID != 0 || parsed.TalkgroupID != 0 {
+		t.Errorf("SystemID, TalkgroupID = %d, %d; want 0, 0 (ingest applies the links)", parsed.SystemID, parsed.TalkgroupID)
 	}
 	if parsed.Frequency != 120500000 {
 		t.Errorf("Frequency = %d, want 120500000", parsed.Frequency)
@@ -507,7 +504,7 @@ func TestParseRTLSDRAirband_FreqConfigOverridesFilename(t *testing.T) {
 
 // ── DSDPlus ───────────────────────────────────────────────────────────────────
 
-func TestParseDSDPlus_WithDirMonitorOverrides(t *testing.T) {
+func TestParseDSDPlus_LeavesTheLinksToIngest(t *testing.T) {
 	dir := t.TempDir()
 	audioPath := filepath.Join(dir, "call.mp3")
 	os.WriteFile(audioPath, []byte("ID3"), 0644)
@@ -523,11 +520,8 @@ func TestParseDSDPlus_WithDirMonitorOverrides(t *testing.T) {
 	if err != nil || parsed == nil {
 		t.Fatalf("unexpected: err=%v parsed=%v", err, parsed)
 	}
-	if parsed.SystemID != 3 {
-		t.Errorf("SystemID = %d, want 3", parsed.SystemID)
-	}
-	if parsed.TalkgroupID != 777 {
-		t.Errorf("TalkgroupID = %d, want 777", parsed.TalkgroupID)
+	if parsed.SystemID != 0 || parsed.TalkgroupID != 0 {
+		t.Errorf("SystemID, TalkgroupID = %d, %d; want 0, 0 (ingest applies the links)", parsed.SystemID, parsed.TalkgroupID)
 	}
 }
 
@@ -619,7 +613,7 @@ func TestParseDSDPlus_PunctuationLabelIgnored(t *testing.T) {
 
 // ── ProScan ───────────────────────────────────────────────────────────────────
 
-func TestParseProScan_WithDirMonitorOverrides(t *testing.T) {
+func TestParseProScan_LeavesTheLinksToIngest(t *testing.T) {
 	dir := t.TempDir()
 	audioPath := filepath.Join(dir, "scan.mp3")
 	os.WriteFile(audioPath, []byte("ID3"), 0644)
@@ -635,11 +629,8 @@ func TestParseProScan_WithDirMonitorOverrides(t *testing.T) {
 	if err != nil || parsed == nil {
 		t.Fatalf("unexpected: err=%v parsed=%v", err, parsed)
 	}
-	if parsed.SystemID != 5 {
-		t.Errorf("SystemID = %d, want 5", parsed.SystemID)
-	}
-	if parsed.TalkgroupID != 888 {
-		t.Errorf("TalkgroupID = %d, want 888", parsed.TalkgroupID)
+	if parsed.SystemID != 0 || parsed.TalkgroupID != 0 {
+		t.Errorf("SystemID, TalkgroupID = %d, %d; want 0, 0 (ingest applies the links)", parsed.SystemID, parsed.TalkgroupID)
 	}
 	if parsed.DateTime.IsZero() {
 		t.Error("DateTime is zero")
@@ -664,11 +655,8 @@ func TestParseGeneric_AudioFile(t *testing.T) {
 	if err != nil || parsed == nil {
 		t.Fatalf("unexpected: err=%v parsed=%v", err, parsed)
 	}
-	if parsed.SystemID != 10 {
-		t.Errorf("SystemID = %d, want 10", parsed.SystemID)
-	}
-	if parsed.TalkgroupID != 200 {
-		t.Errorf("TalkgroupID = %d, want 200", parsed.TalkgroupID)
+	if parsed.SystemID != 0 || parsed.TalkgroupID != 0 {
+		t.Errorf("SystemID, TalkgroupID = %d, %d; want 0, 0 (ingest applies the links)", parsed.SystemID, parsed.TalkgroupID)
 	}
 	if parsed.AudioFilePath != audioPath {
 		t.Errorf("AudioFilePath = %q, want %q", parsed.AudioFilePath, audioPath)

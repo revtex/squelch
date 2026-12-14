@@ -21,6 +21,11 @@ import (
 func (s *Service) ingestCall(ctx context.Context, dw db.Dirmonitor, parsed *ParsedCall) (int64, error) {
 	slog.Debug("dirmonitor: ingest pipeline start", "id", dw.ID, "system_id", parsed.SystemID,
 		"system_label", parsed.SystemLabel, "talkgroup_id", parsed.TalkgroupID, "file", parsed.AudioFilePath)
+	dest, err := s.destination(ctx, dw)
+	if err != nil {
+		return 0, err
+	}
+	dest.apply(parsed)
 	if err := s.resolveIDs(ctx, parsed); err != nil {
 		return 0, err
 	}
@@ -35,6 +40,61 @@ func (s *Service) ingestCall(ctx context.Context, dw db.Dirmonitor, parsed *Pars
 		deleteSources(dw, parsed)
 	}
 	return res.CallID, nil
+}
+
+// destination is a monitor's fixed System and Talkgroup as radio numbers; 0 where it has
+// none. The monitor stores their row IDs, and a Call needs their radio numbers.
+type destination struct {
+	system, talkgroup int64
+}
+
+// destination looks up the monitor's fixed System and Talkgroup. A Talkgroup link also
+// names its System when the monitor has none. Trunk Recorder's sidecar always names its
+// own, so a Trunk Recorder monitor has no fixed destination (the admin form offers none).
+func (s *Service) destination(ctx context.Context, dw db.Dirmonitor) (destination, error) {
+	if strings.EqualFold(dw.Type, "trunk-recorder") {
+		return destination{}, nil
+	}
+	d, systemRow, err := s.linkedTalkgroup(ctx, dw)
+	if err != nil || systemRow == 0 {
+		return d, err
+	}
+	system, err := s.queries.GetSystem(ctx, systemRow)
+	if err != nil {
+		return d, fmt.Errorf("look up the monitor's system (row %d): %w", systemRow, err)
+	}
+	d.system = system.SystemID
+	return d, nil
+}
+
+// linkedTalkgroup is the monitor's Talkgroup as a radio number, and the row of the System to
+// use: the monitor's own link, else the Talkgroup's System.
+func (s *Service) linkedTalkgroup(ctx context.Context, dw db.Dirmonitor) (destination, int64, error) {
+	systemRow := int64(0)
+	if dw.SystemID.Valid {
+		systemRow = dw.SystemID.Int64
+	}
+	if !dw.TalkgroupID.Valid {
+		return destination{}, systemRow, nil
+	}
+	tg, err := s.queries.GetTalkgroup(ctx, dw.TalkgroupID.Int64)
+	if err != nil {
+		return destination{}, 0, fmt.Errorf("look up the monitor's talkgroup (row %d): %w", dw.TalkgroupID.Int64, err)
+	}
+	if systemRow == 0 {
+		systemRow = tg.SystemID
+	}
+	return destination{talkgroup: tg.TalkgroupID}, systemRow, nil
+}
+
+// apply sends the recording to the destination, whatever the file named.
+func (d destination) apply(parsed *ParsedCall) {
+	if d.talkgroup != 0 {
+		parsed.TalkgroupID = d.talkgroup
+	}
+	if d.system != 0 {
+		parsed.SystemID, parsed.SystemLabel = d.system, ""
+	}
 }
 
 // resolveIDs checks the recording names a Talkgroup and a System, and turns a System known

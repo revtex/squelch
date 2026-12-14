@@ -21,6 +21,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/revtex/squelch/internal/db"
 	"github.com/revtex/squelch/internal/ingest"
@@ -51,6 +52,9 @@ type folderFile struct {
 	name    string
 	content []byte
 	trigger bool
+	// mtime, when set, is the file's modification time: the date of a recording whose
+	// Recorder writes no metadata.
+	mtime int64
 }
 
 // trSidecar is a Trunk Recorder sidecar with every field Squelch reads. sysNum 0 leaves
@@ -84,6 +88,28 @@ func trCallOn(stem string, start, sourceNum, sysNum int64) []folderFile {
 	}
 }
 
+// seedDestinations is two Systems whose row IDs differ from their radio numbers: row 1 is
+// System 11 with Talkgroups 2201 (row 1) and 2202 (row 2), and row 2 is System 1.
+func seedDestinations(t *testing.T, q *db.Queries) {
+	t.Helper()
+	ctx := context.Background()
+	for _, s := range []db.CreateSystemParams{{SystemID: 11, Label: "County"}, {SystemID: 1, Label: "Other", AutoPopulateTalkgroups: 1}} {
+		if _, err := q.CreateSystem(ctx, s); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, tg := range []int64{2201, 2202} {
+		if err := q.UpsertTalkgroup(ctx, db.UpsertTalkgroupParams{SystemID: 1, TalkgroupID: tg}); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// proScanCall is one ProScan recording: audio only, dated by its modification time.
+func proScanCall(name string) []folderFile {
+	return []folderFile{{name: name, content: fakeAudioData(), trigger: true, mtime: 1700000000}}
+}
+
 func folderScenarios() []folderScenario {
 	tr := db.Dirmonitor{ID: 1, Type: "trunk-recorder"}
 	trDelete := tr
@@ -105,6 +131,14 @@ func folderScenarios() []folderScenario {
 		{name: "duplicate within the window", monitor: tr,
 			files: append(trCall("call_1", 1700000000, 4001), trCall("call_2", 1700000001, 4001)...)},
 		{name: "trunk recorder system found by short_name", monitor: tr, files: trCallOn("call_1", 1700000000, 4001, 0)},
+		{name: "fixed system and talkgroup", setup: seedDestinations, files: proScanCall("rec_1.mp3"),
+			monitor: db.Dirmonitor{ID: 1, Type: "proscan", SystemID: sql.NullInt64{Int64: 1, Valid: true},
+				TalkgroupID: sql.NullInt64{Int64: 2, Valid: true}}},
+		{name: "fixed system, talkgroup from the file name", setup: seedDestinations, files: proScanCall("2201.mp3"),
+			monitor: db.Dirmonitor{ID: 1, Type: "proscan", SystemID: sql.NullInt64{Int64: 1, Valid: true},
+				Mask: sql.NullString{String: "#TG", Valid: true}}},
+		{name: "trunk recorder ignores a fixed system", setup: seedDestinations, files: trCall("call_1", 1700000000, 4001),
+			monitor: db.Dirmonitor{ID: 1, Type: "trunk-recorder", SystemID: sql.NullInt64{Int64: 2, Valid: true}}},
 		{name: "unknown talkgroup on a system that does not auto-populate", monitor: tr,
 			files: trCall("call_1", 1700000000, 4001), setup: func(t *testing.T, q *db.Queries) {
 				t.Helper()
@@ -154,6 +188,11 @@ func runFolderScenario(t *testing.T, sc folderScenario) folderResult {
 		path := filepath.Join(dir, f.name)
 		if err := os.WriteFile(path, f.content, 0o600); err != nil {
 			t.Fatalf("write %s: %v", f.name, err)
+		}
+		if f.mtime != 0 {
+			if err := os.Chtimes(path, time.Unix(f.mtime, 0), time.Unix(f.mtime, 0)); err != nil {
+				t.Fatal(err)
+			}
 		}
 		if f.trigger {
 			svc.handleFile(ctx, sc.monitor, path)

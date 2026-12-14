@@ -219,6 +219,652 @@
       "call_2.mp3"
     ]
   },
+  "fixed system and talkgroup": {
+    "Results": [
+      "became call 1 on system 11, talkgroup 2202"
+    ],
+    "Calls": [
+      {
+        "id": 1,
+        "audio_path": "YYYY/MM/DD/rec_1.mp3",
+        "audio_name": "rec_1.mp3",
+        "audio_type": "audio/mpeg",
+        "date_time": 1700000000,
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "duration": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "source": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "sources_json": {
+          "String": "",
+          "Valid": false
+        },
+        "frequencies_json": {
+          "String": "",
+          "Valid": false
+        },
+        "patches_json": {
+          "String": "",
+          "Valid": false
+        },
+        "system_id": 1,
+        "talkgroup_id": {
+          "Int64": 2,
+          "Valid": true
+        },
+        "site": {
+          "String": "",
+          "Valid": false
+        },
+        "channel": {
+          "String": "",
+          "Valid": false
+        },
+        "decoder": {
+          "String": "",
+          "Valid": false
+        },
+        "error_count": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "spike_count": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "talker_alias": {
+          "String": "",
+          "Valid": false
+        },
+        "api_key_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "system_label": {
+          "String": "County",
+          "Valid": true
+        },
+        "talkgroup_label": {
+          "String": "",
+          "Valid": false
+        },
+        "talkgroup_name": {
+          "String": "",
+          "Valid": false
+        }
+      }
+    ],
+    "Systems": [
+      {
+        "id": 1,
+        "system_id": 11,
+        "label": "County",
+        "auto_populate_talkgroups": 0,
+        "blacklists_json": {
+          "String": "",
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      },
+      {
+        "id": 2,
+        "system_id": 1,
+        "label": "Other",
+        "auto_populate_talkgroups": 1,
+        "blacklists_json": {
+          "String": "",
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Talkgroups": [
+      {
+        "id": 1,
+        "system_id": 1,
+        "talkgroup_id": 2201,
+        "label": {
+          "String": "",
+          "Valid": false
+        },
+        "name": {
+          "String": "",
+          "Valid": false
+        },
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "group_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "tag_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "order": 0
+      },
+      {
+        "id": 2,
+        "system_id": 1,
+        "talkgroup_id": 2202,
+        "label": {
+          "String": "",
+          "Valid": false
+        },
+        "name": {
+          "String": "",
+          "Valid": false
+        },
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "group_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "tag_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Groups": [],
+    "Tags": [],
+    "Units": null,
+    "Downstream": [
+      {
+        "CallID": 1,
+        "AudioPath": "YYYY/MM/DD/rec_1.mp3",
+        "AudioName": "rec_1.mp3",
+        "AudioType": "audio/mpeg",
+        "DateTime": 1700000000,
+        "SystemID": 11,
+        "System": 1,
+        "TalkgroupID": 2202,
+        "Talkgroup": 2,
+        "Frequency": 0,
+        "Duration": 0,
+        "Source": 0,
+        "Sources": "",
+        "Frequencies": "",
+        "Patches": "",
+        "SystemLabel": "County",
+        "TalkgroupLabel": "",
+        "TalkgroupName": "",
+        "TalkgroupGroup": "",
+        "TalkgroupTag": "",
+        "TalkerAlias": ""
+      }
+    ],
+    "FilesLeft": [
+      "rec_1.mp3"
+    ]
+  },
+  "fixed system, talkgroup from the file name": {
+    "Results": [
+      "became call 1 on system 11, talkgroup 2201, mask matched"
+    ],
+    "Calls": [
+      {
+        "id": 1,
+        "audio_path": "YYYY/MM/DD/2201.mp3",
+        "audio_name": "2201.mp3",
+        "audio_type": "audio/mpeg",
+        "date_time": 1700000000,
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "duration": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "source": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "sources_json": {
+          "String": "",
+          "Valid": false
+        },
+        "frequencies_json": {
+          "String": "",
+          "Valid": false
+        },
+        "patches_json": {
+          "String": "",
+          "Valid": false
+        },
+        "system_id": 1,
+        "talkgroup_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "site": {
+          "String": "",
+          "Valid": false
+        },
+        "channel": {
+          "String": "",
+          "Valid": false
+        },
+        "decoder": {
+          "String": "",
+          "Valid": false
+        },
+        "error_count": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "spike_count": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "talker_alias": {
+          "String": "",
+          "Valid": false
+        },
+        "api_key_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "system_label": {
+          "String": "County",
+          "Valid": true
+        },
+        "talkgroup_label": {
+          "String": "",
+          "Valid": false
+        },
+        "talkgroup_name": {
+          "String": "",
+          "Valid": false
+        }
+      }
+    ],
+    "Systems": [
+      {
+        "id": 1,
+        "system_id": 11,
+        "label": "County",
+        "auto_populate_talkgroups": 0,
+        "blacklists_json": {
+          "String": "",
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      },
+      {
+        "id": 2,
+        "system_id": 1,
+        "label": "Other",
+        "auto_populate_talkgroups": 1,
+        "blacklists_json": {
+          "String": "",
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Talkgroups": [
+      {
+        "id": 1,
+        "system_id": 1,
+        "talkgroup_id": 2201,
+        "label": {
+          "String": "",
+          "Valid": false
+        },
+        "name": {
+          "String": "",
+          "Valid": false
+        },
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "group_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "tag_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "order": 0
+      },
+      {
+        "id": 2,
+        "system_id": 1,
+        "talkgroup_id": 2202,
+        "label": {
+          "String": "",
+          "Valid": false
+        },
+        "name": {
+          "String": "",
+          "Valid": false
+        },
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "group_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "tag_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Groups": [],
+    "Tags": [],
+    "Units": null,
+    "Downstream": [
+      {
+        "CallID": 1,
+        "AudioPath": "YYYY/MM/DD/2201.mp3",
+        "AudioName": "2201.mp3",
+        "AudioType": "audio/mpeg",
+        "DateTime": 1700000000,
+        "SystemID": 11,
+        "System": 1,
+        "TalkgroupID": 2201,
+        "Talkgroup": 1,
+        "Frequency": 0,
+        "Duration": 0,
+        "Source": 0,
+        "Sources": "",
+        "Frequencies": "",
+        "Patches": "",
+        "SystemLabel": "County",
+        "TalkgroupLabel": "",
+        "TalkgroupName": "",
+        "TalkgroupGroup": "",
+        "TalkgroupTag": "",
+        "TalkerAlias": ""
+      }
+    ],
+    "FilesLeft": [
+      "2201.mp3"
+    ]
+  },
+  "trunk recorder ignores a fixed system": {
+    "Results": [
+      "became call 1 on system 11, talkgroup 2201"
+    ],
+    "Calls": [
+      {
+        "id": 1,
+        "audio_path": "YYYY/MM/DD/call_1.mp3",
+        "audio_name": "call_1.mp3",
+        "audio_type": "audio/mpeg",
+        "date_time": 1700000000,
+        "frequency": {
+          "Int64": 851012500,
+          "Valid": true
+        },
+        "duration": {
+          "Int64": 4200,
+          "Valid": true
+        },
+        "source": {
+          "Int64": 4001,
+          "Valid": true
+        },
+        "sources_json": {
+          "String": "[{\"pos\":0,\"src\":4001,\"tag\":\"Unit 4001\"},{\"pos\":1.5,\"src\":4002,\"tag\":\"\"}]",
+          "Valid": true
+        },
+        "frequencies_json": {
+          "String": "[{\"freq\":851012500,\"error_count\":2,\"spike_count\":1},{\"freq\":851012500,\"error_count\":1,\"spike_count\":3}]",
+          "Valid": true
+        },
+        "patches_json": {
+          "String": "[2202]",
+          "Valid": true
+        },
+        "system_id": 1,
+        "talkgroup_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "site": {
+          "String": "",
+          "Valid": false
+        },
+        "channel": {
+          "String": "",
+          "Valid": false
+        },
+        "decoder": {
+          "String": "",
+          "Valid": false
+        },
+        "error_count": {
+          "Int64": 3,
+          "Valid": true
+        },
+        "spike_count": {
+          "Int64": 4,
+          "Valid": true
+        },
+        "talker_alias": {
+          "String": "Unit 4001",
+          "Valid": true
+        },
+        "api_key_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "system_label": {
+          "String": "County",
+          "Valid": true
+        },
+        "talkgroup_label": {
+          "String": "PD Main",
+          "Valid": true
+        },
+        "talkgroup_name": {
+          "String": "Police Dispatch",
+          "Valid": true
+        }
+      }
+    ],
+    "Systems": [
+      {
+        "id": 1,
+        "system_id": 11,
+        "label": "County",
+        "auto_populate_talkgroups": 0,
+        "blacklists_json": {
+          "String": "",
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      },
+      {
+        "id": 2,
+        "system_id": 1,
+        "label": "Other",
+        "auto_populate_talkgroups": 1,
+        "blacklists_json": {
+          "String": "",
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Talkgroups": [
+      {
+        "id": 1,
+        "system_id": 1,
+        "talkgroup_id": 2201,
+        "label": {
+          "String": "PD Main",
+          "Valid": true
+        },
+        "name": {
+          "String": "Police Dispatch",
+          "Valid": true
+        },
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "group_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "tag_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "order": 0
+      },
+      {
+        "id": 2,
+        "system_id": 1,
+        "talkgroup_id": 2202,
+        "label": {
+          "String": "",
+          "Valid": false
+        },
+        "name": {
+          "String": "",
+          "Valid": false
+        },
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "group_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "tag_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Groups": [
+      {
+        "id": 1,
+        "label": "Police"
+      }
+    ],
+    "Tags": [
+      {
+        "id": 1,
+        "label": "Law Dispatch"
+      }
+    ],
+    "Units": [
+      {
+        "id": 1,
+        "system_id": 1,
+        "unit_id": 4001,
+        "label": {
+          "String": "Unit 4001",
+          "Valid": true
+        },
+        "order": 0
+      }
+    ],
+    "Downstream": [
+      {
+        "CallID": 1,
+        "AudioPath": "YYYY/MM/DD/call_1.mp3",
+        "AudioName": "call_1.mp3",
+        "AudioType": "audio/mpeg",
+        "DateTime": 1700000000,
+        "SystemID": 11,
+        "System": 1,
+        "TalkgroupID": 2201,
+        "Talkgroup": 1,
+        "Frequency": 851012500,
+        "Duration": 4200,
+        "Source": 4001,
+        "Sources": "[{\"pos\":0,\"src\":4001,\"tag\":\"Unit 4001\"},{\"pos\":1.5,\"src\":4002,\"tag\":\"\"}]",
+        "Frequencies": "[{\"freq\":851012500,\"error_count\":2,\"spike_count\":1},{\"freq\":851012500,\"error_count\":1,\"spike_count\":3}]",
+        "Patches": "[2202]",
+        "SystemLabel": "County",
+        "TalkgroupLabel": "PD Main",
+        "TalkgroupName": "Police Dispatch",
+        "TalkgroupGroup": "Police",
+        "TalkgroupTag": "Law Dispatch",
+        "TalkerAlias": "Unit 4001"
+      }
+    ],
+    "FilesLeft": [
+      "call_1.json",
+      "call_1.mp3"
+    ]
+  },
   "trunk recorder system found by short_name": {
     "Results": [
       "became call 1 on system 1, talkgroup 2201"
