@@ -36,10 +36,11 @@ ORDER BY j.created_at DESC, j.id DESC
 LIMIT @limit;
 
 -- name: CountTranscriptionJobs :one
+-- SUM over no rows is NULL, so each count is wrapped in COALESCE.
 SELECT
-    CAST(SUM(CASE WHEN status = 'queued' THEN 1 ELSE 0 END) AS INTEGER) AS queued,
-    CAST(SUM(CASE WHEN status = 'failed' AND finished_at >= @since THEN 1 ELSE 0 END) AS INTEGER) AS failed_recent,
-    CAST(SUM(CASE WHEN status = 'skipped' AND finished_at >= @since THEN 1 ELSE 0 END) AS INTEGER) AS skipped_recent
+    CAST(COALESCE(SUM(CASE WHEN status = 'queued' THEN 1 ELSE 0 END), 0) AS INTEGER) AS queued,
+    CAST(COALESCE(SUM(CASE WHEN status = 'failed' AND finished_at >= @since THEN 1 ELSE 0 END), 0) AS INTEGER) AS failed_recent,
+    CAST(COALESCE(SUM(CASE WHEN status = 'skipped' AND finished_at >= @since THEN 1 ELSE 0 END), 0) AS INTEGER) AS skipped_recent
 FROM transcription_jobs;
 
 -- name: ListQueuedTranscriptionJobs :many

@@ -66,6 +66,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Users whose access expires show as expired without a reload.** The
   Users page now rechecks every 30 seconds rather than only when something
   else on the page changes.
+- **Transcription stats load on a server that has no transcription jobs
+  yet.** Until the first call was transcribed, the stats failed every 30
+  seconds and logged "count transcription jobs: sql: Scan error".
 
 ### Security
 

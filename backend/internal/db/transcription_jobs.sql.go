@@ -21,9 +21,9 @@ func (q *Queries) AddTranscriptionJobAutoRetry(ctx context.Context, callID int64
 
 const countTranscriptionJobs = `-- name: CountTranscriptionJobs :one
 SELECT
-    CAST(SUM(CASE WHEN status = 'queued' THEN 1 ELSE 0 END) AS INTEGER) AS queued,
-    CAST(SUM(CASE WHEN status = 'failed' AND finished_at >= ?1 THEN 1 ELSE 0 END) AS INTEGER) AS failed_recent,
-    CAST(SUM(CASE WHEN status = 'skipped' AND finished_at >= ?1 THEN 1 ELSE 0 END) AS INTEGER) AS skipped_recent
+    CAST(COALESCE(SUM(CASE WHEN status = 'queued' THEN 1 ELSE 0 END), 0) AS INTEGER) AS queued,
+    CAST(COALESCE(SUM(CASE WHEN status = 'failed' AND finished_at >= ?1 THEN 1 ELSE 0 END), 0) AS INTEGER) AS failed_recent,
+    CAST(COALESCE(SUM(CASE WHEN status = 'skipped' AND finished_at >= ?1 THEN 1 ELSE 0 END), 0) AS INTEGER) AS skipped_recent
 FROM transcription_jobs
 `
 
@@ -33,6 +33,7 @@ type CountTranscriptionJobsRow struct {
 	SkippedRecent int64 `db:"skipped_recent" json:"skipped_recent"`
 }
 
+// SUM over no rows is NULL, so each count is wrapped in COALESCE.
 func (q *Queries) CountTranscriptionJobs(ctx context.Context, since sql.NullInt64) (CountTranscriptionJobsRow, error) {
 	row := q.db.QueryRowContext(ctx, countTranscriptionJobs, since)
 	var i CountTranscriptionJobsRow

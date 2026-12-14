@@ -28,6 +28,7 @@ type Querier interface {
 	CountTalkgroupsInGroup(ctx context.Context, groupID sql.NullInt64) (int64, error)
 	CountTalkgroupsPerSystem(ctx context.Context) ([]CountTalkgroupsPerSystemRow, error)
 	CountTalkgroupsWithTag(ctx context.Context, tagID sql.NullInt64) (int64, error)
+	// SUM over no rows is NULL, so each count is wrapped in COALESCE.
 	CountTranscriptionJobs(ctx context.Context, since sql.NullInt64) (CountTranscriptionJobsRow, error)
 	CountTranscriptions(ctx context.Context) (int64, error)
 	CountUnitsPerSystem(ctx context.Context) ([]CountUnitsPerSystemRow, error)
