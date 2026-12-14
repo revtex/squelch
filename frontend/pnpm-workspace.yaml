@@ -6,3 +6,7 @@
 # them out. To take a security fix sooner, install that one package with
 # --config.minimumReleaseAge=0 and say so in the commit.
 minimumReleaseAge: 10080
+
+# Record exact versions in package.json (pnpm add writes 1.2.3, not ^1.2.3),
+# so a dependency changes only when someone changes it on purpose.
+saveExact: true

@@ -19,6 +19,7 @@ import {
   useOpenParam,
   useListSystemsQuery,
   useListUsersQuery,
+  useNow,
   useSignOutUserMutation,
   useToast,
   useUpdateUserMutation,
@@ -104,7 +105,8 @@ export default function UsersPanel() {
   const userIds = useMemo(() => users?.map((u) => u.id), [users]);
   useOpenParam(userIds, (id) => panel.open({ key: `user:${id}`, kind: "details", id }));
 
-  const now = Date.now() / 1000;
+  // Re-renders every 30 s so a user whose access expires shows as expired.
+  const now = useNow(30_000);
   const all = useMemo(() => users ?? [], [users]);
   const systemList = useMemo(() => systems ?? [], [systems]);
   const rows = useMemo(

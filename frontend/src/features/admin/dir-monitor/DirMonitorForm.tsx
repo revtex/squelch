@@ -468,10 +468,9 @@ function FolderBrowser({ start, onPick, onBack, onClose }: FolderBrowserProps) {
   const [jump, setJump] = useState(start.startsWith("/") ? start : "/");
   const [problem, setProblem] = useState<string | null>(null);
 
-  const go = (path: string) => {
-    const target = path.trim() === "" ? "/" : path.trim().startsWith("/") ? path.trim() : `/${path.trim()}`;
-    setJump(target);
-    setProblem(null);
+  // Lists a folder. Sets no state until the server answers, so the first
+  // listing can be loaded from an effect.
+  const list = (target: string) => {
     load({ path: target })
       .unwrap()
       .catch((e: unknown) => {
@@ -479,8 +478,16 @@ function FolderBrowser({ start, onPick, onBack, onClose }: FolderBrowserProps) {
       });
   };
 
+  const go = (path: string) => {
+    const target = path.trim() === "" ? "/" : path.trim().startsWith("/") ? path.trim() : `/${path.trim()}`;
+    setJump(target);
+    setProblem(null);
+    list(target);
+  };
+
   useEffect(() => {
-    go(start.startsWith("/") ? start : "/");
+    // jump and problem start out right for the first listing.
+    list(start.startsWith("/") ? start : "/");
     // Only on first show; later moves come from the buttons.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

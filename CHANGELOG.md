@@ -60,6 +60,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   SQL identifiers and the backup path is a bound parameter.
 - **A hung FFmpeg can no longer stall startup.** The check for the
   `libfdk_aac` encoder now gives up after 10 seconds.
+- **Admin lists no longer show results for a filter you have already
+  changed.** When a slow answer for the previous filter or page arrived after
+  the answer for the new one, it replaced the newer results.
+- **Users whose access expires show as expired without a reload.** The
+  Users page now rechecks every 30 seconds rather than only when something
+  else on the page changes.
 
 ### Security
 

@@ -16,23 +16,23 @@ const DEBOUNCE_MS = 2_000;
 interface QueryState<R> {
   data: R | null;
   isLoading: boolean;
-  isFetching: boolean;
   refetch: () => Promise<void>;
 }
 
 function useWsQuery<R>(op: string, params: LogQueryParams, following: boolean, paused: boolean): QueryState<R> {
   const [data, setData] = useState<R | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isFetching, setIsFetching] = useState(false);
+  // Kept current after each render, for the fetch and timer callbacks.
   const paramsRef = useRef(params);
-  paramsRef.current = params;
   const pausedRef = useRef(paused);
-  pausedRef.current = paused;
+  useEffect(() => {
+    paramsRef.current = params;
+    pausedRef.current = paused;
+  });
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const fetchRows = useCallback(async () => {
     if (!adminWsClient.isConnected()) return;
-    setIsFetching(true);
     try {
       const { sinceSeconds, ...rest } = paramsRef.current;
       const request: Record<string, unknown> = { ...rest };
@@ -43,7 +43,6 @@ function useWsQuery<R>(op: string, params: LogQueryParams, following: boolean, p
       // The socket layer reports outages; a failed poll just keeps the last rows.
     } finally {
       setIsLoading(false);
-      setIsFetching(false);
     }
   }, [op]);
 
@@ -71,19 +70,19 @@ function useWsQuery<R>(op: string, params: LogQueryParams, following: boolean, p
     };
   }, [following, fetchRows]);
 
-  return { data, isLoading, isFetching, refetch: fetchRows };
+  return { data, isLoading, refetch: fetchRows };
 }
 
 /** The server's in-memory log, newest first. */
 export function useAdminLogs(params: LogQueryParams, following: boolean, paused = false) {
   const q = useWsQuery<AdminLog[]>("logs.query", params, following, paused);
-  return { logs: q.data, isLoading: q.isLoading, isFetching: q.isFetching, refetch: q.refetch };
+  return { logs: q.data, isLoading: q.isLoading, refetch: q.refetch };
 }
 
 /** The audit trail from the logs table, newest first. */
 export function useAuditTrail(params: LogQueryParams, following: boolean, paused = false) {
   const q = useWsQuery<AdminAuditRow[]>("logs.audit", params, following, paused);
-  return { rows: q.data, isLoading: q.isLoading, isFetching: q.isFetching, refetch: q.refetch };
+  return { rows: q.data, isLoading: q.isLoading, refetch: q.refetch };
 }
 
 export interface LogLevelCounts {

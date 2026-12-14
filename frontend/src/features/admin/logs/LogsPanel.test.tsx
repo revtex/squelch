@@ -25,11 +25,11 @@ vi.mock("./useAdminLogs", () => ({
   useAdminLogs: (_p: unknown, following: boolean, paused: boolean) => {
     followingSeen.server = following;
     followingSeen.paused = paused;
-    return { logs: lines, isLoading: false, isFetching: false, refetch: refetchLogs };
+    return { logs: lines, isLoading: false, refetch: refetchLogs };
   },
   useAuditTrail: (_p: unknown, following: boolean) => {
     followingSeen.audit = following;
-    return { rows: auditRows, isLoading: false, isFetching: false, refetch: vi.fn() };
+    return { rows: auditRows, isLoading: false, refetch: vi.fn() };
   },
   // The server counts the whole range: more than the three lines loaded.
   useLogCounts: () => ({ all: 548, debug: 0, info: 499, warn: 48, error: 1 }),
