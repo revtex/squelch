@@ -20,10 +20,7 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      "react-refresh/only-export-components": [
-        "warn",
-        { allowConstantExport: true },
-      ],
+      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
 
       // Unused variables — allow _-prefixed for intentional discards.
       "@typescript-eslint/no-unused-vars": [
@@ -153,11 +150,7 @@ export default tseslint.config(
                 "Import from a feature's public barrel only. Reaching into a feature's internals is forbidden.",
             },
             {
-              group: [
-                "@/features/*",
-                "!@/features/auth",
-                "!@/features/scanner",
-              ],
+              group: ["@/features/*", "!@/features/auth", "!@/features/scanner"],
               message:
                 "shared/ cannot depend on features/ except @/features/auth and @/features/scanner (WS-layer / Call-type debt — see comment in eslint.config.js).",
             },

@@ -30,9 +30,7 @@ describe("buildAppHandoff", () => {
     expect(handoff?.href).toContain(`intent://call/${TOKEN}`);
     expect(handoff?.href).toContain("scheme=squelch");
     expect(handoff?.href).toContain("package=io.github.revtex.squelch");
-    expect(handoff?.href).toContain(
-      `S.browser_fallback_url=${encodeURIComponent(PAGE)}`,
-    );
+    expect(handoff?.href).toContain(`S.browser_fallback_url=${encodeURIComponent(PAGE)}`);
     expect(handoff?.href.endsWith(";end")).toBe(true);
   });
 
@@ -40,9 +38,7 @@ describe("buildAppHandoff", () => {
     const handoff = buildAppHandoff({ ...base, userAgent: IPHONE_UA });
 
     expect(handoff?.platform).toBe("ios");
-    expect(handoff?.href).toBe(
-      `squelch://call/${TOKEN}?server=${encodeURIComponent(ORIGIN)}`,
-    );
+    expect(handoff?.href).toBe(`squelch://call/${TOKEN}?server=${encodeURIComponent(ORIGIN)}`);
   });
 
   it("offers nothing on a desktop browser", () => {
@@ -51,9 +47,7 @@ describe("buildAppHandoff", () => {
 
   it("carries the server origin, so the app knows which instance to ask", () => {
     const handoff = buildAppHandoff({ ...base, userAgent: ANDROID_UA });
-    expect(handoff?.href).toContain(
-      `server=${encodeURIComponent(ORIGIN)}`,
-    );
+    expect(handoff?.href).toContain(`server=${encodeURIComponent(ORIGIN)}`);
   });
 
   it("refuses a token that is not a share token", () => {
@@ -67,15 +61,11 @@ describe("buildAppHandoff", () => {
       "",
     ];
     for (const token of hostile) {
-      expect(
-        buildAppHandoff({ ...base, token, userAgent: ANDROID_UA }),
-      ).toBeNull();
+      expect(buildAppHandoff({ ...base, token, userAgent: ANDROID_UA })).toBeNull();
     }
   });
 
   it("offers nothing when the route has no token", () => {
-    expect(
-      buildAppHandoff({ ...base, token: undefined, userAgent: ANDROID_UA }),
-    ).toBeNull();
+    expect(buildAppHandoff({ ...base, token: undefined, userAgent: ANDROID_UA })).toBeNull();
   });
 });

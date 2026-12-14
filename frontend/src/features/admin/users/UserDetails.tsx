@@ -183,11 +183,7 @@ export default function UserDetails({
       }
       onClose={onClose}
     >
-      {primary && (
-        <Notice>
-          The primary admin can't be disabled, deleted or demoted.
-        </Notice>
-      )}
+      {primary && <Notice>The primary admin can't be disabled, deleted or demoted.</Notice>}
 
       <FactList facts={facts} />
 
@@ -216,7 +212,11 @@ export default function UserDetails({
                     {c.ip && " · "}connected {formatDuration(now - c.connectedAt)}
                   </span>
                 </span>
-                <button type="button" className="btn btn-sm" onClick={() => openConnections("live")}>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => openConnections("live")}
+                >
                   Open
                 </button>
               </li>
@@ -255,9 +255,7 @@ export default function UserDetails({
             icon={<Pencil className="h-4 w-4" />}
             label="Edit details"
             hint={
-              primary
-                ? "Name and system access."
-                : "Role, expiry, connection limit, system access."
+              primary ? "Name and system access." : "Role, expiry, connection limit, system access."
             }
             onClick={onEdit}
           />
@@ -275,8 +273,8 @@ export default function UserDetails({
             <span className="min-w-0 flex-1">
               <span className="block font-medium">Require password change</span>
               <span className="block text-xs text-base-content-dim">
-                {u.passwordNeedChange === 1 ? "On." : "Off."} Cleared automatically
-                once they set a new one.
+                {u.passwordNeedChange === 1 ? "On." : "Off."} Cleared automatically once they set a
+                new one.
               </span>
             </span>
             <input

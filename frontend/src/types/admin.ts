@@ -52,7 +52,10 @@ export interface AdminSystem {
 }
 
 /** What create and update take: the fields the admin edits. */
-export type AdminSystemInput = Pick<AdminSystem, "systemId" | "label" | "autoPopulateTalkgroups" | "blacklistsJson" | "led" | "order">;
+export type AdminSystemInput = Pick<
+  AdminSystem,
+  "systemId" | "label" | "autoPopulateTalkgroups" | "blacklistsJson" | "led" | "order"
+>;
 
 export interface AdminTalkgroup {
   id: number;
@@ -71,7 +74,18 @@ export interface AdminTalkgroup {
   avgDurationMs?: number;
 }
 
-export type AdminTalkgroupInput = Pick<AdminTalkgroup, "systemId" | "talkgroupId" | "label" | "name" | "frequency" | "led" | "groupId" | "tagId" | "order">;
+export type AdminTalkgroupInput = Pick<
+  AdminTalkgroup,
+  | "systemId"
+  | "talkgroupId"
+  | "label"
+  | "name"
+  | "frequency"
+  | "led"
+  | "groupId"
+  | "tagId"
+  | "order"
+>;
 
 export interface AdminUnit {
   id: number;

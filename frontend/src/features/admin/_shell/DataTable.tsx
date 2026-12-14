@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { OpenButton } from "./OpenButton";
 
 export type SortValue = string | number | null | undefined;
@@ -126,14 +120,11 @@ export function DataTable<T, K extends string | number>({
       .map((x) => x.row);
   }, [rows, sort, columns]);
 
-  const pages =
-    pageSize > 0 ? Math.max(1, Math.ceil(sorted.length / pageSize)) : 1;
+  const pages = pageSize > 0 ? Math.max(1, Math.ceil(sorted.length / pageSize)) : 1;
   // Fewer rows than before (a filter, a delete): stay on the last page.
   const current = Math.min(page, pages - 1);
   const visible =
-    pageSize > 0
-      ? sorted.slice(current * pageSize, (current + 1) * pageSize)
-      : sorted;
+    pageSize > 0 ? sorted.slice(current * pageSize, (current + 1) * pageSize) : sorted;
 
   const selectable = selected !== undefined && onSelectedChange !== undefined;
   const visibleKeys = visible.map(rowKey);
@@ -164,9 +155,7 @@ export function DataTable<T, K extends string | number>({
 
   const toggleSort = (id: string) => {
     setSort((s) =>
-      s?.id === id
-        ? { id, dir: s.dir === "asc" ? "desc" : "asc" }
-        : { id, dir: "asc" },
+      s?.id === id ? { id, dir: s.dir === "asc" ? "desc" : "asc" } : { id, dir: "asc" },
     );
   };
 
@@ -182,9 +171,7 @@ export function DataTable<T, K extends string | number>({
           aria-label="Selected rows"
           className="flex flex-wrap items-center gap-2.5 rounded-lg border border-primary bg-admin-navy2 px-3 py-2"
         >
-          <span className="font-medium tabular-nums">
-            {selectedCount} selected
-          </span>
+          <span className="font-medium tabular-nums">{selectedCount} selected</span>
           <div className="flex flex-wrap gap-2">{bulkActions}</div>
           <button
             type="button"
@@ -196,7 +183,13 @@ export function DataTable<T, K extends string | number>({
         </div>
       )}
 
-      <div className={bare ? "overflow-hidden" : "overflow-hidden rounded-lg border border-admin-line bg-base-200"}>
+      <div
+        className={
+          bare
+            ? "overflow-hidden"
+            : "overflow-hidden rounded-lg border border-admin-line bg-base-200"
+        }
+      >
         <div className="overflow-x-auto [scrollbar-width:thin]">
           <table className="table max-sm:block">
             <caption className="sr-only">{caption}</caption>
@@ -234,10 +227,7 @@ export function DataTable<T, K extends string | number>({
                           onClick={() => toggleSort(c.id)}
                         >
                           {c.header}
-                          <span
-                            aria-hidden="true"
-                            className={active ? "" : "opacity-50"}
-                          >
+                          <span aria-hidden="true" className={active ? "" : "opacity-50"}>
                             {active ? (sort.dir === "asc" ? "↑" : "↓") : "↕"}
                           </span>
                         </button>

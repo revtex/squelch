@@ -44,7 +44,11 @@ function fromWebhook(w: AdminWebhook | null): FormState {
 }
 
 const TYPES = [
-  { id: "generic", label: "Generic JSON", hint: "Squelch's own payload, signed when a secret is set." },
+  {
+    id: "generic",
+    label: "Generic JSON",
+    hint: "Squelch's own payload, signed when a secret is set.",
+  },
   { id: "discord", label: "Discord", hint: "A message in a Discord channel." },
 ] as const;
 

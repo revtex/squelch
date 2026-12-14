@@ -113,11 +113,7 @@ export default function Scanner() {
 
   return (
     <div className="max-w-2xl mx-auto p-6">
-      <LEDPanel
-        onToggleBookmarks={
-          token ? () => setBookmarksOpen((prev) => !prev) : undefined
-        }
-      />
+      <LEDPanel onToggleBookmarks={token ? () => setBookmarksOpen((prev) => !prev) : undefined} />
       <DisplayPanel
         currentCall={scanner.currentCall}
         backgroundAudio={scanner.backgroundAudio}
@@ -126,13 +122,9 @@ export default function Scanner() {
         listenerCount={scanner.listenerCount}
         queueCount={scanner.pendingCount}
         avoidList={scanner.avoidList}
-        time12hFormat={
-          scanner.config?.time12hFormat ?? cachedPrefs.time12hFormat ?? false
-        }
+        time12hFormat={scanner.config?.time12hFormat ?? cachedPrefs.time12hFormat ?? false}
         showListenersCount={
-          scanner.config?.showListenersCount ??
-          cachedPrefs.showListenersCount ??
-          false
+          scanner.config?.showListenersCount ?? cachedPrefs.showListenersCount ?? false
         }
         shareableLinks={scanner.config?.shareableLinks ?? false}
         isAuthenticated={!!token}
@@ -161,9 +153,7 @@ export default function Scanner() {
         searchOpen={searchOpen}
         isAvoided={
           scanner.currentCall != null &&
-          scanner.avoidList.some(
-            (a) => a.talkgroupId === scanner.currentCall?.talkgroup,
-          )
+          scanner.avoidList.some((a) => a.talkgroupId === scanner.currentCall?.talkgroup)
         }
         // Anything the player has already played can be replayed, whether or
         // not it is still the Call on the display.
@@ -173,28 +163,18 @@ export default function Scanner() {
         onToggleBackgroundAudio={
           // Mobile only: a desktop browser keeps a background tab running
           // and plays each call normally, so the stream buys nothing there.
-          token && isMobilePlatform()
-            ? scanner.toggleBackgroundAudio
-            : undefined
+          token && isMobilePlatform() ? scanner.toggleBackgroundAudio : undefined
         }
         keypadBeeps={keypadBeeps}
       />
       <HistoryPanel
         history={scanner.history}
-        time12hFormat={
-          scanner.config?.time12hFormat ?? cachedPrefs.time12hFormat ?? false
-        }
+        time12hFormat={scanner.config?.time12hFormat ?? cachedPrefs.time12hFormat ?? false}
         playingCallId={isAudioActive ? (scanner.currentCall?.id ?? null) : null}
       />
-      <SelectTGPanel
-        isOpen={selectTGOpen}
-        onClose={() => setSelectTGOpen(false)}
-      />
+      <SelectTGPanel isOpen={selectTGOpen} onClose={() => setSelectTGOpen(false)} />
       <SearchPanel isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
-      <BookmarksPanel
-        isOpen={bookmarksOpen}
-        onClose={() => setBookmarksOpen(false)}
-      />
+      <BookmarksPanel isOpen={bookmarksOpen} onClose={() => setBookmarksOpen(false)} />
     </div>
   );
 }

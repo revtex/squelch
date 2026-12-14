@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Ban, CheckCircle2, Pencil, RotateCw, ScrollText, Trash2, TriangleAlert } from "lucide-react";
+import {
+  Ban,
+  CheckCircle2,
+  Pencil,
+  RotateCw,
+  ScrollText,
+  Trash2,
+  TriangleAlert,
+} from "lucide-react";
 import {
   ActionButton,
   DetailsPanel,
@@ -124,7 +132,9 @@ export default function DirMonitorDetails({
       value: s.lastFileAt ? (
         <span>
           <span className="font-mono">{fileName(s.lastFile)}</span>, {formatAgo(s.lastFileAt)}
-          {s.lastResult && <span className="block text-xs text-base-content-dim">{s.lastResult}</span>}
+          {s.lastResult && (
+            <span className="block text-xs text-base-content-dim">{s.lastResult}</span>
+          )}
         </span>
       ) : (
         "None yet"
@@ -144,8 +154,8 @@ export default function DirMonitorDetails({
     >
       {s.state === "stopped" && s.error && (
         <Notice tone="bad" icon={<TriangleAlert />}>
-          <b>Stopped{s.since ? ` ${formatAgo(s.since)}` : ""}.</b> Fix the folder or its permissions, then
-          restart it. Last error: <span className="font-mono">{s.error}</span>.
+          <b>Stopped{s.since ? ` ${formatAgo(s.since)}` : ""}.</b> Fix the folder or its
+          permissions, then restart it. Last error: <span className="font-mono">{s.error}</span>.
         </Notice>
       )}
       {(s.state === "watching" || s.state === "polling") && s.error && (

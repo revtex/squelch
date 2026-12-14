@@ -16,7 +16,9 @@ function RateChart({ samples }: { samples: RateSample[] }) {
   if (samples.length < 2) {
     return (
       <figure ref={ref} className="m-0">
-        <p className="text-sm text-base-content-dim">The chart fills in as rate frames arrive, one a second.</p>
+        <p className="text-sm text-base-content-dim">
+          The chart fills in as rate frames arrive, one a second.
+        </p>
       </figure>
     );
   }
@@ -43,17 +45,37 @@ function RateChart({ samples }: { samples: RateSample[] }) {
         {ticks.map((t) => (
           <g key={t}>
             <line x1={L} x2={W} y1={y(t)} y2={y(t)} stroke="currentColor" strokeOpacity={0.15} />
-            <text x={L - 6} y={y(t) + 4} textAnchor="end" fontSize={11} fill="currentColor" fillOpacity={0.6}>
+            <text
+              x={L - 6}
+              y={y(t) + 4}
+              textAnchor="end"
+              fontSize={11}
+              fill="currentColor"
+              fillOpacity={0.6}
+            >
               {t}
             </text>
           </g>
         ))}
-        <polyline fill="none" stroke="currentColor" strokeWidth={1.5} points={points} className="text-info" />
+        <polyline
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.5}
+          points={points}
+          className="text-info"
+        />
         <circle cx={x(n - 1)} cy={y(last)} r={3.5} fill="currentColor" className="text-secondary" />
         <text x={L + PAD} y={H - 2} fontSize={11} fill="currentColor" fillOpacity={0.6}>
           −{Math.max(1, Math.round(spanSec / 60))} min
         </text>
-        <text x={W - PAD} y={H - 2} textAnchor="end" fontSize={11} fill="currentColor" fillOpacity={0.6}>
+        <text
+          x={W - PAD}
+          y={H - 2}
+          textAnchor="end"
+          fontSize={11}
+          fill="currentColor"
+          fillOpacity={0.6}
+        >
           now
         </text>
       </svg>
@@ -71,8 +93,18 @@ export interface DashboardTabProps {
   now: number;
 }
 
-export default function DashboardTab({ samples, systemRates, systems, config, connected, now }: DashboardTabProps) {
-  const rows = useMemo(() => systemRows(systems, config, systemRates), [systems, config, systemRates]);
+export default function DashboardTab({
+  samples,
+  systemRates,
+  systems,
+  config,
+  connected,
+  now,
+}: DashboardTabProps) {
+  const rows = useMemo(
+    () => systemRows(systems, config, systemRates),
+    [systems, config, systemRates],
+  );
   const columns: Column<SystemRow>[] = [
     {
       id: "name",
@@ -92,7 +124,9 @@ export default function DashboardTab({ samples, systemRates, systems, config, co
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="font-medium">{r.name}</span>
             {ids.length > 0 && (
-              <span className="whitespace-nowrap font-mono text-xs text-base-content-dim">{ids.join(" · ")}</span>
+              <span className="whitespace-nowrap font-mono text-xs text-base-content-dim">
+                {ids.join(" · ")}
+              </span>
             )}
           </span>
         );
@@ -103,14 +137,23 @@ export default function DashboardTab({ samples, systemRates, systems, config, co
       header: "Rate",
       phone: "show",
       sortValue: (r) => r.rate,
-      cell: (r) => (r.rate != null ? <span className="whitespace-nowrap tabular-nums">{r.rate.toFixed(1)} /s</span> : "—"),
+      cell: (r) =>
+        r.rate != null ? (
+          <span className="whitespace-nowrap tabular-nums">{r.rate.toFixed(1)} /s</span>
+        ) : (
+          "—"
+        ),
     },
     {
       id: "cc",
       header: "Control channel",
       phone: "show",
       sortValue: (r) => r.controlChannel,
-      cell: (r) => <span className="whitespace-nowrap font-mono text-[13px]">{fmtFreqMHz(r.controlChannel)}</span>,
+      cell: (r) => (
+        <span className="whitespace-nowrap font-mono text-[13px]">
+          {fmtFreqMHz(r.controlChannel)}
+        </span>
+      ),
     },
     {
       id: "health",
@@ -128,7 +171,10 @@ export default function DashboardTab({ samples, systemRates, systems, config, co
   return (
     <div className="@container">
       <div className="grid items-start gap-[18px] @min-[1200px]:grid-cols-2">
-        <Card title="Decode rate · last 5 min" meta={<span className="text-xs text-base-content-dim">msgs / s</span>}>
+        <Card
+          title="Decode rate · last 5 min"
+          meta={<span className="text-xs text-base-content-dim">msgs / s</span>}
+        >
           <RateChart samples={samples} />
         </Card>
         <Card title="Per system" bodyClassName="[&_:is(th,td)]:px-2.5">

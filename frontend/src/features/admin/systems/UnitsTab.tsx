@@ -25,12 +25,25 @@ export interface UnitsTabProps {
 }
 
 /** The units table: number, label and when each was last heard. */
-export default function UnitsTab({ systemRowId, units, loading, openId, onOpen, onAdd }: UnitsTabProps) {
+export default function UnitsTab({
+  systemRowId,
+  units,
+  loading,
+  openId,
+  onOpen,
+  onAdd,
+}: UnitsTabProps) {
   const [query, setQuery] = useState("");
   const rows = useMemo(() => units.filter((u) => matchesUnit(u, query)), [units, query]);
 
   const columns: Column<AdminUnit>[] = [
-    { id: "unit", header: "Unit", phone: "title", sortValue: (u) => u.unitId, cell: (u) => <span className="font-mono">{u.unitId}</span> },
+    {
+      id: "unit",
+      header: "Unit",
+      phone: "title",
+      sortValue: (u) => u.unitId,
+      cell: (u) => <span className="font-mono">{u.unitId}</span>,
+    },
     {
       id: "label",
       header: "Label",
@@ -43,7 +56,8 @@ export default function UnitsTab({ systemRowId, units, loading, openId, onOpen, 
       header: "Last heard",
       phone: "show",
       sortValue: (u) => u.lastHeard ?? 0,
-      cell: (u) => (u.lastHeard ? formatAgo(u.lastHeard) : <span className="text-admin-dim2">never</span>),
+      cell: (u) =>
+        u.lastHeard ? formatAgo(u.lastHeard) : <span className="text-admin-dim2">never</span>,
     },
   ];
 
@@ -91,7 +105,15 @@ export interface UnitFormProps {
 }
 
 /** Add or edit a unit's number and label. */
-export function UnitForm({ systemId, unit, busy, error, onSubmit, onDelete, onClose }: UnitFormProps) {
+export function UnitForm({
+  systemId,
+  unit,
+  busy,
+  error,
+  onSubmit,
+  onDelete,
+  onClose,
+}: UnitFormProps) {
   const id = useId();
   const [unitId, setUnitId] = useState(unit ? String(unit.unitId) : "");
   const [label, setLabel] = useState(unit?.label ?? "");
@@ -116,7 +138,12 @@ export function UnitForm({ systemId, unit, busy, error, onSubmit, onDelete, onCl
             <button type="button" className="btn btn-ghost" onClick={onClose} disabled={busy}>
               Cancel
             </button>
-            <button type="submit" form={formId} className="btn btn-primary" disabled={busy || unitId === ""}>
+            <button
+              type="submit"
+              form={formId}
+              className="btn btn-primary"
+              disabled={busy || unitId === ""}
+            >
               {busy ? "Saving…" : "Save"}
             </button>
           </>
@@ -129,7 +156,12 @@ export function UnitForm({ systemId, unit, busy, error, onSubmit, onDelete, onCl
         onSubmit={(e) => {
           e.preventDefault();
           setDirty(false);
-          onSubmit({ systemId, unitId: Number(unitId), label: label.trim() || null, order: unit?.order ?? 0 });
+          onSubmit({
+            systemId,
+            unitId: Number(unitId),
+            label: label.trim() || null,
+            order: unit?.order ?? 0,
+          });
         }}
       >
         {error && (

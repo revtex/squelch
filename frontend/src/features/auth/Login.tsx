@@ -24,8 +24,7 @@ export default function Login() {
   const location = useLocation();
   const dispatch = useAppDispatch();
   const token = useAppSelector(selectToken);
-  const { data: setupStatus, isLoading: setupLoading } =
-    useGetSetupStatusQuery();
+  const { data: setupStatus, isLoading: setupLoading } = useGetSetupStatusQuery();
   const [postLogin, { isLoading }] = usePostLoginMutation();
   const [changePassword] = useChangePasswordMutation();
 
@@ -121,10 +120,7 @@ export default function Login() {
             <Lock className="w-10 h-10 text-primary mb-2" />
             <h2 className="card-title">Change Password</h2>
             <p className="text-sm opacity-60">Please set a new password</p>
-            <form
-              onSubmit={handleChangePassword}
-              className="w-full space-y-3 mt-2"
-            >
+            <form onSubmit={handleChangePassword} className="w-full space-y-3 mt-2">
               <input
                 type="password"
                 placeholder="New password"
@@ -189,16 +185,8 @@ export default function Login() {
               <span className="text-sm">Remember me</span>
             </label>
             {error && <p className="text-error text-sm">{error}</p>}
-            <button
-              type="submit"
-              className="btn btn-primary btn-block"
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <span className="loading loading-spinner loading-sm" />
-              ) : (
-                "Sign In"
-              )}
+            <button type="submit" className="btn btn-primary btn-block" disabled={isLoading}>
+              {isLoading ? <span className="loading loading-spinner loading-sm" /> : "Sign In"}
             </button>
           </form>
         </div>

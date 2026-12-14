@@ -167,10 +167,7 @@ function aggregateRate(payload: unknown): number {
   return total;
 }
 
-function extractSystemRates(
-  payload: unknown,
-  at: number,
-): Record<string, SystemRateInfo> {
+function extractSystemRates(payload: unknown, at: number): Record<string, SystemRateInfo> {
   const rec = asRecord(payload);
   const arr = Array.isArray(rec?.rates) ? rec.rates : [];
   const out: Record<string, SystemRateInfo> = {};
@@ -249,7 +246,10 @@ function parseTime(v: unknown): number {
  */
 function hydrateFromSnapshot(state: TrMqttState, id: number, snapshot: SnapshotView): void {
   const now = Date.now();
-  if (state.recorders[id] === undefined && asArray(asRecord(snapshot.Recorders)?.recorders).length > 0) {
+  if (
+    state.recorders[id] === undefined &&
+    asArray(asRecord(snapshot.Recorders)?.recorders).length > 0
+  ) {
     state.recorders[id] = snapshot.Recorders;
   }
   if (state.callsActive[id] === undefined && asRecord(snapshot.CallsActive)?.calls !== undefined) {
@@ -280,10 +280,15 @@ function hydrateFromSnapshot(state: TrMqttState, id: number, snapshot: SnapshotV
       bySecond.set(at, (bySecond.get(at) ?? 0) + rate);
     }
     if (bySecond.size > 0) {
-      const older = [...bySecond.entries()].sort((a, b) => a[0] - b[0]).map(([at, rate]) => ({ at, rate }));
+      const older = [...bySecond.entries()]
+        .sort((a, b) => a[0] - b[0])
+        .map(([at, rate]) => ({ at, rate }));
       state.rates[id] = trimRates([...older, ...live]);
     }
-    if (Object.keys(state.systemRates[id] ?? {}).length === 0 && asArray(asRecord(snapshot.Rates)?.rates).length > 0) {
+    if (
+      Object.keys(state.systemRates[id] ?? {}).length === 0 &&
+      asArray(asRecord(snapshot.Rates)?.rates).length > 0
+    ) {
       state.systemRates[id] = extractSystemRates(snapshot.Rates, now);
     }
   }
@@ -313,7 +318,9 @@ function hydrateFromSnapshot(state: TrMqttState, id: number, snapshot: SnapshotV
       });
     }
     if (entries.length > 0) {
-      state.unitEvents[id] = entries.slice(-UNIT_EVENT_CAP).map((e) => stamped<UnitEventEntry>(state, e));
+      state.unitEvents[id] = entries
+        .slice(-UNIT_EVENT_CAP)
+        .map((e) => stamped<UnitEventEntry>(state, e));
     }
   }
   if ((state.trunkingMessages[id] ?? []).length === 0) {
@@ -338,7 +345,9 @@ function hydrateFromSnapshot(state: TrMqttState, id: number, snapshot: SnapshotV
       });
     }
     if (entries.length > 0) {
-      state.trunkingMessages[id] = entries.slice(-MESSAGE_CAP).map((e) => stamped<MessageEntry>(state, e));
+      state.trunkingMessages[id] = entries
+        .slice(-MESSAGE_CAP)
+        .map((e) => stamped<MessageEntry>(state, e));
       const tallies: Record<string, MessageTally> = {};
       for (const e of entries) tallyMessage(tallies, e);
       state.messageTallies[id] = tallies;
@@ -357,10 +366,7 @@ export const trMqttSlice = createSlice({
   initialState,
   reducers: {
     /** Hydrate the snapshot for one instance from the REST endpoint. */
-    setSnapshot: (
-      state,
-      action: PayloadAction<{ id: number; snapshot: SnapshotView }>,
-    ) => {
+    setSnapshot: (state, action: PayloadAction<{ id: number; snapshot: SnapshotView }>) => {
       const { id, snapshot } = action.payload;
       state.snapshots[id] = snapshot;
       state.instances[id] = {
@@ -447,7 +453,10 @@ export const trMqttSlice = createSlice({
           return;
         }
         case "tr.rates": {
-          state.rates[id] = trimRates([...(state.rates[id] ?? []), { at: now, rate: aggregateRate(envelope.payload) }]);
+          state.rates[id] = trimRates([
+            ...(state.rates[id] ?? []),
+            { at: now, rate: aggregateRate(envelope.payload) },
+          ]);
           state.systemRates[id] = extractSystemRates(envelope.payload, now);
           state.instances[id] = { ...conn, connected: true, lastSeenAt: now };
           return;
@@ -503,17 +512,17 @@ export const trMqttSlice = createSlice({
           const env = asRecord(envelope.payload);
           const msg = asRecord(env?.message) ?? env;
           const entry = stamped<MessageEntry>(state, {
-              at: now,
-              topic,
-              type: asString(msg?.trunk_msg_type ?? msg?.message_type),
-              trunkMsg: asString(msg?.trunk_msg),
-              opcode: asString(msg?.opcode),
-              opcodeType: asString(msg?.opcode_type),
-              opcodeDesc: asString(msg?.opcode_desc),
-              shortname: asString(msg?.sys_name ?? msg?.shortname),
-              sysNum: asNumber(msg?.sys_num),
-              meta: asString(msg?.meta),
-              raw: envelope.payload,
+            at: now,
+            topic,
+            type: asString(msg?.trunk_msg_type ?? msg?.message_type),
+            trunkMsg: asString(msg?.trunk_msg),
+            opcode: asString(msg?.opcode),
+            opcodeType: asString(msg?.opcode_type),
+            opcodeDesc: asString(msg?.opcode_desc),
+            shortname: asString(msg?.sys_name ?? msg?.shortname),
+            sysNum: asNumber(msg?.sys_num),
+            meta: asString(msg?.meta),
+            raw: envelope.payload,
           });
           state.trunkingMessages[id] = pushCapped(state.trunkingMessages[id], entry, MESSAGE_CAP);
           tallyMessage((state.messageTallies[id] ??= {}), entry);
@@ -559,6 +568,5 @@ export const trMqttSlice = createSlice({
   },
 });
 
-export const { applyTrEvent, setSnapshot, forgetInstance } =
-  trMqttSlice.actions;
+export const { applyTrEvent, setSnapshot, forgetInstance } = trMqttSlice.actions;
 export default trMqttSlice.reducer;

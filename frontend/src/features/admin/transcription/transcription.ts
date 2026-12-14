@@ -1,4 +1,9 @@
-import type { ModelDownload, TranscriptionJob, TranscriptionJobStatus, WhisperModel } from "@/types";
+import type {
+  ModelDownload,
+  TranscriptionJob,
+  TranscriptionJobStatus,
+  WhisperModel,
+} from "@/types";
 
 export type Tab = "settings" | "models" | "jobs";
 
@@ -49,11 +54,35 @@ export const CATALOGUE: CatalogueEntry[] = [
   { id: "ggml-base.en", bytes: 148 * MB, speed: "fastest", speakerTurns: false, englishOnly: true },
   { id: "ggml-small", bytes: 488 * MB, speed: "fast", speakerTurns: false, englishOnly: false },
   { id: "ggml-small.en", bytes: 488 * MB, speed: "fast", speakerTurns: false, englishOnly: true },
-  { id: "ggml-small.en-tdrz", bytes: 488 * MB, speed: "fast", speakerTurns: true, englishOnly: true },
+  {
+    id: "ggml-small.en-tdrz",
+    bytes: 488 * MB,
+    speed: "fast",
+    speakerTurns: true,
+    englishOnly: true,
+  },
   { id: "ggml-medium", bytes: 1.5 * GB, speed: "medium", speakerTurns: false, englishOnly: false },
-  { id: "ggml-medium.en", bytes: 1.5 * GB, speed: "medium", speakerTurns: false, englishOnly: true },
-  { id: "ggml-medium-q5_0", bytes: 539 * MB, speed: "medium", speakerTurns: false, englishOnly: false },
-  { id: "ggml-large-v3-turbo", bytes: 1.6 * GB, speed: "medium", speakerTurns: false, englishOnly: false },
+  {
+    id: "ggml-medium.en",
+    bytes: 1.5 * GB,
+    speed: "medium",
+    speakerTurns: false,
+    englishOnly: true,
+  },
+  {
+    id: "ggml-medium-q5_0",
+    bytes: 539 * MB,
+    speed: "medium",
+    speakerTurns: false,
+    englishOnly: false,
+  },
+  {
+    id: "ggml-large-v3-turbo",
+    bytes: 1.6 * GB,
+    speed: "medium",
+    speakerTurns: false,
+    englishOnly: false,
+  },
   { id: "ggml-large-v3", bytes: 3.1 * GB, speed: "slow", speakerTurns: false, englishOnly: false },
 ];
 
@@ -86,7 +115,13 @@ export function modelRows(
   const ids = new Set<string>([...CATALOGUE.map((c) => c.id), ...have.keys(), ...fetching.keys()]);
   const rows: ModelRow[] = [];
   for (const id of ids) {
-    const cat = catalogueFor(id) ?? { id, bytes: 0, speed: "medium" as const, speakerTurns: id.includes("tdrz"), englishOnly: id.includes(".en") };
+    const cat = catalogueFor(id) ?? {
+      id,
+      bytes: 0,
+      speed: "medium" as const,
+      speakerTurns: id.includes("tdrz"),
+      englishOnly: id.includes(".en"),
+    };
     let state: ModelState = "available";
     if (fetching.has(id)) state = "downloading";
     else if (id === activeId && have.has(id)) state = "active";
@@ -94,9 +129,18 @@ export function modelRows(
     const missing = id === activeId && state === "available";
     rows.push({ ...cat, state, download: fetching.get(id), missing });
   }
-  const order: Record<ModelState, number> = { active: 0, downloading: 1, downloaded: 2, available: 3 };
+  const order: Record<ModelState, number> = {
+    active: 0,
+    downloading: 1,
+    downloaded: 2,
+    available: 3,
+  };
   return rows.sort(
-    (a, b) => Number(b.missing ?? false) - Number(a.missing ?? false) || order[a.state] - order[b.state] || a.bytes - b.bytes || a.id.localeCompare(b.id),
+    (a, b) =>
+      Number(b.missing ?? false) - Number(a.missing ?? false) ||
+      order[a.state] - order[b.state] ||
+      a.bytes - b.bytes ||
+      a.id.localeCompare(b.id),
   );
 }
 
@@ -119,7 +163,8 @@ export function formatCallLength(ms: number): string {
 }
 
 export function jobTitle(j: TranscriptionJob): string {
-  const tg = j.talkgroupLabel || (j.talkgroupNumber != null ? `TG ${j.talkgroupNumber}` : j.systemLabel);
+  const tg =
+    j.talkgroupLabel || (j.talkgroupNumber != null ? `TG ${j.talkgroupNumber}` : j.systemLabel);
   return `${tg} · ${formatCallLength(j.callDurationMs)}`;
 }
 

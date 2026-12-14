@@ -38,9 +38,7 @@ export function allowedSystemIds(u: AdminUser): number[] {
   if (!u.systemsJson) return [];
   try {
     const parsed: unknown = JSON.parse(u.systemsJson);
-    return Array.isArray(parsed)
-      ? parsed.filter((x): x is number => typeof x === "number")
-      : [];
+    return Array.isArray(parsed) ? parsed.filter((x): x is number => typeof x === "number") : [];
   } catch {
     return [];
   }
@@ -50,9 +48,7 @@ export function allowedSystemIds(u: AdminUser): number[] {
 export function systemsLabel(u: AdminUser, systems: AdminSystem[]): string {
   const ids = allowedSystemIds(u);
   if (ids.length === 0) return "All systems";
-  const names = ids.map(
-    (id) => systems.find((s) => s.id === id)?.label ?? `#${id}`,
-  );
+  const names = ids.map((id) => systems.find((s) => s.id === id)?.label ?? `#${id}`);
   return names.join(", ");
 }
 
@@ -60,19 +56,13 @@ export function systemsLabel(u: AdminUser, systems: AdminSystem[]): string {
 export function systemsSummary(u: AdminUser, systems: AdminSystem[]): string {
   const ids = allowedSystemIds(u);
   if (ids.length === 0) return "All";
-  const names = ids.map(
-    (id) => systems.find((s) => s.id === id)?.label ?? `#${id}`,
-  );
+  const names = ids.map((id) => systems.find((s) => s.id === id)?.label ?? `#${id}`);
   if (names.length <= 2) return names.join(", ");
   return `${names.slice(0, 2).join(", ")} +${names.length - 2}`;
 }
 
 /** Matches the search box against the name, role and systems. */
-export function matchesSearch(
-  u: AdminUser,
-  query: string,
-  systems: AdminSystem[],
-): boolean {
+export function matchesSearch(u: AdminUser, query: string, systems: AdminSystem[]): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
   return `${u.username} ${u.role} ${systemsLabel(u, systems)} ${u.lastSeenIp ?? ""}`
@@ -80,8 +70,7 @@ export function matchesSearch(
     .includes(q);
 }
 
-const PASSWORD_ALPHABET =
-  "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const PASSWORD_ALPHABET = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
 /** A readable temporary password with no look-alike characters. */
 export function generatePassword(length = 14): string {

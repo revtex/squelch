@@ -16,10 +16,7 @@ import { trMqttReducer } from "@/app/store";
 const mockNavigate = vi.fn();
 let mockLocationState: unknown = null;
 vi.mock("react-router-dom", async () => {
-  const actual =
-    await vi.importActual<typeof import("react-router-dom")>(
-      "react-router-dom",
-    );
+  const actual = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
   return {
     ...actual,
     useNavigate: () => mockNavigate,
@@ -38,9 +35,7 @@ vi.mock("@/app/api", async () => {
   };
 });
 vi.mock("./authSlice", async () => {
-  const actual = await vi.importActual<typeof import("./authSlice")>(
-    "./authSlice",
-  );
+  const actual = await vi.importActual<typeof import("./authSlice")>("./authSlice");
   return {
     ...actual,
     usePostLoginMutation: () => [mockPostLogin, { isLoading: false }],
@@ -119,9 +114,7 @@ describe("Login", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
 
     await waitFor(() => {
-      expect(
-        screen.getByText("Invalid username or password"),
-      ).toBeInTheDocument();
+      expect(screen.getByText("Invalid username or password")).toBeInTheDocument();
     });
   });
 

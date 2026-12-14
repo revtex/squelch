@@ -49,9 +49,7 @@ describe("TranscriptPanel", () => {
     render(<TranscriptPanel call={makeCall()} position={2.7} playing />);
     const current = screen.getByText("Copy.").closest("[aria-current]");
     expect(current).not.toBeNull();
-    expect(
-      screen.getByText("Engine 5 responding.").closest("[aria-current]"),
-    ).toBeNull();
+    expect(screen.getByText("Engine 5 responding.").closest("[aria-current]")).toBeNull();
   });
 
   it("collapses and expands from the header", () => {

@@ -3,17 +3,13 @@ import { render, screen } from "@testing-library/react";
 
 const mockUseParams = vi.fn();
 vi.mock("react-router-dom", async () => {
-  const actual =
-    await vi.importActual<typeof import("react-router-dom")>(
-      "react-router-dom",
-    );
+  const actual = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
   return { ...actual, useParams: () => mockUseParams() };
 });
 
 const mockUseGetSharedCallQuery = vi.fn();
 vi.mock("@/features/scanner", () => ({
-  useGetSharedCallQuery: (...args: unknown[]) =>
-    mockUseGetSharedCallQuery(...args),
+  useGetSharedCallQuery: (...args: unknown[]) => mockUseGetSharedCallQuery(...args),
 }));
 
 import SharedCall from "./SharedCall";
@@ -105,19 +101,14 @@ describe("SharedCall", () => {
 
     const phone = render(<SharedCall />);
     const link = screen.getByRole("link", { name: /open in app/i });
-    expect(link).toHaveAttribute(
-      "href",
-      expect.stringContaining("intent://call/"),
-    );
+    expect(link).toHaveAttribute("href", expect.stringContaining("intent://call/"));
     phone.unmount();
 
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36",
     );
     render(<SharedCall />);
-    expect(
-      screen.queryByRole("link", { name: /open in app/i }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /open in app/i })).not.toBeInTheDocument();
 
     vi.restoreAllMocks();
   });

@@ -131,7 +131,8 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         to: "/admin/settings",
         label: "Settings",
         icon: Settings,
-        keywords: "options config preferences branding email prune storage lockout log level audio conversion",
+        keywords:
+          "options config preferences branding email prune storage lockout log level audio conversion",
       },
       {
         to: "/admin/tools",

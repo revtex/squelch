@@ -2,7 +2,12 @@
 // is live, choose merge or replace, type RESTORE. The server saves the
 // previous configuration beside the database before it writes.
 import { useId, useMemo, useState } from "react";
-import { DetailsPanel, InlineConfirm, useBackupPreviewMutation, useImportConfigMutation } from "@/features/admin/_shell";
+import {
+  DetailsPanel,
+  InlineConfirm,
+  useBackupPreviewMutation,
+  useImportConfigMutation,
+} from "@/features/admin/_shell";
 import type { BackupPreview, RestoreMode, RestoreResult } from "@/types";
 import { RESTORE_WORD, restoreNote, restoreTotals } from "./tools";
 
@@ -44,7 +49,10 @@ export default function RestorePanel({ onClose, onDone }: RestorePanelProps) {
   const [typed, setTyped] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const totals = useMemo(() => (review ? restoreTotals(review.entities, mode) : { added: 0, changed: 0, removed: 0 }), [review, mode]);
+  const totals = useMemo(
+    () => (review ? restoreTotals(review.entities, mode) : { added: 0, changed: 0, removed: 0 }),
+    [review, mode],
+  );
   const blocked = !!review && review.warnings.some((w) => w.includes("encryption key"));
 
   const runPreview = async () => {
@@ -79,7 +87,11 @@ export default function RestorePanel({ onClose, onDone }: RestorePanelProps) {
   return (
     <DetailsPanel
       title="Restore from backup"
-      subtitle={file ? file.name : "A configuration backup downloaded from this page, or from another Squelch."}
+      subtitle={
+        file
+          ? file.name
+          : "A configuration backup downloaded from this page, or from another Squelch."
+      }
       size="wide"
       onClose={onClose}
       footer={
@@ -88,16 +100,31 @@ export default function RestorePanel({ onClose, onDone }: RestorePanelProps) {
             <button type="button" className="btn btn-ghost" onClick={onClose} disabled={busy}>
               Cancel
             </button>
-            <button type="button" className="btn btn-primary" disabled={!file || busy} onClick={() => void runPreview()}>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={!file || busy}
+              onClick={() => void runPreview()}
+            >
               {previewing ? "Comparing…" : "Review"}
             </button>
           </>
         ) : step === "review" ? (
           <>
-            <button type="button" className="btn btn-ghost" onClick={() => setStep("choose")} disabled={busy}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => setStep("choose")}
+              disabled={busy}
+            >
               Back
             </button>
-            <button type="button" className={`btn ${mode === "replace" ? "btn-error" : "btn-primary"}`} disabled={busy || blocked} onClick={() => setStep("confirm")}>
+            <button
+              type="button"
+              className={`btn ${mode === "replace" ? "btn-error" : "btn-primary"}`}
+              disabled={busy || blocked}
+              onClick={() => setStep("confirm")}
+            >
               {mode === "replace" ? "Replace everything…" : "Merge…"}
             </button>
           </>
@@ -106,7 +133,11 @@ export default function RestorePanel({ onClose, onDone }: RestorePanelProps) {
     >
       <ul className="steps steps-horizontal w-full text-xs" aria-label="Restore steps">
         {["Choose file", "Review", "Restore"].map((label, i) => (
-          <li key={label} className={`step ${i < stepIndex ? "step-primary" : ""}`} aria-current={i + 1 === stepIndex ? "step" : undefined}>
+          <li
+            key={label}
+            className={`step ${i < stepIndex ? "step-primary" : ""}`}
+            aria-current={i + 1 === stepIndex ? "step" : undefined}
+          >
             {label}
           </li>
         ))}
@@ -131,8 +162,9 @@ export default function RestorePanel({ onClose, onDone }: RestorePanelProps) {
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           />
           <p className="text-sm text-base-content-dim">
-            Nothing changes until you have reviewed the file against what is here and confirmed. Passwords are never in a backup: a user the
-            restore adds cannot sign in until an admin sets a password under Users.
+            Nothing changes until you have reviewed the file against what is here and confirmed.
+            Passwords are never in a backup: a user the restore adds cannot sign in until an admin
+            sets a password under Users.
           </p>
         </div>
       )}
@@ -148,16 +180,31 @@ export default function RestorePanel({ onClose, onDone }: RestorePanelProps) {
           <fieldset className="space-y-1">
             <legend className="text-sm font-medium">How to apply</legend>
             <label className="flex items-start gap-2 text-sm">
-              <input type="radio" className="radio radio-sm mt-0.5" name={`${id}-mode`} checked={mode === "merge"} onChange={() => setMode("merge")} disabled={step === "confirm"} />
+              <input
+                type="radio"
+                className="radio radio-sm mt-0.5"
+                name={`${id}-mode`}
+                checked={mode === "merge"}
+                onChange={() => setMode("merge")}
+                disabled={step === "confirm"}
+              />
               <span>
                 <span className="font-medium">Merge</span>: add and update, never delete.
               </span>
             </label>
             <label className="flex items-start gap-2 text-sm">
-              <input type="radio" className="radio radio-sm mt-0.5" name={`${id}-mode`} checked={mode === "replace"} onChange={() => setMode("replace")} disabled={step === "confirm"} />
+              <input
+                type="radio"
+                className="radio radio-sm mt-0.5"
+                name={`${id}-mode`}
+                checked={mode === "replace"}
+                onChange={() => setMode("replace")}
+                disabled={step === "confirm"}
+              />
               <span>
-                <span className="font-medium">Replace everything</span>: the tables in the file end up exactly as the file has them; what the file
-                lacks is removed. Settings are only ever added or updated; your own account and the primary admin stay.
+                <span className="font-medium">Replace everything</span>: the tables in the file end
+                up exactly as the file has them; what the file lacks is removed. Settings are only
+                ever added or updated; your own account and the primary admin stay.
               </span>
             </label>
           </fieldset>
@@ -179,7 +226,9 @@ export default function RestorePanel({ onClose, onDone }: RestorePanelProps) {
                     <td className="font-medium">{e.label}</td>
                     <td className="text-right tabular-nums">{e.included ? e.inFile : "—"}</td>
                     <td className="text-right tabular-nums">{e.now}</td>
-                    <td className={mode === "replace" && e.removed > 0 ? "text-error" : ""}>{restoreNote(e, mode)}</td>
+                    <td className={mode === "replace" && e.removed > 0 ? "text-error" : ""}>
+                      {restoreNote(e, mode)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -195,7 +244,11 @@ export default function RestorePanel({ onClose, onDone }: RestorePanelProps) {
 
           {step === "confirm" && (
             <InlineConfirm
-              title={mode === "replace" ? "Replace the configuration with this file?" : "Merge this file into the configuration?"}
+              title={
+                mode === "replace"
+                  ? "Replace the configuration with this file?"
+                  : "Merge this file into the configuration?"
+              }
               text={
                 mode === "replace"
                   ? `${totals.removed} ${totals.removed === 1 ? "thing" : "things"} here and not in the file will be deleted. Type ${RESTORE_WORD} to continue.`

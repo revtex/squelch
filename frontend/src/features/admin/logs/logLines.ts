@@ -199,7 +199,12 @@ export function auditLink(row: AdminAuditRow): RelatedLink | null {
 /** The whole line as JSON, for the details view and copying. */
 export function lineJson(log: AdminLog): string {
   return JSON.stringify(
-    { time: new Date(log.dateTime * 1000).toISOString(), level: log.level, msg: log.message, ...(log.attrs ?? {}) },
+    {
+      time: new Date(log.dateTime * 1000).toISOString(),
+      level: log.level,
+      msg: log.message,
+      ...(log.attrs ?? {}),
+    },
     null,
     2,
   );
@@ -219,6 +224,9 @@ export function linesAsText(logs: AdminLog[]): string {
 
 export function auditAsText(rows: AdminAuditRow[]): string {
   return rows
-    .map((r) => `${new Date(r.dateTime * 1000).toISOString()} ${r.level.toUpperCase().padEnd(5)} ${r.message}`)
+    .map(
+      (r) =>
+        `${new Date(r.dateTime * 1000).toISOString()} ${r.level.toUpperCase().padEnd(5)} ${r.message}`,
+    )
     .join("\n");
 }

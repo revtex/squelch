@@ -162,9 +162,7 @@ export function LEDPanel({ onToggleBookmarks }: LEDPanelProps = {}) {
         className={`led-indicator shrink-0 rounded ${shouldBlink ? "animate-pulse" : ""}`}
         style={{
           backgroundColor: ledColor,
-          boxShadow: dimmed
-            ? "none"
-            : `0 0 8px ${ledColor}, 0 0 16px ${ledColor}`,
+          boxShadow: dimmed ? "none" : `0 0 8px ${ledColor}, 0 0 16px ${ledColor}`,
           opacity: dimmed ? 0.5 : 1,
           animationTimingFunction: shouldBlink ? "step-end" : undefined,
         }}
@@ -181,23 +179,17 @@ export function LEDPanel({ onToggleBookmarks }: LEDPanelProps = {}) {
         </button>
         {menuOpen && (
           <ul className="absolute right-0 top-full mt-1 menu p-2 shadow-lg bg-base-200 rounded-box w-60 z-100 border border-base-300">
-            {token && username && (
-              <li className="menu-title truncate">Signed in as {username}</li>
-            )}
+            {token && username && <li className="menu-title truncate">Signed in as {username}</li>}
             <li>
               <button onClick={closeMenuAnd(() => setThemeOpen(true))}>
                 <Palette className="w-4 h-4" /> Theme
-                <span className="ml-auto text-xs text-base-content-dim">
-                  {themeLabel}
-                </span>
+                <span className="ml-auto text-xs text-base-content-dim">{themeLabel}</span>
               </button>
             </li>
             <li>
               <button onClick={closeMenuAnd(() => setBeepsOpen(true))}>
                 <Volume2 className="w-4 h-4" /> Keypad beeps
-                <span className="ml-auto text-xs text-base-content-dim">
-                  {beepsLabel}
-                </span>
+                <span className="ml-auto text-xs text-base-content-dim">{beepsLabel}</span>
               </button>
             </li>
             {onToggleBookmarks && (
@@ -209,9 +201,7 @@ export function LEDPanel({ onToggleBookmarks }: LEDPanelProps = {}) {
             )}
             {token && role === "admin" && (
               <li>
-                <button
-                  onClick={closeMenuAnd(() => navigate("/admin/overview"))}
-                >
+                <button onClick={closeMenuAnd(() => navigate("/admin/overview"))}>
                   <Settings className="w-4 h-4" /> Admin Panel
                 </button>
               </li>
@@ -256,14 +246,8 @@ export function LEDPanel({ onToggleBookmarks }: LEDPanelProps = {}) {
 
       {/* About modal */}
       {aboutOpen && (
-        <dialog
-          className="modal modal-open"
-          onClick={() => setAboutOpen(false)}
-        >
-          <div
-            className="modal-box max-w-sm"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <dialog className="modal modal-open" onClick={() => setAboutOpen(false)}>
+          <div className="modal-box max-w-sm" onClick={(e) => e.stopPropagation()}>
             <h3 className="font-bold text-lg mb-4">About</h3>
             <div className="space-y-2 text-sm">
               {branding !== "SQUELCH" && (
@@ -273,26 +257,19 @@ export function LEDPanel({ onToggleBookmarks }: LEDPanelProps = {}) {
                 </div>
               )}
               <div>
-                <span className="opacity-60">Version:</span>{" "}
-                <span>{config?.version || "—"}</span>
+                <span className="opacity-60">Version:</span> <span>{config?.version || "—"}</span>
               </div>
               {config?.email && (
                 <div>
                   <span className="opacity-60">Support:</span>{" "}
-                  <a
-                    href={`mailto:${config.email}`}
-                    className="link link-primary"
-                  >
+                  <a href={`mailto:${config.email}`} className="link link-primary">
                     {config.email}
                   </a>
                 </div>
               )}
             </div>
             <div className="modal-action">
-              <button
-                className="btn btn-sm"
-                onClick={() => setAboutOpen(false)}
-              >
+              <button className="btn btn-sm" onClick={() => setAboutOpen(false)}>
                 Close
               </button>
             </div>
@@ -302,14 +279,8 @@ export function LEDPanel({ onToggleBookmarks }: LEDPanelProps = {}) {
 
       {/* Change Password modal */}
       {passwordOpen && (
-        <dialog
-          className="modal modal-open"
-          onClick={() => setPasswordOpen(false)}
-        >
-          <div
-            className="modal-box max-w-sm"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <dialog className="modal modal-open" onClick={() => setPasswordOpen(false)}>
+          <div className="modal-box max-w-sm" onClick={(e) => e.stopPropagation()}>
             <h3 className="font-bold text-lg mb-4">Change Password</h3>
             <form onSubmit={handleChangePassword} className="space-y-3">
               <label className="flex flex-col w-full">

@@ -13,7 +13,14 @@ export interface BlockedTabProps {
 }
 
 /** Talkgroup numbers whose uploads are dropped; add one, or remove with ✕. */
-export default function BlockedTab({ blocked, talkgroups, autoPopulate, busy, onBlock, onUnblock }: BlockedTabProps) {
+export default function BlockedTab({
+  blocked,
+  talkgroups,
+  autoPopulate,
+  busy,
+  onBlock,
+  onUnblock,
+}: BlockedTabProps) {
   const [value, setValue] = useState("");
   const inputId = useId();
   const labels = new Map(talkgroups.map((t) => [t.talkgroupId, t.label]));

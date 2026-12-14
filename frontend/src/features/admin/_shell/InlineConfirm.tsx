@@ -39,21 +39,14 @@ export function InlineConfirm({
       role="group"
       aria-label="Confirm"
       className={`flex flex-col gap-2.5 rounded-lg border p-3.5 ${
-        danger
-          ? "border-admin-red-line bg-admin-red-bg"
-          : "border-primary bg-admin-navy2"
+        danger ? "border-admin-red-line bg-admin-red-bg" : "border-primary bg-admin-navy2"
       }`}
     >
       <p className="font-semibold">{title}</p>
       <p className="text-sm text-base-content-dim">{text}</p>
       {children}
       <div className="flex flex-wrap justify-end gap-2">
-        <button
-          type="button"
-          className="btn btn-ghost btn-sm"
-          onClick={onCancel}
-          disabled={busy}
-        >
+        <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel} disabled={busy}>
           Cancel
         </button>
         <button

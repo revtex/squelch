@@ -39,7 +39,14 @@ export interface SettingRowProps extends FieldProps {
  * A settings row: name and help on the left, the control on the right. On a
  * phone the control drops under the name.
  */
-export function SettingRow({ htmlFor, label, hint, error, wide = false, children }: SettingRowProps) {
+export function SettingRow({
+  htmlFor,
+  label,
+  hint,
+  error,
+  wide = false,
+  children,
+}: SettingRowProps) {
   return (
     <div
       className={`grid gap-2 md:items-center md:gap-6 ${
@@ -89,9 +96,7 @@ export function SwitchRow({
     >
       <span className="min-w-0">
         <span className="block font-medium">{label}</span>
-        {hint && (
-          <span className="block text-xs text-base-content-dim">{hint}</span>
-        )}
+        {hint && <span className="block text-xs text-base-content-dim">{hint}</span>}
       </span>
       <input
         id={id}

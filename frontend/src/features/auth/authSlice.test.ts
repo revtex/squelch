@@ -59,10 +59,7 @@ describe("authSlice", () => {
   });
 
   it("setSetupStatus stores the payload", () => {
-    const state = reducer(
-      undefined,
-      setSetupStatus({ needsSetup: true, publicAccess: false }),
-    );
+    const state = reducer(undefined, setSetupStatus({ needsSetup: true, publicAccess: false }));
     expect(state.setupStatus).toEqual({
       needsSetup: true,
       publicAccess: false,

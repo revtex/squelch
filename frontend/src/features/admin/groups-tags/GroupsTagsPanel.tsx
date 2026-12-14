@@ -54,8 +54,8 @@ export default function GroupsTagsPanel() {
         />
       </div>
       <Notice tone="warn" icon={<TriangleAlert />}>
-        Deleting a group or tag that is in use asks where its talkgroups should go (another one, or none)
-        instead of leaving them pointing at a missing ID.
+        Deleting a group or tag that is in use asks where its talkgroups should go (another one, or
+        none) instead of leaving them pointing at a missing ID.
       </Notice>
     </div>
   );

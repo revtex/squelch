@@ -45,11 +45,7 @@ function App() {
   const authReady = useAppSelector(selectAuthReady);
 
   if (!authReady) {
-    return (
-      <div className="min-h-screen bg-base-100 text-base-content">
-        {LoadingSpinner}
-      </div>
-    );
+    return <div className="min-h-screen bg-base-100 text-base-content">{LoadingSpinner}</div>;
   }
 
   return (

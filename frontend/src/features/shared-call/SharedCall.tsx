@@ -121,9 +121,7 @@ export default function SharedCall() {
             <div className="font-medium">
               {call.talkgroupLabel}
               {call.talkgroupName && (
-                <span className="text-base-content/60 ml-1">
-                  ({call.talkgroupName})
-                </span>
+                <span className="text-base-content/60 ml-1">({call.talkgroupName})</span>
               )}
             </div>
 
@@ -133,18 +131,14 @@ export default function SharedCall() {
             {call.duration > 0 && (
               <>
                 <div className="text-base-content/60">Duration</div>
-                <div className="font-medium">
-                  {formatDuration(call.duration)}
-                </div>
+                <div className="font-medium">{formatDuration(call.duration)}</div>
               </>
             )}
 
             {call.frequency > 0 && (
               <>
                 <div className="text-base-content/60">Frequency</div>
-                <div className="font-medium">
-                  {formatFrequency(call.frequency)}
-                </div>
+                <div className="font-medium">{formatFrequency(call.frequency)}</div>
               </>
             )}
 
@@ -157,12 +151,7 @@ export default function SharedCall() {
           </div>
 
           {/* Audio player */}
-          <audio
-            controls
-            src={safeAudioUrl}
-            className="w-full"
-            preload="metadata"
-          />
+          <audio controls src={safeAudioUrl} className="w-full" preload="metadata" />
 
           {/* Transcript */}
           {call.transcript && (

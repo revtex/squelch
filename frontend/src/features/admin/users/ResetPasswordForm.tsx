@@ -1,11 +1,6 @@
 import { useId, useState } from "react";
 import { Dices } from "lucide-react";
-import {
-  DetailsPanel,
-  Field,
-  SwitchRow,
-  plural,
-} from "@/features/admin/_shell";
+import { DetailsPanel, Field, SwitchRow, plural } from "@/features/admin/_shell";
 import type { AdminUser, UpdateUserPayload } from "@/types";
 import { generatePassword } from "./status";
 
@@ -56,20 +51,10 @@ export default function ResetPasswordForm({
       onClose={onClose}
       footer={
         <>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={onClose}
-            disabled={busy}
-          >
+          <button type="button" className="btn btn-ghost" onClick={onClose} disabled={busy}>
             Cancel
           </button>
-          <button
-            type="submit"
-            form={formId}
-            className="btn btn-primary"
-            disabled={busy}
-          >
+          <button type="submit" form={formId} className="btn btn-primary" disabled={busy}>
             {busy && <span className="loading loading-spinner loading-xs" />}
             Set password
           </button>

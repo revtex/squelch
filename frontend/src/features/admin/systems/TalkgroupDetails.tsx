@@ -13,7 +13,13 @@ import {
 } from "@/features/admin/_shell";
 import type { AdminGroup, AdminTag, AdminTalkgroup, AdminTalkgroupInput } from "@/types";
 import TalkgroupFields from "./TalkgroupFields";
-import { formatSeconds, fromTalkgroup, talkgroupTitle, toInput, type TalkgroupFormState } from "./systems";
+import {
+  formatSeconds,
+  fromTalkgroup,
+  talkgroupTitle,
+  toInput,
+  type TalkgroupFormState,
+} from "./systems";
 
 export interface TalkgroupDetailsProps {
   systemRowId: number;
@@ -75,7 +81,12 @@ export default function TalkgroupDetails({
             <button type="button" className="btn btn-ghost" onClick={onClose} disabled={busy}>
               Cancel
             </button>
-            <button type="submit" form={formId} className="btn btn-primary" disabled={busy || !dirty}>
+            <button
+              type="submit"
+              form={formId}
+              className="btn btn-primary"
+              disabled={busy || !dirty}
+            >
               {busy ? "Saving…" : "Save"}
             </button>
           </>
@@ -84,7 +95,11 @@ export default function TalkgroupDetails({
     >
       <StatGrid className="grid-cols-3">
         <StatTile label="Calls 24 h" value={(talkgroup.calls24h ?? 0).toLocaleString()} />
-        <StatTile label="Last heard" small value={talkgroup.lastHeard ? formatAgo(talkgroup.lastHeard) : "never"} />
+        <StatTile
+          label="Last heard"
+          small
+          value={talkgroup.lastHeard ? formatAgo(talkgroup.lastHeard) : "never"}
+        />
         <StatTile label="Avg length" small value={formatSeconds(talkgroup.avgDurationMs)} />
       </StatGrid>
 
@@ -94,7 +109,13 @@ export default function TalkgroupDetails({
         onSubmit={(e) => {
           e.preventDefault();
           setDirty(false);
-          onSave(toInput(talkgroup.systemId, { ...form, talkgroupId: String(talkgroup.talkgroupId) }, talkgroup.order));
+          onSave(
+            toInput(
+              talkgroup.systemId,
+              { ...form, talkgroupId: String(talkgroup.talkgroupId) },
+              talkgroup.order,
+            ),
+          );
         }}
       >
         {error && (
@@ -102,7 +123,14 @@ export default function TalkgroupDetails({
             {error}
           </p>
         )}
-        <TalkgroupFields id={id} form={form} groups={groups} tags={tags} numberEditable={false} onChange={set} />
+        <TalkgroupFields
+          id={id}
+          form={form}
+          groups={groups}
+          tags={tags}
+          numberEditable={false}
+          onChange={set}
+        />
       </form>
 
       <PanelSection title="More">
@@ -135,7 +163,9 @@ export default function TalkgroupDetails({
               <Headphones className="h-4 w-4" aria-hidden="true" />
               <span className="flex flex-col">
                 <span className="font-medium">Listen to recent calls</span>
-                <span className="mt-0.5 text-xs font-normal text-base-content-dim">Opens the scanner search on this talkgroup.</span>
+                <span className="mt-0.5 text-xs font-normal text-base-content-dim">
+                  Opens the scanner search on this talkgroup.
+                </span>
               </span>
             </Link>
             {!blocked && (

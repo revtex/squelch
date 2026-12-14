@@ -13,10 +13,7 @@ function Buttons({ undo }: { undo: () => void }) {
       <button type="button" onClick={() => toast.error("It broke.")}>
         fail
       </button>
-      <button
-        type="button"
-        onClick={() => toast.success("Deleted alice.", { undo })}
-      >
+      <button type="button" onClick={() => toast.success("Deleted alice.", { undo })}>
         delete
       </button>
     </>

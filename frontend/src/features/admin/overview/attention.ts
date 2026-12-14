@@ -81,7 +81,9 @@ function monitorItems(s: OverviewSources): AttentionItem[] {
         key: `monitor-${m.id}`,
         tone: "bad",
         title: `Folder monitor ${m.directory} stopped`,
-        detail: [`${st.error || "Stopped"}${since}. ${plural(st.ingested24h, "file")} ingested in 24 h.`],
+        detail: [
+          `${st.error || "Stopped"}${since}. ${plural(st.ingested24h, "file")} ingested in 24 h.`,
+        ],
         action: { label: "Open monitor", to },
       });
     } else if ((st.state === "watching" || st.state === "polling") && st.error) {
@@ -151,7 +153,9 @@ function legacyItems(s: OverviewSources): AttentionItem[] {
       detail: name
         ? [`${plural(g.count, "request")} from key `, { mono: name }, ` in 24 h.${tail}`]
         : [`${plural(g.count, "request")} without an API key in 24 h.${tail}`],
-      action: key ? { label: "Open key", to: `/admin/apikeys?open=${key.id}` } : { label: "API keys", to: "/admin/apikeys" },
+      action: key
+        ? { label: "Open key", to: `/admin/apikeys?open=${key.id}` }
+        : { label: "API keys", to: "/admin/apikeys" },
     });
   }
   return out;
@@ -191,7 +195,9 @@ function transcriptionItems(s: OverviewSources): AttentionItem[] {
       key: "transcription-queue",
       tone: "warn",
       title: `Transcription queue at ${t.queueDepth}`,
-      detail: ["Calls are arriving faster than they can be transcribed. More workers or a faster sidecar will catch up."],
+      detail: [
+        "Calls are arriving faster than they can be transcribed. More workers or a faster sidecar will catch up.",
+      ],
       action: { label: "Open transcription", to: "/admin/transcription" },
     });
   }
@@ -208,7 +214,9 @@ function storageItems(s: OverviewSources): AttentionItem[] {
       key: "storage",
       tone: free < STORAGE_FREE_BAD ? "bad" : "warn",
       title: "The recordings disk is almost full",
-      detail: [`${formatBytes(st.volumeFreeBytes)} free of ${formatBytes(st.volumeTotalBytes)}. Shorten how long calls are kept, or add space.`],
+      detail: [
+        `${formatBytes(st.volumeFreeBytes)} free of ${formatBytes(st.volumeTotalBytes)}. Shorten how long calls are kept, or add space.`,
+      ],
       action: { label: "Open storage", to: "/admin/settings#settings-storage" },
     },
   ];
@@ -263,14 +271,22 @@ export function healthPills(s: OverviewSources): HealthPill[] {
   pills.push({
     id: "trunk",
     tone: tr.length === 0 ? "off" : up === tr.length ? "ok" : "warn",
-    text: tr.length === 0 ? "Trunk Recorder · off" : `Trunk Recorder · ${up} / ${tr.length} ${tr.length === 1 ? "broker" : "brokers"}`,
+    text:
+      tr.length === 0
+        ? "Trunk Recorder · off"
+        : `Trunk Recorder · ${up} / ${tr.length} ${tr.length === 1 ? "broker" : "brokers"}`,
     to: "/admin/trunk-recorder",
   });
 
   const t = s.transcription;
   pills.push({
     id: "transcription",
-    tone: !t || !t.poolEnabled ? "off" : t.queueDepth >= TRANSCRIPTION_QUEUE_WARN || t.failed24h > 0 ? "warn" : "ok",
+    tone:
+      !t || !t.poolEnabled
+        ? "off"
+        : t.queueDepth >= TRANSCRIPTION_QUEUE_WARN || t.failed24h > 0
+          ? "warn"
+          : "ok",
     text: !t || !t.poolEnabled ? "Transcription · off" : `Transcription · queue ${t.queueDepth}`,
     to: "/admin/transcription",
   });
@@ -279,12 +295,18 @@ export function healthPills(s: OverviewSources): HealthPill[] {
   const failingDown = (s.downstreams ?? []).filter((d) => deliveryState(d).id === "failing").length;
   const failingHooks = (s.webhooks ?? []).filter((w) => deliveryState(w).id === "failing").length;
   const failing: string[] = [];
-  if (failingDown) failing.push(`${failingDown} ${failingDown === 1 ? "downstream" : "downstreams"}`);
+  if (failingDown)
+    failing.push(`${failingDown} ${failingDown === 1 ? "downstream" : "downstreams"}`);
   if (failingHooks) failing.push(`${failingHooks} ${failingHooks === 1 ? "webhook" : "webhooks"}`);
   pills.push({
     id: "forwarding",
     tone: targets.length === 0 ? "off" : failing.length ? "warn" : "ok",
-    text: targets.length === 0 ? "Forwarding · none set up" : failing.length ? `Forwarding · ${failing.join(", ")} failing` : "Forwarding · all delivering",
+    text:
+      targets.length === 0
+        ? "Forwarding · none set up"
+        : failing.length
+          ? `Forwarding · ${failing.join(", ")} failing`
+          : "Forwarding · all delivering",
     to: "/admin/forwarding",
   });
 
@@ -300,7 +322,12 @@ export function healthPills(s: OverviewSources): HealthPill[] {
       to: "/admin/settings#settings-storage",
     });
   } else {
-    pills.push({ id: "storage", tone: "off", text: "Storage · measuring", to: "/admin/settings#settings-storage" });
+    pills.push({
+      id: "storage",
+      tone: "off",
+      text: "Storage · measuring",
+      to: "/admin/settings#settings-storage",
+    });
   }
   return pills;
 }
@@ -313,7 +340,10 @@ export interface NavBadge {
 }
 
 /** The counts beside sidebar items, keyed by the item's path. */
-export function navBadges(s: OverviewSources, attention: AttentionItem[]): Record<string, NavBadge> {
+export function navBadges(
+  s: OverviewSources,
+  attention: AttentionItem[],
+): Record<string, NavBadge> {
   const out: Record<string, NavBadge> = {};
   if (attention.length) {
     out["/admin/overview"] = {
@@ -322,12 +352,27 @@ export function navBadges(s: OverviewSources, attention: AttentionItem[]): Recor
       sr: `${attention.length} need attention`,
     };
   }
-  if (s.users?.length) out["/admin/users"] = { count: s.users.length, tone: "neutral", sr: plural(s.users.length, "user") };
-  if (s.listeners) out["/admin/connections"] = { count: s.listeners, tone: "neutral", sr: `${s.listeners} live` };
-  if (s.apiKeys?.length) out["/admin/apikeys"] = { count: s.apiKeys.length, tone: "neutral", sr: plural(s.apiKeys.length, "key") };
+  if (s.users?.length)
+    out["/admin/users"] = {
+      count: s.users.length,
+      tone: "neutral",
+      sr: plural(s.users.length, "user"),
+    };
+  if (s.listeners)
+    out["/admin/connections"] = { count: s.listeners, tone: "neutral", sr: `${s.listeners} live` };
+  if (s.apiKeys?.length)
+    out["/admin/apikeys"] = {
+      count: s.apiKeys.length,
+      tone: "neutral",
+      sr: plural(s.apiKeys.length, "key"),
+    };
   const stopped = (s.monitors ?? []).filter((m) => m.status.state === "stopped").length;
-  if (stopped) out["/admin/dirmonitors"] = { count: stopped, tone: "bad", sr: `${stopped} stopped` };
-  const failing = [...(s.downstreams ?? []), ...(s.webhooks ?? [])].filter((t) => deliveryState(t).id === "failing").length;
-  if (failing) out["/admin/forwarding"] = { count: failing, tone: "warn", sr: `${failing} failing` };
+  if (stopped)
+    out["/admin/dirmonitors"] = { count: stopped, tone: "bad", sr: `${stopped} stopped` };
+  const failing = [...(s.downstreams ?? []), ...(s.webhooks ?? [])].filter(
+    (t) => deliveryState(t).id === "failing",
+  ).length;
+  if (failing)
+    out["/admin/forwarding"] = { count: failing, tone: "warn", sr: `${failing} failing` };
   return out;
 }

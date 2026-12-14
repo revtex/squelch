@@ -5,10 +5,7 @@ interface BookmarkButtonProps {
   onToggle: () => void;
 }
 
-export function BookmarkButton({
-  isBookmarked,
-  onToggle,
-}: BookmarkButtonProps) {
+export function BookmarkButton({ isBookmarked, onToggle }: BookmarkButtonProps) {
   return (
     <button
       // On the display these are engraved marks, not chrome: no plate

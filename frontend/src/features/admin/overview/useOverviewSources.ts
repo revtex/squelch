@@ -16,7 +16,11 @@ import {
   useNow,
   useTranscriptionStatsQuery,
 } from "@/features/admin/_shell";
-import { instanceState, useListTrInstancesQuery, useTrMqttState } from "@/features/admin/trunk-recorder";
+import {
+  instanceState,
+  useListTrInstancesQuery,
+  useTrMqttState,
+} from "@/features/admin/trunk-recorder";
 import type { ActivityStats } from "@/types";
 import {
   attentionItems,
@@ -50,7 +54,10 @@ export function useOverviewSources(): OverviewData {
   const transcription = useTranscriptionStatsQuery().data;
   const config = useGetConfigQuery().data;
   const connections = useListConnectionsQuery().data;
-  const legacy = useGetLegacyUsageQuery(undefined, { pollingInterval: 60_000, refetchOnFocus: true }).data;
+  const legacy = useGetLegacyUsageQuery(undefined, {
+    pollingInterval: 60_000,
+    refetchOnFocus: true,
+  }).data;
   const tr = useListTrInstancesQuery();
   const live = useTrMqttState();
 
@@ -66,7 +73,9 @@ export function useOverviewSources(): OverviewData {
   }, [tr.data, tr.error, live.instances]);
 
   const pruneRaw = config?.settings.find((s) => s.key === "pruneDays")?.value;
-  const listeners = connections ? connections.connections.filter((c) => c.kind !== "admin").length : stats?.activeListeners;
+  const listeners = connections
+    ? connections.connections.filter((c) => c.kind !== "admin").length
+    : stats?.activeListeners;
 
   const sources = useMemo<OverviewSources>(
     () => ({
@@ -85,7 +94,22 @@ export function useOverviewSources(): OverviewData {
       listeners,
       lastCallAt: stats?.lastCallAt,
     }),
-    [now, hour12, monitors, downstreams, webhooks, legacy, apiKeys, users, transcription, config, pruneRaw, trInstances, listeners, stats],
+    [
+      now,
+      hour12,
+      monitors,
+      downstreams,
+      webhooks,
+      legacy,
+      apiKeys,
+      users,
+      transcription,
+      config,
+      pruneRaw,
+      trInstances,
+      listeners,
+      stats,
+    ],
   );
 
   return useMemo(() => {

@@ -14,12 +14,7 @@ interface KeypadBeepsPickerProps {
  * already selected plays it again rather than doing nothing, because the
  * reason to click a sound you have chosen is to hear it once more.
  */
-export function KeypadBeepsPicker({
-  isOpen,
-  selected,
-  onSelect,
-  onClose,
-}: KeypadBeepsPickerProps) {
+export function KeypadBeepsPicker({ isOpen, selected, onSelect, onClose }: KeypadBeepsPickerProps) {
   if (!isOpen) return null;
 
   return (
@@ -50,9 +45,7 @@ export function KeypadBeepsPicker({
                   if (selected === style.id) playBeep(style.id);
                 }}
               />
-              <span className="flex-1 min-w-0 font-semibold">
-                {style.label}
-              </span>
+              <span className="flex-1 min-w-0 font-semibold">{style.label}</span>
             </label>
           ))}
         </fieldset>

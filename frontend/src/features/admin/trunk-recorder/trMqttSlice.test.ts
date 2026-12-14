@@ -157,7 +157,9 @@ describe("trMqttSlice", () => {
         s,
         applyTrEvent({
           topic: "tr.message",
-          envelope: envelope({ message: { opcode: i % 3 ? 0x02 : 0x3c, sys_name: i % 2 ? "lake" : "geauga" } }),
+          envelope: envelope({
+            message: { opcode: i % 3 ? 0x02 : 0x3c, sys_name: i % 2 ? "lake" : "geauga" },
+          }),
           at: i,
         }),
       );
@@ -222,10 +224,7 @@ describe("trMqttSlice", () => {
     ] as const;
     for (const [topic, key] of cases) {
       const payload = { tag: topic };
-      s = reducer(
-        s,
-        applyTrEvent({ topic, envelope: envelope(payload), at: 1 }),
-      );
+      s = reducer(s, applyTrEvent({ topic, envelope: envelope(payload), at: 1 }));
       expect((s[key] as Record<number, unknown>)[ID]).toEqual(payload);
     }
   });
@@ -511,14 +510,31 @@ describe("trMqttSlice", () => {
       Systems: { systems: [{ sys_name: "lake" }] },
       Config: { config: { instance_id: "tr1", sources: [] } },
       PluginStatus: { status: "connected" },
-      Rates: { rates: [{ sys_name: "lake", decoderate: 20 }, { sys_name: "geauga", decoderate: 15 }] },
+      Rates: {
+        rates: [
+          { sys_name: "lake", decoderate: 20 },
+          { sys_name: "geauga", decoderate: 15 },
+        ],
+      },
       RateSamples: [
         { At: "2026-09-25T12:00:00Z", System: "lake", Rate: 20 },
         { At: "2026-09-25T12:00:00Z", System: "geauga", Rate: 15 },
         { At: "2026-09-25T12:00:01Z", System: "lake", Rate: 22 },
       ],
-      UnitEvents: [{ ReceivedAt: "2026-09-25T12:00:01Z", Topic: "tr/units/lake/on", Frame: { kind: "on", sys_name: "lake", unit: 7100101 } }],
-      Messages: [{ ReceivedAt: "2026-09-25T12:00:01Z", Topic: "tr/messages", Frame: { message: { sys_name: "lake", opcode: "0x03", trunk_msg_type: "GRANT" } } }],
+      UnitEvents: [
+        {
+          ReceivedAt: "2026-09-25T12:00:01Z",
+          Topic: "tr/units/lake/on",
+          Frame: { kind: "on", sys_name: "lake", unit: 7100101 },
+        },
+      ],
+      Messages: [
+        {
+          ReceivedAt: "2026-09-25T12:00:01Z",
+          Topic: "tr/messages",
+          Frame: { message: { sys_name: "lake", opcode: "0x03", trunk_msg_type: "GRANT" } },
+        },
+      ],
     };
     const next = reducer(emptyState(), setSnapshot({ id: ID, snapshot: snap }));
     expect(next.recorders[ID]).toBe(snap.Recorders);
@@ -527,8 +543,16 @@ describe("trMqttSlice", () => {
     expect(next.pluginStatus[ID]?.status).toBe("connected");
     expect(next.rates[ID].map((s) => s.rate)).toEqual([35, 22]);
     expect(next.systemRates[ID].lake.decoderate).toBe(20);
-    expect(next.unitEvents[ID][0]).toMatchObject({ kind: "on", shortname: "lake", unitId: "7100101" });
-    expect(next.trunkingMessages[ID][0]).toMatchObject({ opcode: "0x03", type: "GRANT", shortname: "lake" });
+    expect(next.unitEvents[ID][0]).toMatchObject({
+      kind: "on",
+      shortname: "lake",
+      unitId: "7100101",
+    });
+    expect(next.trunkingMessages[ID][0]).toMatchObject({
+      opcode: "0x03",
+      type: "GRANT",
+      shortname: "lake",
+    });
 
     // Live frames already seen win over the snapshot; older rate samples
     // from the snapshot go in front of the live ones.
@@ -538,7 +562,11 @@ describe("trMqttSlice", () => {
     );
     liveFirst = reducer(
       liveFirst,
-      applyTrEvent({ topic: "tr.rates", envelope: envelope({ rates: [{ sys_name: "lake", decoderate: 30 }] }), at: Date.parse("2026-09-25T12:00:01Z") }),
+      applyTrEvent({
+        topic: "tr.rates",
+        envelope: envelope({ rates: [{ sys_name: "lake", decoderate: 30 }] }),
+        at: Date.parse("2026-09-25T12:00:01Z"),
+      }),
     );
     const merged = reducer(liveFirst, setSnapshot({ id: ID, snapshot: snap }));
     expect(merged.recorders[ID]).toEqual({ recorders: [{ id: "live" }] });

@@ -11,9 +11,7 @@ interface ToneSpec {
 }
 
 // Uniden-style: short high-pitched beep
-const unidenTones: ToneSpec[] = [
-  { frequency: 1200, duration: 0.08, type: "square", gain: 0.25 },
-];
+const unidenTones: ToneSpec[] = [{ frequency: 1200, duration: 0.08, type: "square", gain: 0.25 }];
 
 // Whistler-style: two-tone chirp
 const whistlerTones: ToneSpec[] = [

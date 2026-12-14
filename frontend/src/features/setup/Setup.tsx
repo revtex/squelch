@@ -5,8 +5,7 @@ import { usePostSetupMutation, useGetSetupStatusQuery } from "@/app/api";
 
 export default function Setup() {
   const navigate = useNavigate();
-  const { data: setupStatus, isLoading: statusLoading } =
-    useGetSetupStatusQuery();
+  const { data: setupStatus, isLoading: statusLoading } = useGetSetupStatusQuery();
   const [postSetup, { isLoading }] = usePostSetupMutation();
 
   const [username, setUsername] = useState("");
@@ -78,11 +77,7 @@ export default function Setup() {
                 required
               />
               {error && <p className="text-error text-sm">{error}</p>}
-              <button
-                type="submit"
-                className="btn btn-primary btn-block"
-                disabled={isLoading}
-              >
+              <button type="submit" className="btn btn-primary btn-block" disabled={isLoading}>
                 {isLoading ? (
                   <span className="loading loading-spinner loading-sm" />
                 ) : (

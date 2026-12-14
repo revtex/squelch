@@ -61,11 +61,7 @@ function formatDuration(secs: number): string {
   return `${m}:${s.toString().padStart(2, "0")}`;
 }
 
-function formatTalkgroupLabelName(
-  label?: string,
-  name?: string,
-  talkgroupId?: number,
-): string {
+function formatTalkgroupLabelName(label?: string, name?: string, talkgroupId?: number): string {
   const cleanLabel = (label ?? "").trim();
   const cleanName = (name ?? "").trim();
   if (cleanLabel && cleanName && cleanLabel !== cleanName) {
@@ -117,9 +113,7 @@ function FilterSection({
           <span className="text-xs font-semibold uppercase tracking-wide text-base-content/60">
             {label}
           </span>
-          {count > 0 && (
-            <span className="badge badge-xs badge-primary">{count}</span>
-          )}
+          {count > 0 && <span className="badge badge-xs badge-primary">{count}</span>}
         </button>
         {count > 0 && (
           <button
@@ -261,13 +255,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
       }
     }
     return out;
-  }, [
-    filterRows,
-    matchWith,
-    selectedTalkgroupIds,
-    selectedGroups,
-    selectedTags,
-  ]);
+  }, [filterRows, matchWith, selectedTalkgroupIds, selectedGroups, selectedTags]);
 
   const availableTalkgroupIds = useMemo(() => {
     const out = new Set<number>();
@@ -299,13 +287,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
       }
     }
     return [...out].sort((a, b) => a.localeCompare(b));
-  }, [
-    filterRows,
-    matchWith,
-    selectedSystemIds,
-    selectedTalkgroupIds,
-    selectedTags,
-  ]);
+  }, [filterRows, matchWith, selectedSystemIds, selectedTalkgroupIds, selectedTags]);
 
   const availableTags = useMemo(() => {
     const out = new Set<string>();
@@ -321,13 +303,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
       }
     }
     return [...out].sort((a, b) => a.localeCompare(b));
-  }, [
-    filterRows,
-    matchWith,
-    selectedSystemIds,
-    selectedTalkgroupIds,
-    selectedGroups,
-  ]);
+  }, [filterRows, matchWith, selectedSystemIds, selectedTalkgroupIds, selectedGroups]);
 
   const availableSystems = useMemo(
     () => systems.filter((sys) => availableSystemIds.has(sys.id)),
@@ -341,20 +317,14 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
   const filteredSystems = useMemo(() => {
     const q = systemFilterSearch.trim().toLowerCase();
     if (!q) return availableSystems;
-    return availableSystems.filter((sys) =>
-      sys.label.toLowerCase().includes(q),
-    );
+    return availableSystems.filter((sys) => sys.label.toLowerCase().includes(q));
   }, [availableSystems, systemFilterSearch]);
 
   const filteredTalkgroups = useMemo(() => {
     const q = talkgroupFilterSearch.trim().toLowerCase();
     if (!q) return availableTalkgroups;
     return availableTalkgroups.filter((tg) => {
-      const combined = formatTalkgroupLabelName(
-        tg.label,
-        tg.name,
-        tg.talkgroupId,
-      ).toLowerCase();
+      const combined = formatTalkgroupLabelName(tg.label, tg.name, tg.talkgroupId).toLowerCase();
       return combined.includes(q);
     });
   }, [availableTalkgroups, talkgroupFilterSearch]);
@@ -377,9 +347,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
   const optionsReady = filterRows.length > 0;
   useEffect(() => {
     if (!optionsReady) return;
-    const cleaned = selectedSystemIds.filter((id) =>
-      availableSystemIds.has(id),
-    );
+    const cleaned = selectedSystemIds.filter((id) => availableSystemIds.has(id));
     if (cleaned.length !== selectedSystemIds.length) {
       dispatch(setSystemFilters(cleaned));
     }
@@ -387,9 +355,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
 
   useEffect(() => {
     if (!optionsReady) return;
-    const cleaned = selectedTalkgroupIds.filter((id) =>
-      availableTalkgroupIds.has(id),
-    );
+    const cleaned = selectedTalkgroupIds.filter((id) => availableTalkgroupIds.has(id));
     if (cleaned.length !== selectedTalkgroupIds.length) {
       dispatch(setTalkgroupFilters(cleaned));
     }
@@ -428,9 +394,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
     }
     if (filters.dateTo) {
       // End of day
-      params.dateTo = Math.floor(
-        new Date(filters.dateTo + "T23:59:59").getTime() / 1000,
-      );
+      params.dateTo = Math.floor(new Date(filters.dateTo + "T23:59:59").getTime() / 1000);
     }
     if (filters.bookmarkedOnly) {
       params.bookmarkedOnly = true;
@@ -446,9 +410,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / filters.limit));
 
-  const [expandedTranscripts, setExpandedTranscripts] = useState(
-    () => new Set<number>(),
-  );
+  const [expandedTranscripts, setExpandedTranscripts] = useState(() => new Set<number>());
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer({
@@ -515,10 +477,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
   const handleDownload = useCallback((call: CallSearchResult) => {
     const a = document.createElement("a");
     a.href = `/api/v1/calls/${call.id}/audio`;
-    a.download = sanitizeDownloadFilename(
-      call.audioName,
-      `call-${call.id}.mp3`,
-    );
+    a.download = sanitizeDownloadFilename(call.audioName, `call-${call.id}.mp3`);
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -532,9 +491,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
       <div className="flex items-center gap-2 border-b border-base-300 px-4 py-3 shrink-0">
         <h2 className="text-lg font-semibold">Search Calls</h2>
         {activeFilterCount > 0 && (
-          <span className="badge badge-primary badge-sm">
-            {activeFilterCount}
-          </span>
+          <span className="badge badge-primary badge-sm">{activeFilterCount}</span>
         )}
         <div className="ml-auto flex items-center gap-1">
           {/* Mobile: toggle filter panel */}
@@ -543,10 +500,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
             onClick={() => setShowFilters((v) => !v)}
             aria-label="Toggle filters"
           >
-            <SlidersHorizontal
-              size={16}
-              className={showFilters ? "text-primary" : ""}
-            />
+            <SlidersHorizontal size={16} className={showFilters ? "text-primary" : ""} />
           </button>
           <button
             className="btn btn-ghost btn-sm btn-circle"
@@ -556,11 +510,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
           >
             <RefreshCw size={16} className={isFetching ? "animate-spin" : ""} />
           </button>
-          <button
-            className="btn btn-ghost btn-sm btn-circle"
-            onClick={onClose}
-            aria-label="Close"
-          >
+          <button className="btn btn-ghost btn-sm btn-circle" onClick={onClose} aria-label="Close">
             <X size={18} />
           </button>
         </div>
@@ -596,9 +546,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
                 className="input input-sm w-full"
                 placeholder="Search transcripts..."
                 value={filters.transcript ?? ""}
-                onChange={(e) =>
-                  dispatch(setTranscript(e.target.value || undefined))
-                }
+                onChange={(e) => dispatch(setTranscript(e.target.value || undefined))}
               />
             </div>
 
@@ -652,16 +600,8 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
                     key={tg.id}
                     checked={filters.talkgroupIds.includes(tg.id)}
                     onChange={() => dispatch(toggleTalkgroupFilter(tg.id))}
-                    label={formatTalkgroupLabelName(
-                      tg.label,
-                      tg.name,
-                      tg.talkgroupId,
-                    )}
-                    title={formatTalkgroupLabelName(
-                      tg.label,
-                      tg.name,
-                      tg.talkgroupId,
-                    )}
+                    label={formatTalkgroupLabelName(tg.label, tg.name, tg.talkgroupId)}
+                    title={formatTalkgroupLabelName(tg.label, tg.name, tg.talkgroupId)}
                   />
                 ))}
               </div>
@@ -747,17 +687,13 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
                   type="date"
                   className="input input-sm w-full"
                   value={filters.dateFrom ?? ""}
-                  onChange={(e) =>
-                    dispatch(setDateFrom(e.target.value || undefined))
-                  }
+                  onChange={(e) => dispatch(setDateFrom(e.target.value || undefined))}
                 />
                 <input
                   type="date"
                   className="input input-sm w-full"
                   value={filters.dateTo ?? ""}
-                  onChange={(e) =>
-                    dispatch(setDateTo(e.target.value || undefined))
-                  }
+                  onChange={(e) => dispatch(setDateTo(e.target.value || undefined))}
                 />
               </div>
             </div>
@@ -781,9 +717,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
               <select
                 className="select select-sm w-full"
                 value={filters.sort}
-                onChange={(e) =>
-                  dispatch(setSort(e.target.value as "asc" | "desc"))
-                }
+                onChange={(e) => dispatch(setSort(e.target.value as "asc" | "desc"))}
               >
                 <option value="desc">Newest first</option>
                 <option value="asc">Oldest first</option>
@@ -812,9 +746,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
                     type="checkbox"
                     className="toggle toggle-sm toggle-primary"
                     checked={filters.bookmarkedOnly}
-                    onChange={(e) =>
-                      dispatch(setBookmarkedOnly(e.target.checked))
-                    }
+                    onChange={(e) => dispatch(setBookmarkedOnly(e.target.checked))}
                   />
                   <span className="text-sm">Bookmarked only</span>
                 </label>
@@ -841,11 +773,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
         </div>
 
         {/* ── Results ── */}
-        <div
-          className={`${
-            !showFilters ? "flex" : "hidden"
-          } md:flex flex-1 flex-col min-h-0`}
-        >
+        <div className={`${!showFilters ? "flex" : "hidden"} md:flex flex-1 flex-col min-h-0`}>
           {/* Paginator */}
           <div className="flex items-center justify-between border-b border-base-300 px-4 py-2 shrink-0">
             <div className="join">
@@ -870,9 +798,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
               </button>
             </div>
             {total > 0 && (
-              <span className="text-xs text-base-content/40">
-                {total.toLocaleString()} calls
-              </span>
+              <span className="text-xs text-base-content/40">{total.toLocaleString()} calls</span>
             )}
           </div>
 
@@ -890,10 +816,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
               </div>
             )}
 
-            <div
-              className="relative w-full"
-              style={{ height: virtualizer.getTotalSize() }}
-            >
+            <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
               {virtualizer.getVirtualItems().map((virtualRow) => {
                 const call = calls[virtualRow.index];
                 return (
@@ -920,14 +843,10 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
                       </div>
                       {/* Row 3: freq, UID, TGID */}
                       <div className="flex items-center gap-2 text-[11px] text-base-content/40">
-                        {call.frequency > 0 && (
-                          <span>{(call.frequency / 1e6).toFixed(4)} MHz</span>
-                        )}
+                        {call.frequency > 0 && <span>{(call.frequency / 1e6).toFixed(4)} MHz</span>}
                         {call.source > 0 && <span>UID: {call.source}</span>}
                         {call.talkerAlias && <span>{call.talkerAlias}</span>}
-                        {call.talkgroupId > 0 && (
-                          <span>TGID: {call.talkgroupId}</span>
-                        )}
+                        {call.talkgroupId > 0 && <span>TGID: {call.talkgroupId}</span>}
                         {call.errorCount != null && call.errorCount > 0 && (
                           <span>E:{call.errorCount}</span>
                         )}
@@ -953,9 +872,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
                           <ChevronDown
                             size={12}
                             className={`transition-transform ${
-                              expandedTranscripts.has(call.id)
-                                ? "rotate-180"
-                                : ""
+                              expandedTranscripts.has(call.id) ? "rotate-180" : ""
                             }`}
                           />
                           Transcription
@@ -1002,24 +919,18 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
                               void toggleBookmark(call.id);
                             }}
                             className={`btn btn-ghost btn-xs btn-square ${
-                              bookmarkedCallIds.includes(call.id)
-                                ? "text-warning"
-                                : ""
+                              bookmarkedCallIds.includes(call.id) ? "text-warning" : ""
                             }`}
                             aria-label="Toggle bookmark"
                           >
                             <Star
                               className={`w-3 h-3 ${
-                                bookmarkedCallIds.includes(call.id)
-                                  ? "fill-current"
-                                  : ""
+                                bookmarkedCallIds.includes(call.id) ? "fill-current" : ""
                               }`}
                             />
                           </button>
                         )}
-                        {isAuthenticated && shareableLinks && (
-                          <ShareCallButton callId={call.id} />
-                        )}
+                        {isAuthenticated && shareableLinks && <ShareCallButton callId={call.id} />}
                       </div>
                     </div>
                   </div>

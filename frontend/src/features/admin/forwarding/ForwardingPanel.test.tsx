@@ -35,7 +35,13 @@ const downstreams: AdminDownstream[] = [
     systemsJson: null,
     disabled: 0,
     order: 1,
-    last: { at: now - 600, ok: false, status: 401, error: "the server refused the API key", millis: 80 },
+    last: {
+      at: now - 600,
+      ok: false,
+      status: 401,
+      error: "the server refused the API key",
+      millis: 80,
+    },
     lastOkAt: null,
     sent24h: 12,
     failed24h: 12,
@@ -121,23 +127,36 @@ function renderPanel(path = "/admin/forwarding") {
 describe("ForwardingPanel", () => {
   beforeEach(() => {
     updateDownstream.mockReset().mockResolvedValue({});
-    testDownstream.mockReset().mockResolvedValue({ at: now, ok: true, status: 200, error: "", millis: 95 });
+    testDownstream
+      .mockReset()
+      .mockResolvedValue({ at: now, ok: true, status: 200, error: "", millis: 95 });
     deleteWebhook.mockReset().mockResolvedValue({ ok: true });
     updateWebhook.mockReset().mockResolvedValue({});
     createWebhook.mockReset().mockResolvedValue({ ...webhooks[1], id: 7, label: "New hook" });
-    testWebhook.mockReset().mockResolvedValue({ at: now, ok: false, status: 502, error: "the target answered 502 Bad Gateway", millis: 300 });
+    testWebhook.mockReset().mockResolvedValue({
+      at: now,
+      ok: false,
+      status: 502,
+      error: "the target answered 502 Bad Gateway",
+      millis: 300,
+    });
   });
 
   it("lists downstreams with delivery status and explains a failing one", () => {
     renderPanel();
-    expect(screen.getByRole("tab", { name: /Downstream servers/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: /Downstream servers/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     const table = screen.getByRole("table", { name: "Downstreams" });
     const ok = within(table).getByText("Public mirror").closest("tr")!;
     expect(within(ok).getByText("delivering")).toBeInTheDocument();
     expect(within(ok).getByText("County")).toBeInTheDocument();
     const failing = within(table).getByText("old.example.org").closest("tr")!;
     expect(within(failing).getByText("failing")).toBeInTheDocument();
-    expect(within(failing).getByText(/^12/)).toHaveTextContent("12 · the server refused the API key");
+    expect(within(failing).getByText(/^12/)).toHaveTextContent(
+      "12 · the server refused the API key",
+    );
   });
 
   it("opens the webhooks tab from the address and filters to disabled", async () => {
@@ -158,7 +177,9 @@ describe("ForwardingPanel", () => {
     expect(details.getByText("Set")).toBeInTheDocument();
     await user.click(details.getByRole("button", { name: "Send a test" }));
     expect(testDownstream).toHaveBeenCalledWith(1);
-    expect(await details.findByRole("status")).toHaveTextContent("Test passed. Answered 200 in 95 ms.");
+    expect(await details.findByRole("status")).toHaveTextContent(
+      "Test passed. Answered 200 in 95 ms.",
+    );
   });
 
   it("shows a failed webhook test and the payload preview", async () => {
@@ -171,14 +192,20 @@ describe("ForwardingPanel", () => {
     expect(details.getByText(/"event": "call"/)).toBeInTheDocument();
     await user.click(details.getByRole("button", { name: "Send a test" }));
     expect(testWebhook).toHaveBeenCalledWith(6);
-    expect(await details.findByRole("alert")).toHaveTextContent("Test failed. the target answered 502 Bad Gateway");
+    expect(await details.findByRole("alert")).toHaveTextContent(
+      "Test failed. the target answered 502 Bad Gateway",
+    );
   });
 
   it("keeps the secret write-only when editing a webhook", async () => {
     const user = userEvent.setup();
     renderPanel("/admin/forwarding?tab=webhooks");
     await user.click(screen.getByRole("button", { name: "Details for Dispatch bot" }));
-    await user.click(within(screen.getByRole("dialog", { name: "Dispatch bot" })).getByRole("button", { name: "Edit" }));
+    await user.click(
+      within(screen.getByRole("dialog", { name: "Dispatch bot" })).getByRole("button", {
+        name: "Edit",
+      }),
+    );
     const form = within(screen.getByRole("dialog", { name: "Edit Dispatch bot" }));
     const secret = form.getByLabelText("Secret");
     expect(secret).toHaveValue("");
@@ -187,7 +214,13 @@ describe("ForwardingPanel", () => {
     await user.type(form.getByLabelText("Label"), "Dispatch bot 2");
     await user.click(form.getByRole("button", { name: "Save" }));
     expect(updateWebhook).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 6, label: "Dispatch bot 2", secret: "", clearSecret: false, type: "generic" }),
+      expect.objectContaining({
+        id: 6,
+        label: "Dispatch bot 2",
+        secret: "",
+        clearSecret: false,
+        type: "generic",
+      }),
     );
     expect(await screen.findByRole("status")).toHaveTextContent("Saved Dispatch bot 2.");
   });
@@ -199,8 +232,14 @@ describe("ForwardingPanel", () => {
     await user.click(screen.getByRole("button", { name: "Details for Public mirror" }));
     const details = within(screen.getByRole("dialog", { name: "Public mirror" }));
     await user.click(details.getByRole("button", { name: "Disable" }));
-    await user.click(within(details.getByRole("group", { name: "Confirm" })).getByRole("button", { name: "Disable" }));
-    expect(updateDownstream).toHaveBeenCalledWith(expect.objectContaining({ id: 1, disabled: 1, apiKey: "" }));
+    await user.click(
+      within(details.getByRole("group", { name: "Confirm" })).getByRole("button", {
+        name: "Disable",
+      }),
+    );
+    expect(updateDownstream).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 1, disabled: 1, apiKey: "" }),
+    );
     expect(await details.findByRole("alert")).toHaveTextContent("downstream not found");
   });
 });

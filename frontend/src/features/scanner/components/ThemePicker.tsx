@@ -38,9 +38,7 @@ export function ThemePicker({ isOpen, onClose }: ThemePickerProps) {
               </span>
               <span className="flex-1 min-w-0">
                 <span className="block font-semibold">{t.label}</span>
-                <span className="block text-xs text-base-content-dim">
-                  {t.summary}
-                </span>
+                <span className="block text-xs text-base-content-dim">{t.summary}</span>
               </span>
               <input
                 type="radio"

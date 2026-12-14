@@ -95,7 +95,9 @@ export default function TargetDetails({
     try {
       setTest(await onTest());
     } catch (e) {
-      setTest({ refused: e instanceof Error && e.message ? e.message : "The test could not be sent." });
+      setTest({
+        refused: e instanceof Error && e.message ? e.message : "The test could not be sent.",
+      });
     } finally {
       setTesting(false);
     }
@@ -128,8 +130,8 @@ export default function TargetDetails({
     >
       {state.id === "failing" && t.last && (
         <Notice tone="bad" icon={<TriangleAlert />}>
-          <b>The last delivery failed: {t.last.error || `status ${t.last.status}`}.</b> Calls are retried
-          three times and then dropped for this {kindLabel.toLowerCase()}.
+          <b>The last delivery failed: {t.last.error || `status ${t.last.status}`}.</b> Calls are
+          retried three times and then dropped for this {kindLabel.toLowerCase()}.
         </Notice>
       )}
 

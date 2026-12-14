@@ -181,38 +181,26 @@ describe("scannerSlice", () => {
     });
 
     it("adds an avoid entry", () => {
-      const state = reducer(
-        undefined,
-        addAvoid({ talkgroupId: 10, expiresAt: 0 }),
-      );
+      const state = reducer(undefined, addAvoid({ talkgroupId: 10, expiresAt: 0 }));
       expect(state.avoidList).toHaveLength(1);
       expect(state.avoidList[0].talkgroupId).toBe(10);
     });
 
     it("replaces existing avoid for same talkgroup", () => {
-      let state = reducer(
-        undefined,
-        addAvoid({ talkgroupId: 10, expiresAt: 1000 }),
-      );
+      let state = reducer(undefined, addAvoid({ talkgroupId: 10, expiresAt: 1000 }));
       state = reducer(state, addAvoid({ talkgroupId: 10, expiresAt: 2000 }));
       expect(state.avoidList).toHaveLength(1);
       expect(state.avoidList[0].expiresAt).toBe(2000);
     });
 
     it("removes an avoid entry by talkgroupId", () => {
-      let state = reducer(
-        undefined,
-        addAvoid({ talkgroupId: 10, expiresAt: 0 }),
-      );
+      let state = reducer(undefined, addAvoid({ talkgroupId: 10, expiresAt: 0 }));
       state = reducer(state, removeAvoid(10));
       expect(state.avoidList).toHaveLength(0);
     });
 
     it("clears all avoids", () => {
-      let state = reducer(
-        undefined,
-        addAvoid({ talkgroupId: 10, expiresAt: 0 }),
-      );
+      let state = reducer(undefined, addAvoid({ talkgroupId: 10, expiresAt: 0 }));
       state = reducer(state, addAvoid({ talkgroupId: 20, expiresAt: 0 }));
       state = reducer(state, clearAvoids());
       expect(state.avoidList).toHaveLength(0);
@@ -241,10 +229,7 @@ describe("scannerSlice", () => {
 
   describe("setTGsByIds", () => {
     it("disables exactly the given ids", () => {
-      const state = reducer(
-        undefined,
-        setTGsByIds({ ids: [10, 11], enabled: false }),
-      );
+      const state = reducer(undefined, setTGsByIds({ ids: [10, 11], enabled: false }));
       expect(state.tgSelection).toEqual({ 10: false, 11: false });
     });
 
@@ -327,20 +312,14 @@ describe("scannerSlice", () => {
   describe("transcriptReceived", () => {
     it("updates transcript on currentCall", () => {
       let state = reducer(undefined, setCurrentCall(makeCall({ id: 1 })));
-      state = reducer(
-        state,
-        transcriptReceived({ callId: 1, text: "hello world" }),
-      );
+      state = reducer(state, transcriptReceived({ callId: 1, text: "hello world" }));
       expect(state.currentCall?.transcript).toBe("hello world");
     });
 
     it("updates transcript in history", () => {
       let state = reducer(undefined, setCurrentCall(makeCall({ id: 1 })));
       state = reducer(state, clearCurrentCall());
-      state = reducer(
-        state,
-        transcriptReceived({ callId: 1, text: "transcript text" }),
-      );
+      state = reducer(state, transcriptReceived({ callId: 1, text: "transcript text" }));
       expect(state.history[0].transcript).toBe("transcript text");
     });
 
@@ -354,19 +333,13 @@ describe("scannerSlice", () => {
   describe("expireAvoids", () => {
     it("removes expired avoids (expiresAt < Date.now())", () => {
       const pastTime = Date.now() - 60_000;
-      let state = reducer(
-        undefined,
-        addAvoid({ talkgroupId: 10, expiresAt: pastTime }),
-      );
+      let state = reducer(undefined, addAvoid({ talkgroupId: 10, expiresAt: pastTime }));
       state = reducer(state, expireAvoids());
       expect(state.avoidList).toHaveLength(0);
     });
 
     it("keeps permanent avoids (expiresAt === 0)", () => {
-      let state = reducer(
-        undefined,
-        addAvoid({ talkgroupId: 10, expiresAt: 0 }),
-      );
+      let state = reducer(undefined, addAvoid({ talkgroupId: 10, expiresAt: 0 }));
       state = reducer(state, expireAvoids());
       expect(state.avoidList).toHaveLength(1);
       expect(state.avoidList[0].talkgroupId).toBe(10);
@@ -374,10 +347,7 @@ describe("scannerSlice", () => {
 
     it("keeps non-expired avoids (expiresAt > Date.now())", () => {
       const futureTime = Date.now() + 60_000;
-      let state = reducer(
-        undefined,
-        addAvoid({ talkgroupId: 10, expiresAt: futureTime }),
-      );
+      let state = reducer(undefined, addAvoid({ talkgroupId: 10, expiresAt: futureTime }));
       state = reducer(state, expireAvoids());
       expect(state.avoidList).toHaveLength(1);
       expect(state.avoidList[0].talkgroupId).toBe(10);
@@ -397,15 +367,9 @@ describe("scannerSlice", () => {
     it("filters mixed avoids correctly", () => {
       const pastTime = Date.now() - 60_000;
       const futureTime = Date.now() + 60_000;
-      let state = reducer(
-        undefined,
-        addAvoid({ talkgroupId: 10, expiresAt: pastTime }),
-      );
+      let state = reducer(undefined, addAvoid({ talkgroupId: 10, expiresAt: pastTime }));
       state = reducer(state, addAvoid({ talkgroupId: 20, expiresAt: 0 }));
-      state = reducer(
-        state,
-        addAvoid({ talkgroupId: 30, expiresAt: futureTime }),
-      );
+      state = reducer(state, addAvoid({ talkgroupId: 30, expiresAt: futureTime }));
       state = reducer(state, expireAvoids());
       expect(state.avoidList).toHaveLength(2);
       expect(state.avoidList.map((a) => a.talkgroupId)).toEqual([20, 30]);
@@ -447,10 +411,7 @@ describe("backgroundAudio", () => {
 
   it("does not write the preference back to storage", async () => {
     const mod = await import("./scannerSlice");
-    const state = mod.scannerSlice.reducer(
-      undefined,
-      mod.setBackgroundAudio(true),
-    );
+    const state = mod.scannerSlice.reducer(undefined, mod.setBackgroundAudio(true));
 
     expect(state.backgroundAudio).toBe(true);
     expect(localStorage.getItem("squelch-background-audio")).toBeNull();

@@ -1,10 +1,5 @@
 import { useEffect, useId, useState } from "react";
-import {
-  DetailsPanel,
-  Field,
-  SwitchRow,
-  useNavigationGuard,
-} from "@/features/admin/_shell";
+import { DetailsPanel, Field, SwitchRow, useNavigationGuard } from "@/features/admin/_shell";
 import type { AdminDownstream, AdminSystem } from "@/types";
 import SystemsPicker from "./SystemsPicker";
 import { allowedSystemIds, targetName } from "./targets";

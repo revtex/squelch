@@ -41,8 +41,7 @@ function makeStore(preloadedState?: Partial<RootState>) {
       calls: callsSlice.reducer,
       [api.reducerPath]: api.reducer,
     },
-    middleware: (getDefaultMiddleware) =>
-      getDefaultMiddleware().concat(api.middleware),
+    middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(api.middleware),
     preloadedState: preloadedState as RootState,
   });
 }
@@ -178,9 +177,7 @@ describe("LEDPanel", () => {
     const onToggleBookmarks = vi.fn();
     const { unmount } = renderLED();
     fireEvent.click(screen.getByRole("button", { name: "More" }));
-    expect(
-      screen.queryByRole("button", { name: "Bookmarks" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Bookmarks" })).not.toBeInTheDocument();
     unmount();
 
     render(

@@ -66,11 +66,17 @@ function formatUptime(seconds: number): string {
 }
 
 /** "▲ 6% vs yesterday", compared with yesterday up to this time of day. */
-function versusYesterday(today: number, yesterday: number): { text: string; tone: "up" | "down" | "flat" } {
-  if (yesterday === 0) return { text: today ? "none yesterday by now" : "none yesterday either", tone: "flat" };
+function versusYesterday(
+  today: number,
+  yesterday: number,
+): { text: string; tone: "up" | "down" | "flat" } {
+  if (yesterday === 0)
+    return { text: today ? "none yesterday by now" : "none yesterday either", tone: "flat" };
   const pct = Math.round(((today - yesterday) / yesterday) * 100);
   if (pct === 0) return { text: "same as yesterday", tone: "flat" };
-  return pct > 0 ? { text: `▲ ${pct}% vs yesterday`, tone: "up" } : { text: `▼ ${-pct}% vs yesterday`, tone: "down" };
+  return pct > 0
+    ? { text: `▲ ${pct}% vs yesterday`, tone: "up" }
+    : { text: `▼ ${-pct}% vs yesterday`, tone: "down" };
 }
 
 /** Days of this week so far, counting today, from Monday. */
@@ -92,15 +98,30 @@ export default function OverviewPanel() {
   // slowly, so they refresh every five minutes instead.
   const live = range === "24h";
   const params = useMemo(() => ({ range }), [range]);
-  const chart = useWsQuery<ActivityChart>("activity.chart", params, live ? "activity.updated" : undefined, live ? 60_000 : 300_000, {
-    debounceMs: 5_000,
-  });
-  const top = useWsQuery<TopTalkgroups>("activity.top-talkgroups", params, live ? "activity.updated" : undefined, live ? 60_000 : 300_000, {
-    debounceMs: 5_000,
-  });
+  const chart = useWsQuery<ActivityChart>(
+    "activity.chart",
+    params,
+    live ? "activity.updated" : undefined,
+    live ? 60_000 : 300_000,
+    {
+      debounceMs: 5_000,
+    },
+  );
+  const top = useWsQuery<TopTalkgroups>(
+    "activity.top-talkgroups",
+    params,
+    live ? "activity.updated" : undefined,
+    live ? 60_000 : 300_000,
+    {
+      debounceMs: 5_000,
+    },
+  );
   const audit = useWsQuery<AdminAuditRow[]>("logs.audit", { limit: 4 }, undefined, 60_000);
 
-  const series = useMemo(() => fillSeries(chart.data?.buckets ?? [], range, now), [chart.data, range, now]);
+  const series = useMemo(
+    () => fillSeries(chart.data?.buckets ?? [], range, now),
+    [chart.data, range, now],
+  );
   const peak = peakOf(series.points);
   const words = RANGES.find((r) => r.id === range)?.words ?? "";
   const unit = series.unit === "day" ? "day" : "hour";
@@ -134,7 +155,9 @@ export default function OverviewPanel() {
       <PageHeader
         title="Overview"
         subtitle="What needs attention, whether ingest is healthy, and how busy the last day was."
-        actions={<FilterChips label="Time range" options={RANGES} value={range} onChange={setRange} />}
+        actions={
+          <FilterChips label="Time range" options={RANGES} value={range} onChange={setRange} />
+        }
       />
 
       <Card
@@ -152,7 +175,9 @@ export default function OverviewPanel() {
                 key={a.key}
                 className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-admin-line2 px-4 py-3 last:border-b-0"
               >
-                <span className={`badge ${a.tone === "bad" ? "badge-error" : "badge-warning"}`}>{a.tone === "bad" ? "error" : "warn"}</span>
+                <span className={`badge ${a.tone === "bad" ? "badge-error" : "badge-warning"}`}>
+                  {a.tone === "bad" ? "error" : "warn"}
+                </span>
                 <div className="min-w-0 flex-1 basis-60">
                   <b className="block font-semibold [overflow-wrap:anywhere]">{a.title}</b>
                   <small className="block text-xs text-base-content-dim [overflow-wrap:anywhere]">
@@ -177,7 +202,11 @@ export default function OverviewPanel() {
           >
             <span className={`h-2 w-2 shrink-0 rounded-full ${DOT[p.tone]}`} aria-hidden="true" />
             {p.text}
-            {p.tone !== "ok" && <span className="sr-only">({p.tone === "off" ? "off" : p.tone === "warn" ? "needs a look" : "failing"})</span>}
+            {p.tone !== "ok" && (
+              <span className="sr-only">
+                ({p.tone === "off" ? "off" : p.tone === "warn" ? "needs a look" : "failing"})
+              </span>
+            )}
           </Link>
         ))}
       </nav>
@@ -189,7 +218,13 @@ export default function OverviewPanel() {
           value={stats ? stats.callsToday.toLocaleString() : "…"}
           detail={
             vs && (
-              <span className={vs.tone === "up" ? "text-success" : vs.tone === "down" ? "text-warning" : ""}>{vs.text}</span>
+              <span
+                className={
+                  vs.tone === "up" ? "text-success" : vs.tone === "down" ? "text-warning" : ""
+                }
+              >
+                {vs.text}
+              </span>
             )
           }
         />
@@ -197,7 +232,11 @@ export default function OverviewPanel() {
           label="This week"
           to="/admin/systems"
           value={stats ? stats.callsThisWeek.toLocaleString() : "…"}
-          detail={stats ? `avg ${Math.round(stats.callsThisWeek / daysThisWeek(now)).toLocaleString()} / day` : undefined}
+          detail={
+            stats
+              ? `avg ${Math.round(stats.callsThisWeek / daysThisWeek(now)).toLocaleString()} / day`
+              : undefined
+          }
         />
         <StatTile
           label="Listeners now"
@@ -208,7 +247,11 @@ export default function OverviewPanel() {
         <StatTile
           label="Transcribed 24 h"
           to="/admin/transcription"
-          value={data?.sources.transcription ? data.sources.transcription.recent24h.toLocaleString() : "…"}
+          value={
+            data?.sources.transcription
+              ? data.sources.transcription.recent24h.toLocaleString()
+              : "…"
+          }
           detail={
             data?.sources.transcription && !data.sources.transcription.poolEnabled
               ? "transcription is off"
@@ -222,7 +265,8 @@ export default function OverviewPanel() {
           detail={
             stats ? (
               <>
-                {stats.version} · <span className="whitespace-nowrap">restarted {formatDay(stats.startedAt)}</span>
+                {stats.version} ·{" "}
+                <span className="whitespace-nowrap">restarted {formatDay(stats.startedAt)}</span>
               </>
             ) : undefined
           }
@@ -272,31 +316,46 @@ export default function OverviewPanel() {
                 </thead>
                 <tbody>
                   {talkgroups.map((t) => {
-                    const name = t.talkgroupLabel || (t.talkgroupNumber ? `TG ${t.talkgroupNumber}` : "No talkgroup");
+                    const name =
+                      t.talkgroupLabel ||
+                      (t.talkgroupNumber ? `TG ${t.talkgroupNumber}` : "No talkgroup");
                     return (
                       <tr key={`${t.systemId}-${t.talkgroupId}`}>
                         <td className="min-w-0">
                           {t.talkgroupId ? (
-                            <Link to={`/admin/systems?system=${t.systemId}&open=${t.talkgroupId}`} className="link link-hover font-medium">
+                            <Link
+                              to={`/admin/systems?system=${t.systemId}&open=${t.talkgroupId}`}
+                              className="link link-hover font-medium"
+                            >
                               {name}
                             </Link>
                           ) : (
                             <span className="font-medium">{name}</span>
                           )}
-                          {t.talkgroupName && <span className="block text-xs text-base-content-dim">{t.talkgroupName}</span>}
-                          <span className="block text-xs text-base-content-dim @[560px]:hidden">{t.systemLabel}</span>
+                          {t.talkgroupName && (
+                            <span className="block text-xs text-base-content-dim">
+                              {t.talkgroupName}
+                            </span>
+                          )}
+                          <span className="block text-xs text-base-content-dim @[560px]:hidden">
+                            {t.systemLabel}
+                          </span>
                         </td>
                         <td className="hidden @[560px]:table-cell">
                           <span className="block max-w-[14rem] truncate" title={t.systemLabel}>
                             {t.systemLabel}
                           </span>
                         </td>
-                        <td className="whitespace-nowrap text-right tabular-nums">{t.callCount.toLocaleString()}</td>
+                        <td className="whitespace-nowrap text-right tabular-nums">
+                          {t.callCount.toLocaleString()}
+                        </td>
                         <td className="max-sm:hidden">
                           <div className="h-1.5 rounded-full bg-base-300" aria-hidden="true">
                             <div
                               className="h-1.5 rounded-full bg-info"
-                              style={{ width: `${busiest ? Math.max(4, Math.round((t.callCount / busiest) * 100)) : 0}%` }}
+                              style={{
+                                width: `${busiest ? Math.max(4, Math.round((t.callCount / busiest) * 100)) : 0}%`,
+                              }}
                             />
                           </div>
                         </td>
@@ -321,12 +380,20 @@ export default function OverviewPanel() {
         }
       >
         {(audit.data ?? []).length === 0 ? (
-          <p className="px-4 py-3.5 text-sm text-base-content-dim">{audit.isLoading ? "Loading…" : "No admin activity yet."}</p>
+          <p className="px-4 py-3.5 text-sm text-base-content-dim">
+            {audit.isLoading ? "Loading…" : "No admin activity yet."}
+          </p>
         ) : (
           <ul>
             {(audit.data ?? []).map((row) => (
-              <li key={row.id} className="flex gap-3 border-b border-admin-line2 px-4 py-2.5 text-sm last:border-b-0">
-                <time dateTime={new Date(row.dateTime * 1000).toISOString()} className="shrink-0 font-mono text-xs leading-5 text-base-content-dim">
+              <li
+                key={row.id}
+                className="flex gap-3 border-b border-admin-line2 px-4 py-2.5 text-sm last:border-b-0"
+              >
+                <time
+                  dateTime={new Date(row.dateTime * 1000).toISOString()}
+                  className="shrink-0 font-mono text-xs leading-5 text-base-content-dim"
+                >
                   {formatTime(row.dateTime, { hour12 })}
                 </time>
                 <span className="min-w-0 [overflow-wrap:anywhere]">{row.message}</span>

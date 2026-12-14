@@ -48,7 +48,13 @@ const STATE_TONE: Record<InstanceState, string> = {
   disabled: "badge-ghost",
 };
 
-export default function InstancePanel({ instance, state, onClose, onSaved, onDeleted }: InstancePanelProps) {
+export default function InstancePanel({
+  instance,
+  state,
+  onClose,
+  onSaved,
+  onDeleted,
+}: InstancePanelProps) {
   const toast = useToast();
   const dispatch = useAppDispatch();
   const [create, { isLoading: creating }] = useCreateTrInstanceMutation();
@@ -79,7 +85,11 @@ export default function InstancePanel({ instance, state, onClose, onSaved, onDel
     setTestResult(null);
     try {
       const r = await test(instance.id).unwrap();
-      setTestResult(r.ok ? { ok: true, text: "The broker answered and accepted the subscription." } : { ok: false, text: r.error ?? "The broker did not answer." });
+      setTestResult(
+        r.ok
+          ? { ok: true, text: "The broker answered and accepted the subscription." }
+          : { ok: false, text: r.error ?? "The broker did not answer." },
+      );
     } catch (e) {
       setTestResult({ ok: false, text: apiError(e, "The test could not run") });
     }
@@ -112,8 +122,16 @@ export default function InstancePanel({ instance, state, onClose, onSaved, onDel
   return (
     <DetailsPanel
       title={instance ? instance.label : "Add instance"}
-      subtitle={instance ? instance.brokerUrl : "Broker settings for a trunk-recorder with the MQTT status plugin."}
-      badges={instance && state ? <span className={`badge badge-sm ${STATE_TONE[state]}`}>{STATE_LABEL[state]}</span> : undefined}
+      subtitle={
+        instance
+          ? instance.brokerUrl
+          : "Broker settings for a trunk-recorder with the MQTT status plugin."
+      }
+      badges={
+        instance && state ? (
+          <span className={`badge badge-sm ${STATE_TONE[state]}`}>{STATE_LABEL[state]}</span>
+        ) : undefined
+      }
       size="wide"
       onClose={onClose}
       footer={
@@ -121,7 +139,12 @@ export default function InstancePanel({ instance, state, onClose, onSaved, onDel
           <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} disabled={busy}>
             Cancel
           </button>
-          <button type="submit" form={INSTANCE_FORM_ID} className="btn btn-primary btn-sm" disabled={busy}>
+          <button
+            type="submit"
+            form={INSTANCE_FORM_ID}
+            className="btn btn-primary btn-sm"
+            disabled={busy}
+          >
             {busy ? "Saving…" : isEdit ? "Save" : "Add"}
           </button>
         </div>
@@ -130,17 +153,32 @@ export default function InstancePanel({ instance, state, onClose, onSaved, onDel
       {instance && (
         <PanelSection title="Broker">
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className="btn btn-sm" onClick={() => void runTest()} disabled={testing}>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => void runTest()}
+              disabled={testing}
+            >
               <Plug className="h-4 w-4" aria-hidden="true" />
               {testing ? "Testing…" : "Test broker"}
             </button>
-            <button type="button" className="btn btn-sm btn-ghost" onClick={() => void runReconnect()} disabled={reconnecting || !instance.enabled}>
+            <button
+              type="button"
+              className="btn btn-sm btn-ghost"
+              onClick={() => void runReconnect()}
+              disabled={reconnecting || !instance.enabled}
+            >
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
               Reconnect
             </button>
           </div>
-          <p role="status" className={`mt-2 text-sm ${testResult ? (testResult.ok ? "text-success" : "text-error") : "text-base-content-dim"}`}>
-            {testResult ? testResult.text : "Test tries the saved settings; save first after a change."}
+          <p
+            role="status"
+            className={`mt-2 text-sm ${testResult ? (testResult.ok ? "text-success" : "text-error") : "text-base-content-dim"}`}
+          >
+            {testResult
+              ? testResult.text
+              : "Test tries the saved settings; save first after a change."}
           </p>
         </PanelSection>
       )}

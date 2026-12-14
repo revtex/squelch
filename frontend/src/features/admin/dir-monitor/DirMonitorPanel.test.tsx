@@ -117,8 +117,13 @@ describe("DirMonitorPanel", () => {
   beforeEach(() => {
     createOp.mockReset().mockResolvedValue({ ...monitors[0], id: 3, directory: "/mnt/nas" });
     updateOp.mockReset().mockResolvedValue({});
-    restartOp.mockReset().mockResolvedValue({ ok: true, status: { ...monitors[1].status, state: "polling", error: "" } });
-    testMaskOp.mockReset().mockResolvedValue({ ok: true, values: { "#TG": "5200", "#DATE": "2025-01-15" } });
+    restartOp.mockReset().mockResolvedValue({
+      ok: true,
+      status: { ...monitors[1].status, state: "polling", error: "" },
+    });
+    testMaskOp
+      .mockReset()
+      .mockResolvedValue({ ok: true, values: { "#TG": "5200", "#DATE": "2025-01-15" } });
     loadDirs.mockReset().mockResolvedValue({});
   });
 
@@ -145,7 +150,9 @@ describe("DirMonitorPanel", () => {
     expect(screen.queryByText("/recordings/tr")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Details for /mnt/nas/proscan" }));
     const details = within(screen.getByRole("dialog", { name: "/mnt/nas/proscan" }));
-    expect(details.getByText(/^Stopped/).closest(".alert")).toHaveTextContent(/Last error: cannot watch the folder/);
+    expect(details.getByText(/^Stopped/).closest(".alert")).toHaveTextContent(
+      /Last error: cannot watch the folder/,
+    );
     expect(details.getByText("every 5 s")).toBeInTheDocument();
     await user.click(details.getByRole("button", { name: "Restart" }));
     expect(restartOp).toHaveBeenCalledWith(2);
@@ -163,15 +170,23 @@ describe("DirMonitorPanel", () => {
     const form = within(screen.getByRole("dialog", { name: "New folder monitor" }));
     expect(form.queryByLabelText("Filename mask")).toBeNull();
     expect(form.queryByLabelText("Send every call to system")).toBeNull();
-    expect(form.getByRole("radio", { name: "Trunk Recorder" })).toHaveAttribute("aria-checked", "true");
+    expect(form.getByRole("radio", { name: "Trunk Recorder" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
     await user.click(form.getByRole("radio", { name: "Other (filename mask)" }));
     expect(form.getByLabelText("Send every call to system")).toBeInTheDocument();
     await user.type(form.getByLabelText("Filename mask"), "#TG_#DATE");
     await user.type(form.getByLabelText("Try it on a filename"), "5200_2025-01-15.wav");
     await waitFor(() =>
-      expect(testMaskOp).toHaveBeenCalledWith({ mask: "#TG_#DATE", filename: "5200_2025-01-15.wav" }),
+      expect(testMaskOp).toHaveBeenCalledWith({
+        mask: "#TG_#DATE",
+        filename: "5200_2025-01-15.wav",
+      }),
     );
-    expect(await form.findByRole("status")).toHaveTextContent("Matches. #DATE = 2025-01-15 #TG = 5200");
+    expect(await form.findByRole("status")).toHaveTextContent(
+      "Matches. #DATE = 2025-01-15 #TG = 5200",
+    );
   });
 
   it("browses server folders inside the panel and submits seconds as milliseconds", async () => {
@@ -189,7 +204,13 @@ describe("DirMonitorPanel", () => {
     await user.type(form.getByLabelText("Wait before ingest, seconds"), "3.5");
     await user.click(form.getByRole("button", { name: "Add monitor" }));
     expect(createOp).toHaveBeenCalledWith(
-      expect.objectContaining({ directory: "/mnt", type: "trunk-recorder", delay: 3500, usePolling: 1, order: 2 }),
+      expect.objectContaining({
+        directory: "/mnt",
+        type: "trunk-recorder",
+        delay: 3500,
+        usePolling: 1,
+        order: 2,
+      }),
     );
     expect(await screen.findByRole("status")).toHaveTextContent("Now watching /mnt/nas.");
   });
@@ -201,8 +222,14 @@ describe("DirMonitorPanel", () => {
     await user.click(screen.getByRole("button", { name: "Details for /recordings/tr" }));
     const details = within(screen.getByRole("dialog", { name: "/recordings/tr" }));
     await user.click(details.getByRole("button", { name: "Disable" }));
-    await user.click(within(details.getByRole("group", { name: "Confirm" })).getByRole("button", { name: "Disable" }));
-    expect(updateOp).toHaveBeenCalledWith(expect.objectContaining({ id: 1, disabled: 1, extension: "json" }));
+    await user.click(
+      within(details.getByRole("group", { name: "Confirm" })).getByRole("button", {
+        name: "Disable",
+      }),
+    );
+    expect(updateOp).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 1, disabled: 1, extension: "json" }),
+    );
     expect(updateOp.mock.calls[0][0]).not.toHaveProperty("status");
     expect(await details.findByRole("alert")).toHaveTextContent("folder monitor not found");
   });

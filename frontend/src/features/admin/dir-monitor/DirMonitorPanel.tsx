@@ -196,7 +196,9 @@ export default function DirMonitorPanel() {
       void _status;
       await updateMonitor({ id, ...rest, disabled: action === "disable" ? 1 : 0 }).unwrap();
       toast.success(
-        action === "disable" ? `Stopped watching ${m.directory}.` : `Watching ${m.directory} again.`,
+        action === "disable"
+          ? `Stopped watching ${m.directory}.`
+          : `Watching ${m.directory} again.`,
       );
       return null;
     } catch (e) {

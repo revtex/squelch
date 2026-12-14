@@ -55,11 +55,7 @@ export default function LockoutsCard() {
                 {" · "}last failure {formatAgo(l.lastFailure)}
               </span>
             </span>
-            <button
-              type="button"
-              className="btn btn-sm"
-              onClick={() => void onClear(l.ip)}
-            >
+            <button type="button" className="btn btn-sm" onClick={() => void onClear(l.ip)}>
               Clear
             </button>
           </li>

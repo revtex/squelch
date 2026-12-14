@@ -7,11 +7,7 @@ import {
   type Column,
 } from "@/features/admin/_shell";
 import type { AdminConnection } from "@/types";
-import {
-  KIND_BADGE,
-  KIND_LABELS,
-  deviceLabel,
-} from "./format";
+import { KIND_BADGE, KIND_LABELS, deviceLabel } from "./format";
 import type { HistoryLink } from "./types";
 import { AddressCell, CountryCell, GeoIPCredit } from "./Country";
 import { placeText } from "./place";
@@ -61,9 +57,7 @@ export default function LiveTab({
               <button
                 type="button"
                 className="link link-hover font-medium"
-                onClick={() =>
-                  onShowHistory({ userId: c.userId ?? undefined, label: c.username })
-                }
+                onClick={() => onShowHistory({ userId: c.userId ?? undefined, label: c.username })}
                 title={`Show ${c.username}'s connection history`}
               >
                 {c.username}
@@ -105,9 +99,7 @@ export default function LiveTab({
       sortValue: (c) => -c.connectedAt,
       className: "whitespace-nowrap",
       cell: (c) => (
-        <span title={formatDateTime(c.connectedAt)}>
-          {formatDuration(now - c.connectedAt)}
-        </span>
+        <span title={formatDateTime(c.connectedAt)}>{formatDuration(now - c.connectedAt)}</span>
       ),
     },
   ];

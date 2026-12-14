@@ -60,12 +60,8 @@ function apply(theme: ThemeId) {
   root.setAttribute("data-theme", theme);
   // Keep the browser chrome (mobile address bar, PWA title bar) on the
   // page colour rather than a fixed green.
-  const meta = document.querySelector<HTMLMetaElement>(
-    'meta[name="theme-color"]',
-  );
-  const base = getComputedStyle(root)
-    .getPropertyValue("--color-base-100")
-    .trim();
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const base = getComputedStyle(root).getPropertyValue("--color-base-100").trim();
   if (meta && base) meta.content = base;
 }
 

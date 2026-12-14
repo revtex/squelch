@@ -14,20 +14,14 @@ function speakerLabel(speaker: string | undefined): string {
 
 /** The segment being spoken `position` seconds in: the last one to have
  *  started, so a pause between lines keeps the line just said. */
-function currentSegment(
-  segments: TranscriptionSegment[],
-  position: number,
-): number {
+function currentSegment(segments: TranscriptionSegment[], position: number): number {
   for (let i = segments.length - 1; i >= 0; i--) {
     if (segments[i].start <= position) return i;
   }
   return -1;
 }
 
-function transcriptNote(
-  segments: TranscriptionSegment[],
-  diarized: boolean,
-): string | null {
+function transcriptNote(segments: TranscriptionSegment[], diarized: boolean): string | null {
   if (diarized) {
     const n = new Set(segments.map((s) => s.speaker).filter(Boolean)).size;
     return n === 1 ? "1 SPEAKER" : `${n} SPEAKERS`;
@@ -49,18 +43,12 @@ interface TranscriptPanelProps {
  * strip with one segment per line, sized by how long it runs: heard in the
  * accent, being spoken in the panel's ink, still to come dithered.
  */
-export function TranscriptPanel({
-  call,
-  position,
-  playing,
-}: TranscriptPanelProps) {
+export function TranscriptPanel({ call, position, playing }: TranscriptPanelProps) {
   const [expanded, setExpanded] = useState(true);
   const windowRef = useRef<HTMLDivElement>(null);
   const lineRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  const segments = (call?.transcriptSegments ?? []).filter((s) =>
-    s.text.trim(),
-  );
+  const segments = (call?.transcriptSegments ?? []).filter((s) => s.text.trim());
   const diarized = segments.some((s) => s.speaker);
   const current = playing ? currentSegment(segments, position) : -1;
   const note = call?.transcript ? transcriptNote(segments, diarized) : null;
@@ -152,18 +140,14 @@ export function TranscriptPanel({
                         {speakerLabel(seg.speaker)}
                       </span>
                     )}
-                    <span
-                      className={`min-w-0 flex-1 ${lit ? "" : "text-lcd-dim"}`}
-                    >
+                    <span className={`min-w-0 flex-1 ${lit ? "" : "text-lcd-dim"}`}>
                       {seg.text.trim()}
                     </span>
                   </div>
                 );
               })
             ) : (
-              <div className="whitespace-pre-wrap">
-                {call.transcript.trim()}
-              </div>
+              <div className="whitespace-pre-wrap">{call.transcript.trim()}</div>
             )}
           </div>
         </div>

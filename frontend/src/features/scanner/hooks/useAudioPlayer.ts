@@ -3,11 +3,7 @@ import { useAppDispatch, useAppSelector } from "@/app/store";
 import { store } from "@/app/store";
 import { audioPlayer } from "@/shared/services/audio/player";
 import { streamPlayer } from "@/shared/services/audio/streamPlayer";
-import {
-  setCurrentCall,
-  clearCurrentCall,
-  setAudioActive,
-} from "../scannerSlice";
+import { setCurrentCall, clearCurrentCall, setAudioActive } from "../scannerSlice";
 
 export function useAudioPlayer() {
   const dispatch = useAppDispatch();

@@ -415,10 +415,17 @@
       outline: 2px solid var(--admin-gold);
       outline-offset: 1px;
     }
-    .admin-ui :is(.input, .select, .textarea):is(.input-error, .select-error, .textarea-error, [aria-invalid="true"]) {
+    .admin-ui
+      :is(.input, .select, .textarea):is(
+        .input-error,
+        .select-error,
+        .textarea-error,
+        [aria-invalid="true"]
+      ) {
       border-color: var(--admin-red);
     }
-    .admin-ui :is(.input, .select, .textarea):is(.input-warning, .select-warning, .textarea-warning) {
+    .admin-ui
+      :is(.input, .select, .textarea):is(.input-warning, .select-warning, .textarea-warning) {
       border-color: var(--admin-warn-line);
     }
     .admin-ui .fieldset {

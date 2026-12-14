@@ -110,10 +110,7 @@ export default function UsersPanel() {
   const all = useMemo(() => users ?? [], [users]);
   const systemList = useMemo(() => systems ?? [], [systems]);
   const rows = useMemo(
-    () =>
-      all.filter(
-        (u) => matchesStatus(u, status, now) && matchesSearch(u, search, systemList),
-      ),
+    () => all.filter((u) => matchesStatus(u, status, now) && matchesSearch(u, search, systemList)),
     [all, status, search, systemList, now],
   );
   const counts = useMemo(() => {
@@ -226,9 +223,7 @@ export default function UsersPanel() {
 
   const runBulk = async (action: BulkAction) => {
     const targets = all.filter(
-      (u) =>
-        selected.has(u.id) &&
-        !(action !== "signout" && (u.id === 1 || isSelf(u))),
+      (u) => selected.has(u.id) && !(action !== "signout" && (u.id === 1 || isSelf(u))),
     );
     setBusy(true);
     let failed = 0;
@@ -244,7 +239,8 @@ export default function UsersPanel() {
     }
     setBusy(false);
     const done = targets.length - failed;
-    const verb = action === "signout" ? "Signed out" : action === "disable" ? "Disabled" : "Deleted";
+    const verb =
+      action === "signout" ? "Signed out" : action === "disable" ? "Disabled" : "Deleted";
     if (failed === 0) toast.success(`${verb} ${plural(done, "user")}.`);
     else toast.error(`${verb} ${done} of ${targets.length}; ${failed} failed.`);
     setSelected(new Set());
@@ -336,9 +332,7 @@ export default function UsersPanel() {
           <button
             type="button"
             className="btn btn-primary"
-            onClick={(e) =>
-              panel.open({ key: "create", kind: "create" }, e.currentTarget)
-            }
+            onClick={(e) => panel.open({ key: "create", kind: "create" }, e.currentTarget)}
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Add user
@@ -373,9 +367,7 @@ export default function UsersPanel() {
         rows={rows}
         rowKey={(u) => u.id}
         loading={isLoading}
-        empty={
-          all.length === 0 ? "No users yet." : "No user matches that search."
-        }
+        empty={all.length === 0 ? "No users yet." : "No user matches that search."}
         defaultSort={{ id: "username", dir: "asc" }}
         selected={selected}
         onSelectedChange={setSelected}
@@ -410,9 +402,8 @@ export default function UsersPanel() {
       />
 
       <p className="text-xs text-base-content-dim">
-        An address that fails to sign in 3 times in 10 minutes is locked out
-        for 10 minutes. Locked addresses are listed here while they last, and
-        can be let back in early.
+        An address that fails to sign in 3 times in 10 minutes is locked out for 10 minutes. Locked
+        addresses are listed here while they last, and can be let back in early.
       </p>
 
       <LockoutsCard />
@@ -487,12 +478,9 @@ export default function UsersPanel() {
           subtitle={selectedUsers.map((u) => u.username).join(", ")}
           onClose={panel.close}
         >
-          {p.action !== "signout" &&
-            selectedUsers.some((u) => u.id === 1 || isSelf(u)) && (
-              <div className="alert text-sm">
-                The primary admin and your own account are skipped.
-              </div>
-            )}
+          {p.action !== "signout" && selectedUsers.some((u) => u.id === 1 || isSelf(u)) && (
+            <div className="alert text-sm">The primary admin and your own account are skipped.</div>
+          )}
           <InlineConfirm
             title={BULK[p.action].title}
             text={BULK[p.action].text}

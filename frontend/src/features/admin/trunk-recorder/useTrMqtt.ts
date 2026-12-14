@@ -12,8 +12,7 @@ export function useTrMqttState(): TrMqttState {
 
 export function useTrInstanceConnection(id: number) {
   return useAppSelector(
-    (s: TrMqttRoot) =>
-      s.trMqtt.instances[id] ?? { connected: false, lastError: undefined },
+    (s: TrMqttRoot) => s.trMqtt.instances[id] ?? { connected: false, lastError: undefined },
   );
 }
 

@@ -166,8 +166,8 @@ export default function ApiKeyDetails({
     >
       {k.legacy24h > 0 && (
         <Notice tone="warn">
-          Still uploading to the deprecated <span className="font-mono">/api/*</span>{" "}
-          path. {plural(k.legacy24h, "request")} in 24 h. Point the recorder at{" "}
+          Still uploading to the deprecated <span className="font-mono">/api/*</span> path.{" "}
+          {plural(k.legacy24h, "request")} in 24 h. Point the recorder at{" "}
           <span className="font-mono">/api/v1</span>.{" "}
           <Link to="/admin/logs" className="link">
             See the requests
@@ -199,12 +199,7 @@ export default function ApiKeyDetails({
           });
         }}
       >
-        <KeyFields
-          keyForm={keyForm}
-          systems={systems}
-          defaultRate={defaultRate}
-          creating={false}
-        />
+        <KeyFields keyForm={keyForm} systems={systems} defaultRate={defaultRate} creating={false} />
       </form>
 
       {ask && pending ? (

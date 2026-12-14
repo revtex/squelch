@@ -25,7 +25,10 @@ function tallies(messages: MessageEntry[]): Record<string, MessageTally> {
   return t;
 }
 
-const bodyRows = (name: string) => within(within(screen.getByRole("table", { name })).getAllByRole("rowgroup")[1]).getAllByRole("row");
+const bodyRows = (name: string) =>
+  within(within(screen.getByRole("table", { name })).getAllByRole("rowgroup")[1]).getAllByRole(
+    "row",
+  );
 
 describe("MessagesTab", () => {
   it("shows one page of Live and comes back to By opcode still counting", async () => {

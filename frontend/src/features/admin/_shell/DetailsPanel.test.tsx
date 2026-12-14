@@ -42,9 +42,7 @@ describe("InlineConfirm", () => {
         onCancel={onCancel}
       />,
     );
-    expect(screen.getByRole("group", { name: "Confirm" })).toHaveTextContent(
-      "Delete alice?",
-    );
+    expect(screen.getByRole("group", { name: "Confirm" })).toHaveTextContent("Delete alice?");
     expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
     rerender(
       <InlineConfirm
@@ -74,8 +72,6 @@ describe("ActionButton", () => {
       />,
     );
     const button = screen.getByRole("button", { name: "Sign out everywhere" });
-    expect(button).toHaveAccessibleDescription(
-      "Every device needs the password again.",
-    );
+    expect(button).toHaveAccessibleDescription("Every device needs the password again.");
   });
 });

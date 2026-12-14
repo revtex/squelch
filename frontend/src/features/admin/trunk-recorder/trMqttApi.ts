@@ -30,10 +30,7 @@ const trMqttApi = api.injectEndpoints({
       }),
       invalidatesTags: [{ type: "TrInstances", id: "LIST" }],
     }),
-    updateTrInstance: builder.mutation<
-      TrInstance,
-      { id: number; body: TrInstanceUpdatePayload }
-    >({
+    updateTrInstance: builder.mutation<TrInstance, { id: number; body: TrInstanceUpdatePayload }>({
       query: ({ id, body }) => ({
         url: `/admin/tr/instances/${id}`,
         method: "PATCH",

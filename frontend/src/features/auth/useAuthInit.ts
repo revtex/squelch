@@ -1,10 +1,6 @@
 import { useEffect } from "react";
 import { useAppDispatch } from "@/app/store";
-import {
-  setCredentials,
-  setAuthReady,
-  usePostRefreshMutation,
-} from "./authSlice";
+import { setCredentials, setAuthReady, usePostRefreshMutation } from "./authSlice";
 
 /**
  * Attempts a silent token refresh on app mount.

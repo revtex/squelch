@@ -4,7 +4,14 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import SystemsPanel from "./SystemsPanel";
 import { ToastProvider } from "@/features/admin/_shell";
-import type { AdminGroup, AdminSystem, AdminTag, AdminTalkgroup, AdminUnit, TalkgroupImportPreview } from "@/types";
+import type {
+  AdminGroup,
+  AdminSystem,
+  AdminTag,
+  AdminTalkgroup,
+  AdminUnit,
+  TalkgroupImportPreview,
+} from "@/types";
 
 const now = Math.floor(Date.now() / 1000);
 
@@ -46,12 +53,70 @@ const groups: AdminGroup[] = [
 const tags: AdminTag[] = [{ id: 5, label: "Dispatch", talkgroups: 1 }];
 
 const talkgroups: AdminTalkgroup[] = [
-  { id: 100, systemId: 10, talkgroupId: 101, label: "FD Disp", name: "Fire dispatch", frequency: null, led: null, groupId: 1, tagId: 5, order: 0, calls24h: 900, lastHeard: now - 30, avgDurationMs: 6200 },
-  { id: 101, systemId: 10, talkgroupId: 102, label: "PD Disp", name: null, frequency: 853912500, led: "blue", groupId: 2, tagId: null, order: 1, calls24h: 300, lastHeard: now - 3600, avgDurationMs: 4000 },
-  { id: 102, systemId: 10, talkgroupId: 999, label: null, name: null, frequency: null, led: null, groupId: null, tagId: null, order: 2, calls24h: 0, lastHeard: null, avgDurationMs: 0 },
-  { id: 200, systemId: 11, talkgroupId: 7, label: "City Ops", name: null, frequency: null, led: null, groupId: 2, tagId: null, order: 0, calls24h: 0, lastHeard: null, avgDurationMs: 0 },
+  {
+    id: 100,
+    systemId: 10,
+    talkgroupId: 101,
+    label: "FD Disp",
+    name: "Fire dispatch",
+    frequency: null,
+    led: null,
+    groupId: 1,
+    tagId: 5,
+    order: 0,
+    calls24h: 900,
+    lastHeard: now - 30,
+    avgDurationMs: 6200,
+  },
+  {
+    id: 101,
+    systemId: 10,
+    talkgroupId: 102,
+    label: "PD Disp",
+    name: null,
+    frequency: 853912500,
+    led: "blue",
+    groupId: 2,
+    tagId: null,
+    order: 1,
+    calls24h: 300,
+    lastHeard: now - 3600,
+    avgDurationMs: 4000,
+  },
+  {
+    id: 102,
+    systemId: 10,
+    talkgroupId: 999,
+    label: null,
+    name: null,
+    frequency: null,
+    led: null,
+    groupId: null,
+    tagId: null,
+    order: 2,
+    calls24h: 0,
+    lastHeard: null,
+    avgDurationMs: 0,
+  },
+  {
+    id: 200,
+    systemId: 11,
+    talkgroupId: 7,
+    label: "City Ops",
+    name: null,
+    frequency: null,
+    led: null,
+    groupId: 2,
+    tagId: null,
+    order: 0,
+    calls24h: 0,
+    lastHeard: null,
+    avgDurationMs: 0,
+  },
 ];
-const units: AdminUnit[] = [{ id: 1, systemId: 10, unitId: 4001, label: "Engine 1", order: 0, lastHeard: now - 120 }];
+const units: AdminUnit[] = [
+  { id: 1, systemId: 10, unitId: 4001, label: "Engine 1", order: 0, lastHeard: now - 120 },
+];
 
 type Op = (arg: unknown) => Promise<unknown>;
 const ops = {
@@ -73,7 +138,10 @@ const ops = {
   deleteUnit: vi.fn<Op>(),
   exportTalkgroups: vi.fn<Op>(),
 };
-const mutation = (fn: Op) => [(arg: unknown) => ({ unwrap: () => fn(arg) }), { isLoading: false, isError: false }];
+const mutation = (fn: Op) => [
+  (arg: unknown) => ({ unwrap: () => fn(arg) }),
+  { isLoading: false, isError: false },
+];
 
 vi.mock("@/features/admin/_shell", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/admin/_shell")>()),
@@ -81,11 +149,15 @@ vi.mock("@/features/admin/_shell", async (importOriginal) => ({
   useListGroupsQuery: () => ({ data: groups, isLoading: false }),
   useListTagsQuery: () => ({ data: tags, isLoading: false }),
   useListTalkgroupsQuery: (systemId?: number, options?: { skip?: boolean }) => ({
-    data: options?.skip ? undefined : talkgroups.filter((t) => systemId === undefined || t.systemId === systemId),
+    data: options?.skip
+      ? undefined
+      : talkgroups.filter((t) => systemId === undefined || t.systemId === systemId),
     isLoading: false,
   }),
   useListUnitsQuery: (systemId?: number, options?: { skip?: boolean }) => ({
-    data: options?.skip ? undefined : units.filter((u) => systemId === undefined || u.systemId === systemId),
+    data: options?.skip
+      ? undefined
+      : units.filter((u) => systemId === undefined || u.systemId === systemId),
     isLoading: false,
   }),
   useCreateSystemMutation: () => mutation(ops.createSystem),
@@ -138,7 +210,15 @@ function phone(matches: boolean) {
 
 describe("SystemsPanel", () => {
   beforeEach(() => {
-    for (const op of Object.values(ops)) op.mockReset().mockResolvedValue({ ok: true, updated: 1, deleted: 1, talkgroups: 0, units: 0, blocked: [] });
+    for (const op of Object.values(ops))
+      op.mockReset().mockResolvedValue({
+        ok: true,
+        updated: 1,
+        deleted: 1,
+        talkgroups: 0,
+        units: 0,
+        blocked: [],
+      });
   });
   afterEach(() => {
     Reflect.deleteProperty(window, "matchMedia");
@@ -147,7 +227,10 @@ describe("SystemsPanel", () => {
   it("shows the first system's talkgroups with activity and the blocked marker", () => {
     renderPanel();
     const list = screen.getByRole("listbox", { name: "Systems" });
-    expect(within(list).getByRole("option", { name: /County/ })).toHaveAttribute("aria-selected", "true");
+    expect(within(list).getByRole("option", { name: /County/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     expect(within(list).getByText(/1,200 calls \/ 24 h/)).toBeInTheDocument();
     const table = screen.getByRole("table", { name: "Talkgroups" });
     const fd = within(table).getByText("101").closest("tr")!;
@@ -190,12 +273,23 @@ describe("SystemsPanel", () => {
     expect(panel.getByText(/· County/)).toBeInTheDocument();
     expect(panel.getByRole("radio", { name: "System default" })).toBeChecked();
     await user.click(panel.getByRole("radio", { name: "Red" }));
-    expect(panel.getByRole("link", { name: /Listen to recent calls/ })).toHaveAttribute("href", "/?system=10&talkgroup=100");
+    expect(panel.getByRole("link", { name: /Listen to recent calls/ })).toHaveAttribute(
+      "href",
+      "/?system=10&talkgroup=100",
+    );
     await user.clear(panel.getByLabelText("Label"));
     await user.type(panel.getByLabelText("Label"), "Fire Dispatch");
     await user.click(panel.getByRole("button", { name: "Save" }));
     expect(ops.updateTalkgroup).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 100, systemId: 10, talkgroupId: 101, label: "Fire Dispatch", groupId: 1, tagId: 5, led: "red" }),
+      expect.objectContaining({
+        id: 100,
+        systemId: 10,
+        talkgroupId: 101,
+        label: "Fire Dispatch",
+        groupId: 1,
+        tagId: 5,
+        led: "red",
+      }),
     );
   });
 
@@ -227,10 +321,18 @@ describe("SystemsPanel", () => {
     await user.type(create.getByLabelText("Label"), "Rural");
     await user.click(create.getByRole("button", { name: "Create system" }));
     expect(ops.createSystem).toHaveBeenCalledWith(
-      expect.objectContaining({ systemId: 3, label: "Rural", autoPopulateTalkgroups: 1, led: null, order: 2 }),
+      expect.objectContaining({
+        systemId: 3,
+        label: "Rural",
+        autoPopulateTalkgroups: 1,
+        led: null,
+        order: 2,
+      }),
     );
 
-    await waitFor(() => expect(screen.getByRole("option", { name: /City/ })).toHaveAttribute("aria-selected", "true"));
+    await waitFor(() =>
+      expect(screen.getByRole("option", { name: /City/ })).toHaveAttribute("aria-selected", "true"),
+    );
     await user.click(screen.getByRole("button", { name: "System settings" }));
     const edit = within(screen.getByRole("dialog", { name: "City settings" }));
     await user.click(edit.getByRole("button", { name: /Delete system/ }));
@@ -257,11 +359,25 @@ describe("SystemsPanel", () => {
     const preview: TalkgroupImportPreview = {
       format: "radioreference",
       rows: [
-        { row: 2, talkgroupId: 101, label: "FD Disp", name: "Fire dispatch", status: "unchanged", changes: [] },
-        { row: 3, talkgroupId: 102, label: "PD Dispatch", name: "Police dispatch", status: "changed", changes: [
-          { field: "label", now: "PD Disp", after: "PD Dispatch" },
-          { field: "name", now: "", after: "Police dispatch" },
-        ] },
+        {
+          row: 2,
+          talkgroupId: 101,
+          label: "FD Disp",
+          name: "Fire dispatch",
+          status: "unchanged",
+          changes: [],
+        },
+        {
+          row: 3,
+          talkgroupId: 102,
+          label: "PD Dispatch",
+          name: "Police dispatch",
+          status: "changed",
+          changes: [
+            { field: "label", now: "PD Disp", after: "PD Dispatch" },
+            { field: "name", now: "", after: "Police dispatch" },
+          ],
+        },
         { row: 4, talkgroupId: 103, label: "FD Tac", status: "new", changes: [] },
       ],
       problems: [{ row: 5, reason: "talkgroup id is not a number" }],
@@ -274,7 +390,10 @@ describe("SystemsPanel", () => {
     renderPanel();
     await user.click(screen.getByRole("button", { name: "Import" }));
     const wizard = within(screen.getByRole("dialog", { name: "Import talkgroups into County" }));
-    await user.upload(wizard.getByLabelText("CSV file"), new File(["Decimal,Alpha Tag\n"], "tgs.csv", { type: "text/csv" }));
+    await user.upload(
+      wizard.getByLabelText("CSV file"),
+      new File(["Decimal,Alpha Tag\n"], "tgs.csv", { type: "text/csv" }),
+    );
     await user.click(wizard.getByRole("button", { name: "Review changes" }));
     const sent = ops.previewImport.mock.calls[0][0] as FormData;
     expect(sent.get("system_id")).toBe("10");
@@ -292,7 +411,9 @@ describe("SystemsPanel", () => {
       mode: "overwrite",
       rows: [{ row: 3, talkgroupId: 102, label: "PD Dispatch", name: "Police dispatch" }],
     });
-    expect(await screen.findByRole("status")).toHaveTextContent("Imported: 0 new talkgroups, 1 updated, 2 unchanged.");
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Imported: 0 new talkgroups, 1 updated, 2 unchanged.",
+    );
   });
 
   it("on a phone shows the list first and a way back from a system", async () => {

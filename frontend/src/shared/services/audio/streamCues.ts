@@ -144,11 +144,8 @@ export class StreamCueScheduler {
     // Oldest first, so a burst of calls is labelled in the order heard.
     const due: Array<[number, Pending]> = [];
     for (const [id, entry] of this.pending) {
-      const reached =
-        entry.offset !== null && now !== null && now >= entry.offset;
-      const deadline = this.cuesSeen
-        ? CUE_TIMEOUT_WITH_CUES_MS
-        : CUE_TIMEOUT_MS;
+      const reached = entry.offset !== null && now !== null && now >= entry.offset;
+      const deadline = this.cuesSeen ? CUE_TIMEOUT_WITH_CUES_MS : CUE_TIMEOUT_MS;
       const timedOut = entry.offset === null && wallNow - entry.at >= deadline;
       if (reached || timedOut) due.push([id, entry]);
     }

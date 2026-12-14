@@ -3,7 +3,15 @@
 import { Fragment, useEffect, useMemo, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Plus, Settings2 } from "lucide-react";
-import { COUNT, PageHeader, StatGrid, StatTile, plural, useDetails, useNow } from "@/features/admin/_shell";
+import {
+  COUNT,
+  PageHeader,
+  StatGrid,
+  StatTile,
+  plural,
+  useDetails,
+  useNow,
+} from "@/features/admin/_shell";
 import { useAppDispatch } from "@/app/store";
 import CallsTab from "./CallsTab";
 import ConfigTab from "./ConfigTab";
@@ -88,7 +96,10 @@ export default function TrunkRecorderPanel() {
   const samples = live.rates[id] ?? [];
   const liveSystemRates = live.systemRates[id];
   const systemRates = useMemo(() => liveSystemRates ?? {}, [liveSystemRates]);
-  const systems = useMemo(() => systemRows(live.systems[id], live.config[id], systemRates), [live.systems, live.config, id, systemRates]);
+  const systems = useMemo(
+    () => systemRows(live.systems[id], live.config[id], systemRates),
+    [live.systems, live.config, id, systemRates],
+  );
   const recorders = useMemo(() => recorderRows(live.recorders[id]), [live.recorders, id]);
   const calls = useMemo(() => activeCallRows(live.callsActive[id]), [live.callsActive, id]);
   const rate = rateWindow(samples);
@@ -104,7 +115,11 @@ export default function TrunkRecorderPanel() {
       </>,
     );
     if (state === "connected") {
-      bannerParts.push(plugin ? `plugin ${plugin.status}${version ? ` ${version}` : ""}` : "plugin status not seen yet");
+      bannerParts.push(
+        plugin
+          ? `plugin ${plugin.status}${version ? ` ${version}` : ""}`
+          : "plugin status not seen yet",
+      );
       bannerParts.push(`last frame ${formatFrameAge(conn?.lastSeenAt, now)}`);
     } else if (state === "error" && conn?.lastError) {
       bannerParts.push(conn.lastError);
@@ -140,7 +155,11 @@ export default function TrunkRecorderPanel() {
                   ))}
                 </select>
               )}
-              <button type="button" className="btn" onClick={(e) => panel.open({ kind: "create" }, e.currentTarget)}>
+              <button
+                type="button"
+                className="btn"
+                onClick={(e) => panel.open({ kind: "create" }, e.currentTarget)}
+              >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Add instance
               </button>
@@ -168,8 +187,15 @@ export default function TrunkRecorderPanel() {
       ) : !selected ? (
         <div className="rounded-box border border-dashed border-admin-line p-6 text-center">
           <p className="font-medium">No recorders yet</p>
-          <p className="mt-1 text-sm text-base-content-dim">Add a trunk-recorder that runs the MQTT status plugin to see its decode rate, recorders and calls here.</p>
-          <button type="button" className="btn btn-primary btn-sm mt-3" onClick={(e) => panel.open({ kind: "create" }, e.currentTarget)}>
+          <p className="mt-1 text-sm text-base-content-dim">
+            Add a trunk-recorder that runs the MQTT status plugin to see its decode rate, recorders
+            and calls here.
+          </p>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm mt-3"
+            onClick={(e) => panel.open({ kind: "create" }, e.currentTarget)}
+          >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Add instance
           </button>
@@ -191,14 +217,22 @@ export default function TrunkRecorderPanel() {
                 <Fragment key={i}> · {part}</Fragment>
               ))}
             </span>
-            <button type="button" className="btn btn-sm shrink-0 self-center" onClick={(e) => panel.open({ kind: "edit" }, e.currentTarget)}>
+            <button
+              type="button"
+              className="btn btn-sm shrink-0 self-center"
+              onClick={(e) => panel.open({ kind: "edit" }, e.currentTarget)}
+            >
               <Settings2 className="h-4 w-4" aria-hidden="true" />
               Instance settings
             </button>
           </div>
 
           <StatGrid className="grid-cols-2 md:grid-cols-4">
-            <StatTile label="Systems" value={String(systems.length)} detail={systems.length ? systems.map((s) => s.name).join(" · ") : "none reported yet"} />
+            <StatTile
+              label="Systems"
+              value={String(systems.length)}
+              detail={systems.length ? systems.map((s) => s.name).join(" · ") : "none reported yet"}
+            />
             <StatTile
               label="Recorders"
               value={`${recorders.filter((r) => isRecording(r.state)).length} / ${recorders.length}`}
@@ -207,12 +241,20 @@ export default function TrunkRecorderPanel() {
             <StatTile
               label="Active calls"
               value={String(calls.length)}
-              detail={calls.length ? `${calls.filter((c) => c.encrypted).length} encrypted` : "nothing in progress"}
+              detail={
+                calls.length
+                  ? `${calls.filter((c) => c.encrypted).length} encrypted`
+                  : "nothing in progress"
+              }
             />
             <StatTile
               label="Decode rate"
               value={rate ? `${rate.last.toFixed(1)}` : "—"}
-              detail={rate ? `msgs / s · min ${rate.min.toFixed(0)} · max ${rate.max.toFixed(0)}` : "no rate frames yet"}
+              detail={
+                rate
+                  ? `msgs / s · min ${rate.min.toFixed(0)} · max ${rate.max.toFixed(0)}`
+                  : "no rate frames yet"
+              }
             />
           </StatGrid>
 
@@ -227,19 +269,23 @@ export default function TrunkRecorderPanel() {
                 onClick={() => setParam("tab", t.id === "dashboard" ? null : t.id)}
               >
                 {t.label}
-                {t.id === "calls" && calls.length > 0 && <span className={`${COUNT} ml-2`}>{calls.length}</span>}
+                {t.id === "calls" && calls.length > 0 && (
+                  <span className={`${COUNT} ml-2`}>{calls.length}</span>
+                )}
               </button>
             ))}
           </div>
 
-          {tab === "dashboard" && <DashboardTab
+          {tab === "dashboard" && (
+            <DashboardTab
               samples={samples}
               systemRates={systemRates}
               systems={live.systems[id]}
               config={live.config[id]}
               connected={state === "connected"}
               now={now}
-            />}
+            />
+          )}
           {tab === "calls" && (
             <CallsTab
               instance={selected}
@@ -251,10 +297,17 @@ export default function TrunkRecorderPanel() {
           )}
           {tab === "recorders" && <RecordersTab instance={selected} payload={live.recorders[id]} />}
           {tab === "units" && <UnitsTab events={live.unitEvents[id] ?? []} />}
-          {tab === "messages" && <MessagesTab messages={live.trunkingMessages[id] ?? []} tallies={live.messageTallies[id]} />}
+          {tab === "messages" && (
+            <MessagesTab
+              messages={live.trunkingMessages[id] ?? []}
+              tallies={live.messageTallies[id]}
+            />
+          )}
           {tab === "config" && <ConfigTab payload={live.config[id]} />}
           {instances.length > 1 && (
-            <p className="text-xs text-base-content-dim">{plural(instances.length, "instance")} configured; switch with the selector above.</p>
+            <p className="text-xs text-base-content-dim">
+              {plural(instances.length, "instance")} configured; switch with the selector above.
+            </p>
           )}
         </>
       )}

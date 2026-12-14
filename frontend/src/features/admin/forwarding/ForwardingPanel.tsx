@@ -191,7 +191,10 @@ export default function ForwardingPanel() {
         <span>
           {t.failed24h.toLocaleString()}
           {t.last && !t.last.ok && (
-            <span className="text-base-content-dim"> · {t.last.error || `status ${t.last.status}`}</span>
+            <span className="text-base-content-dim">
+              {" "}
+              · {t.last.error || `status ${t.last.status}`}
+            </span>
           )}
         </span>
       ),
@@ -315,9 +318,7 @@ export default function ForwardingPanel() {
               onClick={() => selectTab(t.id)}
             >
               {t.label}
-              {count !== undefined && (
-                <span className={`${COUNT} ml-2`}>{count}</span>
-              )}
+              {count !== undefined && <span className={`${COUNT} ml-2`}>{count}</span>}
             </button>
           );
         })}
@@ -396,7 +397,9 @@ export default function ForwardingPanel() {
                 : []
           }
           busy={busy}
-          onEdit={() => panel.replace({ key: `${tab}:edit:${current.id}`, kind: "edit", id: current.id })}
+          onEdit={() =>
+            panel.replace({ key: `${tab}:edit:${current.id}`, kind: "edit", id: current.id })
+          }
           onTest={() => test(current)}
           onAction={(action) => act(current, action)}
           onClose={panel.close}

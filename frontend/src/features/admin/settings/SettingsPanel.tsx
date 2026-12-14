@@ -99,7 +99,10 @@ export default function SettingsPanel() {
 
   const save = useCallback(async () => {
     if (!dirty || Object.keys(errors).length > 0) return;
-    const settings: AdminSetting[] = changed.map((r) => ({ key: r.key, value: (draft[r.key] ?? "").trim() }));
+    const settings: AdminSetting[] = changed.map((r) => ({
+      key: r.key,
+      value: (draft[r.key] ?? "").trim(),
+    }));
     try {
       await updateConfig(settings).unwrap();
       setDraft({});
@@ -133,7 +136,14 @@ export default function SettingsPanel() {
       <PageHeader
         title="Settings"
         subtitle="Server-wide options. Nothing applies until you save; the bar at the bottom lists what changed."
-        actions={<SearchBox value={query} onChange={setQuery} label="Find a setting" className="w-full sm:w-64" />}
+        actions={
+          <SearchBox
+            value={query}
+            onChange={setQuery}
+            label="Find a setting"
+            className="w-full sm:w-64"
+          />
+        }
       />
 
       <div className="grid items-start gap-[18px] lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-6">
@@ -150,7 +160,9 @@ export default function SettingsPanel() {
                 aria-current={on ? "location" : undefined}
                 onClick={() => setActiveSection(`settings-${g.id}`)}
                 className={`whitespace-nowrap rounded-md px-2.5 py-1.5 text-[13px] lg:py-2 ${
-                  on ? "bg-admin-navy2 text-base-content" : "text-base-content-dim hover:bg-base-200 hover:text-base-content"
+                  on
+                    ? "bg-admin-navy2 text-base-content"
+                    : "text-base-content-dim hover:bg-base-200 hover:text-base-content"
                 }`}
               >
                 {g.title}
@@ -160,81 +172,104 @@ export default function SettingsPanel() {
         </nav>
 
         <div className="min-w-0 space-y-[22px]">
-        {visibleGroups.length === 0 && <p className="text-sm text-base-content-dim">No setting matches.</p>}
+          {visibleGroups.length === 0 && (
+            <p className="text-sm text-base-content-dim">No setting matches.</p>
+          )}
 
-        {visibleGroups.map((group) => (
-          <section
-            key={group.id}
-            id={`settings-${group.id}`}
-            aria-labelledby={`settings-${group.id}-title`}
-            className="scroll-mt-20 space-y-3"
+          {visibleGroups.map((group) => (
+            <section
+              key={group.id}
+              id={`settings-${group.id}`}
+              aria-labelledby={`settings-${group.id}-title`}
+              className="scroll-mt-20 space-y-3"
+            >
+              <div>
+                <h3 id={`settings-${group.id}-title`} className="text-[15px] font-semibold">
+                  {group.title}
+                </h3>
+                {group.hint && <p className="text-xs text-base-content-dim">{group.hint}</p>}
+                {group.id === "storage" && <StorageLine storage={config?.storage} />}
+              </div>
+              <div className="divide-y divide-admin-line rounded-lg border border-admin-line bg-base-200">
+                {group.rows.map((row) => (
+                  <SettingRowView
+                    key={row.key}
+                    row={row}
+                    group={group}
+                    value={currentValue(row, server, draft)}
+                    serverValue={server[row.key] ?? row.fallback}
+                    enabled={rowEnabled(row, server, draft, capabilities)}
+                    changed={changed.includes(row)}
+                    error={errors[row.key] ?? null}
+                    capabilities={capabilities}
+                    onChange={(v) =>
+                      row.applyAtOnce ? void applyAtOnce(row, v) : setValue(row.key, v)
+                    }
+                  />
+                ))}
+                {group.id === "access" && (
+                  <TrustedAddresses addresses={config?.trustedAddresses ?? []} />
+                )}
+                {group.id === "integrations" && (
+                  <>
+                    <LinkRow
+                      to="/admin/trunk-recorder"
+                      label="Trunk Recorder"
+                      hint="Brokers, instances and the live dashboard."
+                    />
+                    <LinkRow
+                      to="/admin/transcription"
+                      label="Transcription"
+                      hint="Has its own page with connection status and models."
+                    />
+                  </>
+                )}
+              </div>
+            </section>
+          ))}
+
+          <div
+            role="region"
+            aria-label="Unsaved changes"
+            className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] z-20 rounded-lg border border-admin-line bg-base-200/95 px-4 py-2.5 backdrop-blur md:bottom-3"
           >
-            <div>
-              <h3 id={`settings-${group.id}-title`} className="text-[15px] font-semibold">
-                {group.title}
-              </h3>
-              {group.hint && <p className="text-xs text-base-content-dim">{group.hint}</p>}
-              {group.id === "storage" && <StorageLine storage={config?.storage} />}
-            </div>
-            <div className="divide-y divide-admin-line rounded-lg border border-admin-line bg-base-200">
-              {group.rows.map((row) => (
-                <SettingRowView
-                  key={row.key}
-                  row={row}
-                  group={group}
-                  value={currentValue(row, server, draft)}
-                  serverValue={server[row.key] ?? row.fallback}
-                  enabled={rowEnabled(row, server, draft, capabilities)}
-                  changed={changed.includes(row)}
-                  error={errors[row.key] ?? null}
-                  capabilities={capabilities}
-                  onChange={(v) => (row.applyAtOnce ? void applyAtOnce(row, v) : setValue(row.key, v))}
-                />
-              ))}
-              {group.id === "access" && <TrustedAddresses addresses={config?.trustedAddresses ?? []} />}
-              {group.id === "integrations" && (
-                <>
-                  <LinkRow to="/admin/trunk-recorder" label="Trunk Recorder" hint="Brokers, instances and the live dashboard." />
-                  <LinkRow to="/admin/transcription" label="Transcription" hint="Has its own page with connection status and models." />
-                </>
-              )}
-            </div>
-          </section>
-        ))}
-
-        <div
-          role="region"
-          aria-label="Unsaved changes"
-          className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] z-20 rounded-lg border border-admin-line bg-base-200/95 px-4 py-2.5 backdrop-blur md:bottom-3"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="min-w-0 text-sm">
-              {dirty ? (
-                <>
-                  <span className="font-medium">Changed:</span> {changed.map((r) => r.label).join(", ")}
-                  {Object.keys(errors).length > 0 && (
-                    <span className="text-error"> · {plural(Object.keys(errors).length, "value needs", "values need")} fixing</span>
-                  )}
-                </>
-              ) : (
-                <span className="text-base-content-dim">No unsaved changes</span>
-              )}
-            </p>
-            <div className="flex gap-2">
-              <button type="button" className="btn btn-ghost" disabled={!dirty || saving} onClick={() => setDraft({})}>
-                Discard
-              </button>
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={!dirty || saving || Object.keys(errors).length > 0}
-                onClick={() => void save()}
-              >
-                {saving ? "Saving…" : "Save changes"}
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="min-w-0 text-sm">
+                {dirty ? (
+                  <>
+                    <span className="font-medium">Changed:</span>{" "}
+                    {changed.map((r) => r.label).join(", ")}
+                    {Object.keys(errors).length > 0 && (
+                      <span className="text-error">
+                        {" "}
+                        · {plural(Object.keys(errors).length, "value needs", "values need")} fixing
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <span className="text-base-content-dim">No unsaved changes</span>
+                )}
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  disabled={!dirty || saving}
+                  onClick={() => setDraft({})}
+                >
+                  Discard
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={!dirty || saving || Object.keys(errors).length > 0}
+                  onClick={() => void save()}
+                >
+                  {saving ? "Saving…" : "Save changes"}
+                </button>
+              </div>
             </div>
           </div>
-        </div>
         </div>
       </div>
     </div>
@@ -273,7 +308,9 @@ function SettingRowView({ row, value, enabled, changed, error, capabilities, onC
           }
           checked={on}
           disabled={!enabled}
-          onChange={(next) => onChange(row.invert ? (next ? "false" : "true") : next ? "true" : "false")}
+          onChange={(next) =>
+            onChange(row.invert ? (next ? "false" : "true") : next ? "true" : "false")
+          }
         />
       </div>
     );
@@ -281,12 +318,26 @@ function SettingRowView({ row, value, enabled, changed, error, capabilities, onC
 
   let control: React.ReactNode;
   if (row.kind === "choice") {
-    const choices = (row.choices ?? []).filter((c) => row.key !== "audioEncodingPreset" || capabilities?.fdkAac || !HE_AAC_PRESETS.has(c.id));
+    const choices = (row.choices ?? []).filter(
+      (c) => row.key !== "audioEncodingPreset" || capabilities?.fdkAac || !HE_AAC_PRESETS.has(c.id),
+    );
     control =
       choices.length <= 4 ? (
-        <Segmented label={row.label} options={choices} value={value} disabled={!enabled} onChange={onChange} />
+        <Segmented
+          label={row.label}
+          options={choices}
+          value={value}
+          disabled={!enabled}
+          onChange={onChange}
+        />
       ) : (
-        <select id={id} className="select select-sm" value={value} disabled={!enabled} onChange={(e) => onChange(e.target.value)}>
+        <select
+          id={id}
+          className="select select-sm"
+          value={value}
+          disabled={!enabled}
+          onChange={(e) => onChange(e.target.value)}
+        >
           {choices.map((c) => (
             <option key={c.id} value={c.id}>
               {c.label}
@@ -318,7 +369,9 @@ function SettingRowView({ row, value, enabled, changed, error, capabilities, onC
 
   const labelled = row.kind === "choice" && (row.choices ?? []).length <= 4;
   return (
-    <div className={`flex flex-col gap-2 p-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4 ${indent} ${enabled ? "" : "opacity-60"}`}>
+    <div
+      className={`flex flex-col gap-2 p-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4 ${indent} ${enabled ? "" : "opacity-60"}`}
+    >
       <div className="min-w-0">
         <span className="flex flex-wrap items-center gap-2">
           {labelled ? (
@@ -333,7 +386,9 @@ function SettingRowView({ row, value, enabled, changed, error, capabilities, onC
         </span>
         <p className="text-xs text-base-content-dim">{row.hint}</p>
         {!enabled && capabilities && !capabilities.ffmpeg && row.key === "audioConversion" && (
-          <p className="text-xs text-warning">FFmpeg is not installed on the server, so audio is stored as uploaded.</p>
+          <p className="text-xs text-warning">
+            FFmpeg is not installed on the server, so audio is stored as uploaded.
+          </p>
         )}
         {error && (
           <p id={`${id}-error`} role="alert" className="text-xs text-error">
@@ -350,9 +405,14 @@ function StorageLine({ storage }: { storage: StorageInfo | undefined }) {
   if (!storage) return null;
   const parts: string[] = [];
   if (storage.measuredAt === 0) parts.push("Measuring the recordings folder…");
-  else parts.push(`${formatBytes(storage.recordingsBytes)} of recordings in ${plural(storage.recordingFiles, "file")}.`);
+  else
+    parts.push(
+      `${formatBytes(storage.recordingsBytes)} of recordings in ${plural(storage.recordingFiles, "file")}.`,
+    );
   if (storage.volumeTotalBytes > 0) {
-    parts.push(`Volume ${formatBytes(storage.volumeTotalBytes)}, ${formatBytes(storage.volumeFreeBytes)} free.`);
+    parts.push(
+      `Volume ${formatBytes(storage.volumeTotalBytes)}, ${formatBytes(storage.volumeFreeBytes)} free.`,
+    );
   }
   if (storage.databaseBytes > 0) parts.push(`Database ${formatBytes(storage.databaseBytes)}.`);
   if (storage.oldestCall) {
@@ -374,11 +434,17 @@ function TrustedAddresses({ addresses }: { addresses: string[] }) {
       <div className="min-w-0">
         <span className="block font-medium">Trusted addresses</span>
         <p className="text-xs text-base-content-dim">
-          Set on the server with <code>--trusted-addresses</code> or <code>SQUELCH_TRUSTED_ADDRESSES</code>; never blockable from Connections. The server itself is always trusted.
+          Set on the server with <code>--trusted-addresses</code> or{" "}
+          <code>SQUELCH_TRUSTED_ADDRESSES</code>; never blockable from Connections. The server
+          itself is always trusted.
         </p>
       </div>
       <div className="shrink-0 font-mono text-sm">
-        {addresses.length === 0 ? <span className="text-base-content-dim">None besides localhost</span> : addresses.join(", ")}
+        {addresses.length === 0 ? (
+          <span className="text-base-content-dim">None besides localhost</span>
+        ) : (
+          addresses.join(", ")
+        )}
       </div>
     </div>
   );

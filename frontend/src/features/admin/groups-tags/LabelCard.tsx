@@ -176,7 +176,12 @@ export default function LabelCard({
   const Label = kind === "group" ? "Group" : "Tag";
 
   return (
-    <Card title={title} count={list.length} meta={<span className="text-xs text-base-content-dim">{help}</span>} bodyClassName="">
+    <Card
+      title={title}
+      count={list.length}
+      meta={<span className="text-xs text-base-content-dim">{help}</span>}
+      bodyClassName=""
+    >
       {loading && list.length === 0 ? (
         <div className="flex justify-center py-8">
           <span className="loading loading-spinner loading-sm" />
@@ -230,7 +235,12 @@ export default function LabelCard({
                             <Check className="h-4 w-4" aria-hidden="true" />
                             Save
                           </button>
-                          <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={cancel}>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            disabled={busy}
+                            onClick={cancel}
+                          >
                             <X className="h-4 w-4" aria-hidden="true" />
                             Cancel
                           </button>
@@ -241,7 +251,9 @@ export default function LabelCard({
                         <td>
                           <span className="flex flex-wrap items-center gap-2">
                             {item.label}
-                            {item.talkgroups === 0 && <span className="badge badge-neutral">unused</span>}
+                            {item.talkgroups === 0 && (
+                              <span className="badge badge-neutral">unused</span>
+                            )}
                           </span>
                         </td>
                         <td className="tabular-nums max-sm:text-right">

@@ -157,12 +157,7 @@ class FakeMediaMetadata {
   artist: string;
   album: string;
   artwork: FakeArtwork[];
-  constructor(init: {
-    title?: string;
-    artist?: string;
-    album?: string;
-    artwork?: FakeArtwork[];
-  }) {
+  constructor(init: { title?: string; artist?: string; album?: string; artwork?: FakeArtwork[] }) {
     this.title = init.title ?? "";
     this.artist = init.artist ?? "";
     this.album = init.album ?? "";

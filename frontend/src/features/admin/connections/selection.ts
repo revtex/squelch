@@ -6,16 +6,8 @@ import type {
   AdminSession,
   ConnectionKind,
 } from "@/types";
-import {
-  KIND_LABELS,
-  clientLabel,
-  reasonLabel,
-} from "./format";
-import type {
-  AccountTarget,
-  DeviceTarget,
-  DisconnectTarget,
-} from "./useConnectionActions";
+import { KIND_LABELS, clientLabel, reasonLabel } from "./format";
+import type { AccountTarget, DeviceTarget, DisconnectTarget } from "./useConnectionActions";
 
 /** One line of the details panel's fact list. */
 export interface Fact {
@@ -53,18 +45,11 @@ export interface Selection {
 /** Opens the details panel; `trigger` gets focus back when it closes. */
 export type OpenDetails = (selection: Selection, trigger: HTMLElement) => void;
 
-function account(
-  userId: number | null,
-  username: string,
-): AccountTarget | undefined {
+function account(userId: number | null, username: string): AccountTarget | undefined {
   return userId !== null ? { userId, username } : undefined;
 }
 
-export function liveSelection(
-  c: AdminConnection,
-  now: number,
-  showCountry: boolean,
-): Selection {
+export function liveSelection(c: AdminConnection, now: number, showCountry: boolean): Selection {
   const anonymous = c.userId === null;
   const title = anonymous ? "Public listener" : c.username;
   return {
@@ -96,10 +81,7 @@ export function liveSelection(
   };
 }
 
-export function deviceSelection(
-  s: AdminSession,
-  showCountry: boolean,
-): Selection {
+export function deviceSelection(s: AdminSession, showCountry: boolean): Selection {
   return {
     key: `device:${s.familyId}`,
     title: s.username,
@@ -114,9 +96,7 @@ export function deviceSelection(
     self: s.current,
     facts: [
       { label: "Client", value: clientLabel(s.native) },
-      ...(s.signedInAt
-        ? [{ label: "Signed in", value: formatDateTime(s.signedInAt) }]
-        : []),
+      ...(s.signedInAt ? [{ label: "Signed in", value: formatDateTime(s.signedInAt) }] : []),
       { label: "Last used", value: formatDateTime(s.lastUsedAt) },
       ...(s.userAgent ? [{ label: "User agent", value: s.userAgent }] : []),
     ],
@@ -130,10 +110,7 @@ export function deviceSelection(
   };
 }
 
-export function historySelection(
-  e: AdminConnectionHistoryEntry,
-  showCountry: boolean,
-): Selection {
+export function historySelection(e: AdminConnectionHistoryEntry, showCountry: boolean): Selection {
   const anonymous = e.userId === null;
   const username = e.username ?? `user #${e.userId}`;
   const ended =
@@ -167,9 +144,7 @@ export function historySelection(
     ],
     userId: e.userId,
     // The server refuses these if the device or account is already gone.
-    device: e.familyId
-      ? { familyId: e.familyId, username, current: false }
-      : undefined,
+    device: e.familyId ? { familyId: e.familyId, username, current: false } : undefined,
     account: account(e.userId, username),
   };
 }

@@ -16,9 +16,7 @@ import { trMqttReducer } from "@/app/store";
 const mockSearchCallsQuery = vi.fn();
 
 vi.mock("../callsSlice", async () => {
-  const actual = await vi.importActual<
-    typeof import("../callsSlice")
-  >("../callsSlice");
+  const actual = await vi.importActual<typeof import("../callsSlice")>("../callsSlice");
   return {
     ...actual,
     useSearchCallsQuery: (...args: unknown[]) => mockSearchCallsQuery(...args),
@@ -112,15 +110,13 @@ const testConfig: ScannerConfig = {
   liveTranscriptDisplay: false,
 };
 
-function scannerState(
-  overrides: Partial<RootState["scanner"]> = {},
-): RootState["scanner"] {
+function scannerState(overrides: Partial<RootState["scanner"]> = {}): RootState["scanner"] {
   return {
     isLive: true,
     isPaused: false,
     isAudioActive: false,
     backgroundAudio: false,
-      streamState: "idle" as const,
+    streamState: "idle" as const,
     heldSystem: null,
     heldTG: null,
     avoidList: [],
@@ -137,11 +133,7 @@ function scannerState(
   };
 }
 
-function renderPanel(
-  preloadedState?: Partial<RootState>,
-  isOpen = true,
-  onClose = vi.fn(),
-) {
+function renderPanel(preloadedState?: Partial<RootState>, isOpen = true, onClose = vi.fn()) {
   const store = makeStore(preloadedState);
   const result = render(
     <Provider store={store}>

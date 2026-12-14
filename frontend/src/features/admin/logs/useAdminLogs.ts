@@ -19,7 +19,12 @@ interface QueryState<R> {
   refetch: () => Promise<void>;
 }
 
-function useWsQuery<R>(op: string, params: LogQueryParams, following: boolean, paused: boolean): QueryState<R> {
+function useWsQuery<R>(
+  op: string,
+  params: LogQueryParams,
+  following: boolean,
+  paused: boolean,
+): QueryState<R> {
   const [data, setData] = useState<R | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   // Kept current after each render, for the fetch and timer callbacks.
@@ -97,6 +102,10 @@ export interface LogLevelCounts {
  * The server log counted by level over the range and search, whatever the
  * level filter and row limit: the chips' totals.
  */
-export function useLogCounts(params: Pick<LogQueryParams, "sinceSeconds" | "q">, following: boolean, paused = false) {
+export function useLogCounts(
+  params: Pick<LogQueryParams, "sinceSeconds" | "q">,
+  following: boolean,
+  paused = false,
+) {
   return useWsQuery<LogLevelCounts>("logs.counts", params, following, paused).data;
 }

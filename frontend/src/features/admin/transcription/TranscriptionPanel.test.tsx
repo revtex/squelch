@@ -4,7 +4,12 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import TranscriptionPanel from "./TranscriptionPanel";
 import { ToastProvider } from "@/features/admin/_shell";
-import type { TranscriptionJob, TranscriptionModelsResponse, TranscriptionStats, TranscriptionStatus } from "@/types";
+import type {
+  TranscriptionJob,
+  TranscriptionModelsResponse,
+  TranscriptionStats,
+  TranscriptionStatus,
+} from "@/types";
 
 const now = Math.floor(Date.now() / 1000);
 
@@ -23,7 +28,10 @@ const ops = {
   remove: vi.fn<Op>(),
   retry: vi.fn<Op>(),
 };
-const mutation = (fn: Op, loading = false) => [(arg: unknown) => ({ unwrap: () => fn(arg) }), { isLoading: loading, isError: false }];
+const mutation = (fn: Op, loading = false) => [
+  (arg: unknown) => ({ unwrap: () => fn(arg) }),
+  { isLoading: loading, isError: false },
+];
 const refetch = vi.fn();
 
 type Listener = (topic: string, data: unknown, at: number) => void;
@@ -34,7 +42,11 @@ vi.mock("@/shared/services/ws/adminClient", () => ({
     isConnected: () => false,
     on: (topic: string, cb: Listener) => {
       listeners.set(topic, [...(listeners.get(topic) ?? []), cb]);
-      return () => listeners.set(topic, (listeners.get(topic) ?? []).filter((l) => l !== cb));
+      return () =>
+        listeners.set(
+          topic,
+          (listeners.get(topic) ?? []).filter((l) => l !== cb),
+        );
     },
   },
 }));
@@ -53,7 +65,11 @@ vi.mock("@/features/admin/_shell", async (importOriginal) => ({
     error: modelsError ? new Error(modelsError) : null,
     refetch,
   }),
-  useTranscriptionJobsQuery: (st?: string) => ({ data: jobs.filter((j) => !st || j.status === st), isLoading: false, refetch }),
+  useTranscriptionJobsQuery: (st?: string) => ({
+    data: jobs.filter((j) => !st || j.status === st),
+    isLoading: false,
+    refetch,
+  }),
   useUpdateConfigMutation: () => mutation(ops.updateConfig),
   useTranscriptionTestMutation: () => mutation(ops.test),
   useTranscriptionDownloadMutation: () => mutation(ops.download),
@@ -116,9 +132,48 @@ describe("TranscriptionPanel", () => {
       downloads: [{ model: "ggml-medium.en", current: 62, total: 100, percent: 62 }],
     };
     jobs = [
-      { callId: 1, status: "failed", error: "sidecar timed out", model: "ggml-small.en-tdrz", durationMs: 30000, createdAt: now - 60, finishedAt: now - 30, callTime: now - 120, callDurationMs: 48000, systemLabel: "Lake", talkgroupNumber: 101, talkgroupLabel: "LCSO Disp" },
-      { callId: 2, status: "done", error: "", model: "ggml-small.en-tdrz", durationMs: 1700, createdAt: now - 50, finishedAt: now - 48, callTime: now - 100, callDurationMs: 6000, systemLabel: "Lake", talkgroupNumber: 102, talkgroupLabel: "LC FD Disp" },
-      { callId: 3, status: "skipped", error: "shorter than 1.0 s", model: "ggml-small.en-tdrz", durationMs: 0, createdAt: now - 40, finishedAt: now - 40, callTime: now - 90, callDurationMs: 800, systemLabel: "Lake", talkgroupNumber: null, talkgroupLabel: "" },
+      {
+        callId: 1,
+        status: "failed",
+        error: "sidecar timed out",
+        model: "ggml-small.en-tdrz",
+        durationMs: 30000,
+        createdAt: now - 60,
+        finishedAt: now - 30,
+        callTime: now - 120,
+        callDurationMs: 48000,
+        systemLabel: "Lake",
+        talkgroupNumber: 101,
+        talkgroupLabel: "LCSO Disp",
+      },
+      {
+        callId: 2,
+        status: "done",
+        error: "",
+        model: "ggml-small.en-tdrz",
+        durationMs: 1700,
+        createdAt: now - 50,
+        finishedAt: now - 48,
+        callTime: now - 100,
+        callDurationMs: 6000,
+        systemLabel: "Lake",
+        talkgroupNumber: 102,
+        talkgroupLabel: "LC FD Disp",
+      },
+      {
+        callId: 3,
+        status: "skipped",
+        error: "shorter than 1.0 s",
+        model: "ggml-small.en-tdrz",
+        durationMs: 0,
+        createdAt: now - 40,
+        finishedAt: now - 40,
+        callTime: now - 90,
+        callDurationMs: 800,
+        systemLabel: "Lake",
+        talkgroupNumber: null,
+        talkgroupLabel: "",
+      },
     ];
   });
 
@@ -130,21 +185,39 @@ describe("TranscriptionPanel", () => {
     expect(screen.getByText("Transcribed 24 h").nextSibling).toHaveTextContent("17,530");
     expect(screen.getByText("92% of calls")).toBeInTheDocument();
     expect(screen.getByText("1.8 s")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Show failures" })).toHaveAttribute("href", "/admin/transcription?tab=jobs&status=failed");
+    expect(screen.getByRole("link", { name: "Show failures" })).toHaveAttribute(
+      "href",
+      "/admin/transcription?tab=jobs&status=failed",
+    );
     expect(screen.getByRole("tab", { name: /Models/ })).toHaveTextContent("2");
   });
 
   it("does not claim more than 100% of calls after a catch-up", () => {
     stats = { ...stats, recent24h: 400, calls24h: 180 };
     renderPanel();
-    expect(screen.getByText("Transcribed 24 h").parentElement).toHaveTextContent("includes older calls");
+    expect(screen.getByText("Transcribed 24 h").parentElement).toHaveTextContent(
+      "includes older calls",
+    );
     expect(screen.queryByText(/% of calls/)).toBeNull();
   });
 
   it("says why the sidecar is not connected and reports a test", async () => {
     const user = userEvent.setup();
-    status = { ...status, connected: false, version: "", error: "nothing is listening at that address", poolEnabled: false, workers: 0 };
-    ops.test.mockResolvedValue({ ok: false, latencyMs: 0, version: "", models: 0, error: "nothing is listening at that address" });
+    status = {
+      ...status,
+      connected: false,
+      version: "",
+      error: "nothing is listening at that address",
+      poolEnabled: false,
+      workers: 0,
+    };
+    ops.test.mockResolvedValue({
+      ok: false,
+      latencyMs: 0,
+      version: "",
+      models: 0,
+      error: "nothing is listening at that address",
+    });
     renderPanel();
     expect(screen.getByRole("status", { name: "Sidecar connection" })).toHaveTextContent(
       "Not connected to http://whisper:9673 · nothing is listening at that address",
@@ -163,7 +236,9 @@ describe("TranscriptionPanel", () => {
     await user.click(screen.getByRole("switch", { name: /Transcribe new calls/ }));
     await user.clear(screen.getByLabelText("Skip calls shorter than"));
     await user.type(screen.getByLabelText("Skip calls shorter than"), "1.5");
-    expect(bar.getByText(/Changed:/).closest("p")).toHaveTextContent("Transcribe new calls, Skip calls shorter than");
+    expect(bar.getByText(/Changed:/).closest("p")).toHaveTextContent(
+      "Transcribe new calls, Skip calls shorter than",
+    );
     await user.click(bar.getByRole("button", { name: "Save" }));
     expect(ops.updateConfig).toHaveBeenCalledWith([
       { key: "transcriptionEnabled", value: "false" },
@@ -183,7 +258,9 @@ describe("TranscriptionPanel", () => {
     const sw = screen.getByRole("switch", { name: /Speaker turns/ });
     expect(sw).toBeDisabled();
     expect(sw).not.toBeChecked();
-    expect(screen.getByText(/Needs a tdrz model; ggml-base.en does not support it/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Needs a tdrz model; ggml-base.en does not support it/),
+    ).toBeInTheDocument();
   });
 
   it("lists models with size, speed and speaker turns, and follows a download", async () => {
@@ -199,13 +276,26 @@ describe("TranscriptionPanel", () => {
     const base = within(table).getByText("ggml-base.en").closest("tr")!;
     expect(within(base).getByRole("button", { name: "Use" })).toBeInTheDocument();
     const medium = within(table).getByText("ggml-medium.en").closest("tr")!;
-    expect(within(medium).getByRole("progressbar", { name: "Downloading ggml-medium.en" })).toHaveValue(62);
+    expect(
+      within(medium).getByRole("progressbar", { name: "Downloading ggml-medium.en" }),
+    ).toHaveValue(62);
 
     const turbo = within(table).getByText("ggml-large-v3-turbo").closest("tr")!;
     await user.click(within(turbo).getByRole("button", { name: "Download" }));
     expect(ops.download).toHaveBeenCalledWith({ model: "ggml-large-v3-turbo" });
-    act(() => emit("transcription.download.progress", { model: "ggml-large-v3-turbo", current: 30, total: 100, percent: 30 }));
-    expect(within(screen.getByRole("table", { name: "Models" })).getByRole("progressbar", { name: "Downloading ggml-large-v3-turbo" })).toHaveValue(30);
+    act(() =>
+      emit("transcription.download.progress", {
+        model: "ggml-large-v3-turbo",
+        current: 30,
+        total: 100,
+        percent: 30,
+      }),
+    );
+    expect(
+      within(screen.getByRole("table", { name: "Models" })).getByRole("progressbar", {
+        name: "Downloading ggml-large-v3-turbo",
+      }),
+    ).toHaveValue(30);
     act(() => emit("transcription.download.done", { model: "ggml-large-v3-turbo" }));
     expect(await screen.findByText("Downloaded ggml-large-v3-turbo.")).toBeInTheDocument();
     expect(refetch).toHaveBeenCalled();
@@ -217,9 +307,13 @@ describe("TranscriptionPanel", () => {
   it("switches the active model and asks before deleting one", async () => {
     const user = userEvent.setup();
     renderPanel("/admin/transcription?tab=models");
-    const base = within(screen.getByRole("table", { name: "Models" })).getByText("ggml-base.en").closest("tr")!;
+    const base = within(screen.getByRole("table", { name: "Models" }))
+      .getByText("ggml-base.en")
+      .closest("tr")!;
     await user.click(within(base).getByRole("button", { name: "Use" }));
-    expect(ops.updateConfig).toHaveBeenCalledWith([{ key: "transcriptionModel", value: "ggml-base.en" }]);
+    expect(ops.updateConfig).toHaveBeenCalledWith([
+      { key: "transcriptionModel", value: "ggml-base.en" },
+    ]);
     await user.click(within(base).getByRole("button", { name: "Delete ggml-base.en" }));
     expect(ops.remove).not.toHaveBeenCalled();
     await user.click(within(base).getByRole("button", { name: "Delete" }));

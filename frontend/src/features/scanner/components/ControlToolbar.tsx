@@ -94,8 +94,7 @@ export function ControlToolbar({
   // Mode buttons: equal widths in one row, wrapping to 3 + 2 when the row
   // is narrower than the labels need. LIVE + BKGND share a double cell.
   const cell = "flex-1 basis-[calc((100%-16px)/3)] @[340px]:basis-0 min-w-0";
-  const pair =
-    "grow-[2] basis-[calc((100%-16px)/3*2+8px)] @[340px]:basis-0 min-w-0";
+  const pair = "grow-[2] basis-[calc((100%-16px)/3*2+8px)] @[340px]:basis-0 min-w-0";
   const mode =
     "btn w-full h-11 min-h-11 min-w-0 px-1 gap-1.5 rounded-[4px] border-0 shadow-none text-[11px] sm:text-xs font-bold tracking-[0.1em]";
   const off = "bg-base-300 text-base-content hover:bg-base-300/70";
@@ -114,11 +113,7 @@ export function ControlToolbar({
             onClick={() => onSetVolume(isMuted ? 0.8 : 0)}
             aria-label={isMuted ? "Unmute" : "Mute"}
           >
-            {isMuted ? (
-              <VolumeX className="w-4 h-4" />
-            ) : (
-              <Volume2 className="w-4 h-4" />
-            )}
+            {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
           </button>
           <input
             type="range"
@@ -133,10 +128,7 @@ export function ControlToolbar({
         </div>
 
         <div className="flex items-center gap-[26px]">
-          <div
-            className="tooltip tooltip-bottom"
-            data-tip={backgroundAudio ? inertTip : "Replay"}
-          >
+          <div className="tooltip tooltip-bottom" data-tip={backgroundAudio ? inertTip : "Replay"}>
             <button
               className="btn btn-circle btn-ghost w-12 h-12"
               disabled={backgroundAudio === true || !canReplay}
@@ -152,9 +144,7 @@ export function ControlToolbar({
 
           <div
             className="tooltip tooltip-bottom"
-            data-tip={
-              backgroundAudio ? inertTip : isPaused ? "Resume" : "Pause"
-            }
+            data-tip={backgroundAudio ? inertTip : isPaused ? "Resume" : "Pause"}
           >
             <button
               className="btn btn-circle btn-primary w-16 h-16 border-0"
@@ -173,10 +163,7 @@ export function ControlToolbar({
             </button>
           </div>
 
-          <div
-            className="tooltip tooltip-bottom"
-            data-tip={backgroundAudio ? inertTip : "Skip"}
-          >
+          <div className="tooltip tooltip-bottom" data-tip={backgroundAudio ? inertTip : "Skip"}>
             <button
               className="btn btn-circle btn-ghost w-12 h-12"
               disabled={backgroundAudio === true}
@@ -201,9 +188,7 @@ export function ControlToolbar({
         <div className="flex flex-wrap gap-2">
           <div className={onToggleBackgroundAudio ? `join ${pair}` : cell}>
             <div
-              className={`tooltip tooltip-bottom ${
-                onToggleBackgroundAudio ? "w-1/2" : "w-full"
-              }`}
+              className={`tooltip tooltip-bottom ${onToggleBackgroundAudio ? "w-1/2" : "w-full"}`}
               data-tip="Play in this tab"
             >
               <button
@@ -261,15 +246,9 @@ export function ControlToolbar({
               role="button"
               aria-label="Hold"
               aria-disabled={backgroundAudio === true}
-              data-tip={
-                backgroundAudio ? inertTip : "Stay on this system or talkgroup"
-              }
+              data-tip={backgroundAudio ? inertTip : "Stay on this system or talkgroup"}
               className={`tooltip tooltip-bottom ${mode} ${
-                backgroundAudio
-                  ? "btn-disabled"
-                  : isHolding
-                    ? "btn-primary"
-                    : off
+                backgroundAudio ? "btn-disabled" : isHolding ? "btn-primary" : off
               }`}
             >
               <Lock className="hidden sm:inline w-3.5 h-3.5" />
@@ -282,11 +261,7 @@ export function ControlToolbar({
               <li>
                 <button
                   onClick={() =>
-                    onHoldSystem(
-                      heldSystem !== null
-                        ? null
-                        : (currentCallSystemId ?? null),
-                    )
+                    onHoldSystem(heldSystem !== null ? null : (currentCallSystemId ?? null))
                   }
                 >
                   {heldSystem !== null ? "Release System" : "Hold System"}
@@ -294,9 +269,7 @@ export function ControlToolbar({
               </li>
               <li>
                 <button
-                  onClick={() =>
-                    onHoldTG(heldTG !== null ? null : (currentCallTgId ?? null))
-                  }
+                  onClick={() => onHoldTG(heldTG !== null ? null : (currentCallTgId ?? null))}
                 >
                   {heldTG !== null ? "Release Talkgroup" : "Hold Talkgroup"}
                 </button>
@@ -334,10 +307,7 @@ export function ControlToolbar({
             </ul>
           </div>
 
-          <div
-            className={`tooltip tooltip-bottom ${cell}`}
-            data-tip="Select Talkgroups"
-          >
+          <div className={`tooltip tooltip-bottom ${cell}`} data-tip="Select Talkgroups">
             <button
               className={`${mode} ${selectOpen ? "btn-primary" : off}`}
               onClick={() => {
@@ -351,10 +321,7 @@ export function ControlToolbar({
             </button>
           </div>
 
-          <div
-            className={`tooltip tooltip-bottom ${cell}`}
-            data-tip="Search Calls"
-          >
+          <div className={`tooltip tooltip-bottom ${cell}`} data-tip="Search Calls">
             <button
               className={`${mode} ${searchOpen ? "btn-primary" : off}`}
               onClick={() => {

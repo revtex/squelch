@@ -39,15 +39,25 @@ export const FORMAT_LABEL: Record<string, string> = {
 };
 
 /** The changes an import row would make in a mode: all of them, or only blanks. */
-export function applicableChanges(row: { changes?: ImportChange[] }, mode: ImportMode): ImportChange[] {
+export function applicableChanges(
+  row: { changes?: ImportChange[] },
+  mode: ImportMode,
+): ImportChange[] {
   const changes = row.changes ?? [];
   if (mode === "overwrite") return changes;
   return changes.filter((c) => c.now === "");
 }
 
 /** Rows an import would touch in a mode, excluding the ones ticked off. */
-export function rowsToApply(rows: ImportPreviewRow[], mode: ImportMode, excluded: ReadonlySet<number>): ImportPreviewRow[] {
-  return rows.filter((r) => !excluded.has(r.talkgroupId) && (r.status === "new" || applicableChanges(r, mode).length > 0));
+export function rowsToApply(
+  rows: ImportPreviewRow[],
+  mode: ImportMode,
+  excluded: ReadonlySet<number>,
+): ImportPreviewRow[] {
+  return rows.filter(
+    (r) =>
+      !excluded.has(r.talkgroupId) && (r.status === "new" || applicableChanges(r, mode).length > 0),
+  );
 }
 
 /** One row of any import's review, so a single table can show them all. */
@@ -111,7 +121,13 @@ export function reviewUnits(p: UnitImportPreview): Review {
 
 export function reviewLabels(p: LabelImportPreview): Review {
   return {
-    rows: p.rows.map((r) => ({ key: r.label.toLowerCase(), id: r.label, status: r.status, changes: [], summary: r.label })),
+    rows: p.rows.map((r) => ({
+      key: r.label.toLowerCase(),
+      id: r.label,
+      status: r.status,
+      changes: [],
+      summary: r.label,
+    })),
     problems: p.problems,
     new: p.new,
     changed: 0,
@@ -121,8 +137,14 @@ export function reviewLabels(p: LabelImportPreview): Review {
 }
 
 /** Review rows an import would touch in a mode, minus the ones ticked off. */
-export function reviewRowsToApply(rows: ReviewRow[], mode: ImportMode, excluded: ReadonlySet<string>): ReviewRow[] {
-  return rows.filter((r) => !excluded.has(r.key) && (r.status === "new" || applicableChanges(r, mode).length > 0));
+export function reviewRowsToApply(
+  rows: ReviewRow[],
+  mode: ImportMode,
+  excluded: ReadonlySet<string>,
+): ReviewRow[] {
+  return rows.filter(
+    (r) => !excluded.has(r.key) && (r.status === "new" || applicableChanges(r, mode).length > 0),
+  );
 }
 
 /** Rows an import shows when it is showing changes only. */
@@ -136,8 +158,18 @@ export function reviewChangeCount(rows: ReviewRow[], mode: ImportMode): number {
 }
 
 /** What the toast says once an import is applied. */
-export function importSummary(entity: ImportEntity, r: { created: number; updated?: number; unchanged: number }): string {
-  const one = entity === "talkgroups" ? "new talkgroup" : entity === "units" ? "new unit" : entity === "groups" ? "new group" : "new tag";
+export function importSummary(
+  entity: ImportEntity,
+  r: { created: number; updated?: number; unchanged: number },
+): string {
+  const one =
+    entity === "talkgroups"
+      ? "new talkgroup"
+      : entity === "units"
+        ? "new unit"
+        : entity === "groups"
+          ? "new group"
+          : "new tag";
   const parts = [plural(r.created, one)];
   if (r.updated != null) parts.push(`${r.updated} updated`);
   parts.push(`${r.unchanged} unchanged`);
@@ -169,16 +201,33 @@ export function restoreNote(e: BackupEntity, mode: RestoreMode): string {
   if (e.added > 0) parts.push(`${e.added} added`);
   if (e.changed > 0) parts.push(`${e.changed} differ`);
   if (e.removed > 0) {
-    const names = e.examples.length > 0 ? ` (${e.examples.join(", ")}${e.removed > e.examples.length ? ", …" : ""})` : "";
-    parts.push(mode === "replace" ? `${e.removed} not in the file would be removed${names}` : `${e.removed} not in the file, kept${names}`);
+    const names =
+      e.examples.length > 0
+        ? ` (${e.examples.join(", ")}${e.removed > e.examples.length ? ", …" : ""})`
+        : "";
+    parts.push(
+      mode === "replace"
+        ? `${e.removed} not in the file would be removed${names}`
+        : `${e.removed} not in the file, kept${names}`,
+    );
   }
   return parts.length > 0 ? parts.join("; ") : "same";
 }
 
 /** The totals under a restore's review. */
-export function restoreTotals(entities: BackupEntity[], mode: RestoreMode): { added: number; changed: number; removed: number } {
+export function restoreTotals(
+  entities: BackupEntity[],
+  mode: RestoreMode,
+): { added: number; changed: number; removed: number } {
   return entities.reduce(
-    (t, e) => (e.included ? { added: t.added + e.added, changed: t.changed + e.changed, removed: t.removed + (mode === "replace" ? e.removed : 0) } : t),
+    (t, e) =>
+      e.included
+        ? {
+            added: t.added + e.added,
+            changed: t.changed + e.changed,
+            removed: t.removed + (mode === "replace" ? e.removed : 0),
+          }
+        : t,
     { added: 0, changed: 0, removed: 0 },
   );
 }

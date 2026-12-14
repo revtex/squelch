@@ -23,11 +23,7 @@ interface Question {
   danger: boolean;
 }
 
-function question(
-  kind: ActionKind,
-  s: Selection,
-  myUsername: string | null,
-): Question {
+function question(kind: ActionKind, s: Selection, myUsername: string | null): Question {
   const who = s.anonymous ? "the public listener" : s.title;
   switch (kind) {
     case "disconnect":
@@ -120,15 +116,11 @@ export default function ConnectionDetails({
       value: (
         <span className="break-all font-mono">
           {s.ip ?? "-"}
-          {s.trusted && (
-            <span className="badge ml-2 font-sans">trusted</span>
-          )}
+          {s.trusted && <span className="badge ml-2 font-sans">trusted</span>}
         </span>
       ),
     },
-    ...(s.showCountry
-      ? [{ label: "Country", value: <CountryCell place={s.place} /> }]
-      : []),
+    ...(s.showCountry ? [{ label: "Country", value: <CountryCell place={s.place} /> }] : []),
     ...s.facts,
   ];
 
@@ -139,11 +131,7 @@ export default function ConnectionDetails({
       subtitle={s.subtitle}
       badges={
         <>
-          {s.kind && (
-            <span className={`badge ${KIND_BADGE[s.kind]}`}>
-              {KIND_LABELS[s.kind]}
-            </span>
-          )}
+          {s.kind && <span className={`badge ${KIND_BADGE[s.kind]}`}>{KIND_LABELS[s.kind]}</span>}
           {s.role === "admin" && s.kind !== "admin" && (
             <span className="badge admin-badge-role">admin</span>
           )}
@@ -156,14 +144,12 @@ export default function ConnectionDetails({
 
       {s.self && (
         <div className="alert alert-warning text-sm">
-          This is your own {s.kind ? "session" : "device"}. Signing it out
-          signs you out.
+          This is your own {s.kind ? "session" : "device"}. Signing it out signs you out.
         </div>
       )}
       {s.trusted && (
         <div className="alert text-sm">
-          This address is on the server&apos;s trusted list, so it can&apos;t
-          be blocked from here.
+          This address is on the server&apos;s trusted list, so it can&apos;t be blocked from here.
         </div>
       )}
       {error && (

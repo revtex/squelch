@@ -27,7 +27,11 @@ function localDayStart(unix: number): number {
   return Math.floor(d.getTime() / 1000);
 }
 
-export function fillSeries(buckets: readonly ActivityBucket[], range: ActivityRange, now: number): Series {
+export function fillSeries(
+  buckets: readonly ActivityBucket[],
+  range: ActivityRange,
+  now: number,
+): Series {
   const byHour = new Map<number, number>();
   for (const b of buckets) byHour.set(b.hour, (byHour.get(b.hour) ?? 0) + b.count);
   const lastHour = Math.floor(now / HOUR) * HOUR;
@@ -35,7 +39,8 @@ export function fillSeries(buckets: readonly ActivityBucket[], range: ActivityRa
 
   if (range !== "30d") {
     const points: Point[] = [];
-    for (let h = firstHour; h <= lastHour; h += HOUR) points.push({ at: h, count: byHour.get(h) ?? 0 });
+    for (let h = firstHour; h <= lastHour; h += HOUR)
+      points.push({ at: h, count: byHour.get(h) ?? 0 });
     return { unit: "hour", points };
   }
 
@@ -49,7 +54,7 @@ export function fillSeries(buckets: readonly ActivityBucket[], range: ActivityRa
   // Step by calendar day so a daylight-saving change keeps days whole.
   const cursor = new Date(localDayStart(firstHour) * 1000);
   const end = localDayStart(now);
-  for (let day = localDayStart(firstHour); day <= end; ) {
+  for (let day = localDayStart(firstHour); day <= end;) {
     points.push({ at: day, count: byDay.get(day) ?? 0 });
     cursor.setDate(cursor.getDate() + 1);
     day = Math.floor(cursor.getTime() / 1000);

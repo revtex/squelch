@@ -3,7 +3,14 @@ import { useMemo } from "react";
 import { Download } from "lucide-react";
 import { DataTable, type Column } from "@/features/admin/_shell";
 import { fmtDuration, fmtFreqMHz } from "./format";
-import { RECORDER_STATE_TONE, csvName, downloadText, recorderRows, toCsv, type RecorderRow } from "./trunk";
+import {
+  RECORDER_STATE_TONE,
+  csvName,
+  downloadText,
+  recorderRows,
+  toCsv,
+  type RecorderRow,
+} from "./trunk";
 import type { TrInstance } from "./types";
 
 export interface RecordersTabProps {
@@ -14,19 +21,61 @@ export interface RecordersTabProps {
 export default function RecordersTab({ instance, payload }: RecordersTabProps) {
   const rows = useMemo(() => recorderRows(payload), [payload]);
   const columns: Column<RecorderRow>[] = [
-    { id: "id", header: "Recorder", phone: "title", sortValue: (r) => r.id, cell: (r) => <span className="font-mono">{r.id}</span> },
-    { id: "src", header: "Source", phone: "show", sortValue: (r) => r.source, cell: (r) => r.source ?? "—" },
-    { id: "type", header: "Type", phone: "show", sortValue: (r) => r.type, cell: (r) => r.type ?? "—" },
+    {
+      id: "id",
+      header: "Recorder",
+      phone: "title",
+      sortValue: (r) => r.id,
+      cell: (r) => <span className="font-mono">{r.id}</span>,
+    },
+    {
+      id: "src",
+      header: "Source",
+      phone: "show",
+      sortValue: (r) => r.source,
+      cell: (r) => r.source ?? "—",
+    },
+    {
+      id: "type",
+      header: "Type",
+      phone: "show",
+      sortValue: (r) => r.type,
+      cell: (r) => r.type ?? "—",
+    },
     {
       id: "state",
       header: "State",
       phone: "show",
       sortValue: (r) => r.state,
-      cell: (r) => <span className={`badge badge-sm ${RECORDER_STATE_TONE[r.state] ?? "badge-ghost"}`}>{r.state}</span>,
+      cell: (r) => (
+        <span className={`badge badge-sm ${RECORDER_STATE_TONE[r.state] ?? "badge-ghost"}`}>
+          {r.state}
+        </span>
+      ),
     },
-    { id: "freq", header: "Frequency", phone: "show", sortValue: (r) => r.freq, cell: (r) => <span className="font-mono text-xs">{fmtFreqMHz(r.freq)}</span> },
-    { id: "dur", header: "Busy for", phone: "hide", align: "right", sortValue: (r) => r.duration, cell: (r) => fmtDuration(r.duration) },
-    { id: "calls", header: "Calls", phone: "show", align: "right", sortValue: (r) => r.calls, cell: (r) => (r.calls != null ? r.calls.toLocaleString() : "—") },
+    {
+      id: "freq",
+      header: "Frequency",
+      phone: "show",
+      sortValue: (r) => r.freq,
+      cell: (r) => <span className="font-mono text-xs">{fmtFreqMHz(r.freq)}</span>,
+    },
+    {
+      id: "dur",
+      header: "Busy for",
+      phone: "hide",
+      align: "right",
+      sortValue: (r) => r.duration,
+      cell: (r) => fmtDuration(r.duration),
+    },
+    {
+      id: "calls",
+      header: "Calls",
+      phone: "show",
+      align: "right",
+      sortValue: (r) => r.calls,
+      cell: (r) => (r.calls != null ? r.calls.toLocaleString() : "—"),
+    },
   ];
   return (
     <div className="space-y-3">

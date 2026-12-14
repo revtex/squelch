@@ -59,19 +59,12 @@ export const authSlice = createSlice({
   },
 });
 
-export const {
-  setCredentials,
-  clearCredentials,
-  setSetupStatus,
-  setAuthReady,
-} = authSlice.actions;
+export const { setCredentials, clearCredentials, setSetupStatus, setAuthReady } = authSlice.actions;
 
 export const selectToken = (state: { auth: AuthState }) => state.auth.token;
 export const selectRole = (state: { auth: AuthState }) => state.auth.role;
-export const selectUsername = (state: { auth: AuthState }) =>
-  state.auth.username;
-export const selectAuthReady = (state: { auth: AuthState }) =>
-  state.auth.authReady;
+export const selectUsername = (state: { auth: AuthState }) => state.auth.username;
+export const selectAuthReady = (state: { auth: AuthState }) => state.auth.authReady;
 
 // ── Auth RTK Query endpoints ──
 
@@ -131,10 +124,7 @@ const authApi = api.injectEndpoints({
     getPreferences: builder.query<ListenerPreferences, void>({
       query: () => "/listener/preferences",
     }),
-    updatePreferences: builder.mutation<
-      ListenerPreferences,
-      ListenerPreferences
-    >({
+    updatePreferences: builder.mutation<ListenerPreferences, ListenerPreferences>({
       query: (body) => ({
         url: "/listener/preferences",
         method: "PUT",

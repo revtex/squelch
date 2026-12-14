@@ -107,14 +107,8 @@ export const scannerSlice = createSlice({
     },
     setCurrentCall(state, action: PayloadAction<Call | null>) {
       // Move the previous call into history (skip if already there)
-      if (
-        state.currentCall &&
-        !state.history.some((h) => h.id === state.currentCall!.id)
-      ) {
-        state.history = [state.currentCall, ...state.history].slice(
-          0,
-          MAX_HISTORY,
-        );
+      if (state.currentCall && !state.history.some((h) => h.id === state.currentCall!.id)) {
+        state.history = [state.currentCall, ...state.history].slice(0, MAX_HISTORY);
       }
       state.currentCall = action.payload;
 
@@ -139,14 +133,8 @@ export const scannerSlice = createSlice({
     },
     clearCurrentCall(state) {
       // Move the finished call into history (skip if already there)
-      if (
-        state.currentCall &&
-        !state.history.some((h) => h.id === state.currentCall!.id)
-      ) {
-        state.history = [state.currentCall, ...state.history].slice(
-          0,
-          MAX_HISTORY,
-        );
+      if (state.currentCall && !state.history.some((h) => h.id === state.currentCall!.id)) {
+        state.history = [state.currentCall, ...state.history].slice(0, MAX_HISTORY);
       }
       // Keep the last call visible on the display until a new call starts.
     },
@@ -187,9 +175,7 @@ export const scannerSlice = createSlice({
     },
     addAvoid(state, action: PayloadAction<AvoidEntry>) {
       // Replace if already present
-      state.avoidList = state.avoidList.filter(
-        (a) => a.talkgroupId !== action.payload.talkgroupId,
-      );
+      state.avoidList = state.avoidList.filter((a) => a.talkgroupId !== action.payload.talkgroupId);
       state.avoidList.push(action.payload);
       // Deliberately does NOT touch tgSelection. An avoid is a separate,
       // often time-boxed mute (see audioListenerMiddleware, which checks
@@ -197,9 +183,7 @@ export const scannerSlice = createSlice({
       // permanent disable the moment anything else was saved.
     },
     removeAvoid(state, action: PayloadAction<number>) {
-      state.avoidList = state.avoidList.filter(
-        (a) => a.talkgroupId !== action.payload,
-      );
+      state.avoidList = state.avoidList.filter((a) => a.talkgroupId !== action.payload);
     },
     clearAvoids(state) {
       // Only the avoids are cleared — a talkgroup the user switched off
@@ -299,9 +283,7 @@ export const scannerSlice = createSlice({
     },
     restoreAvoidList(state, action: PayloadAction<AvoidEntry[]>) {
       const now = Date.now();
-      state.avoidList = action.payload.filter(
-        (a) => a.expiresAt === 0 || a.expiresAt > now,
-      );
+      state.avoidList = action.payload.filter((a) => a.expiresAt === 0 || a.expiresAt > now);
     },
     setAllTGs(state, action: PayloadAction<boolean>) {
       const enabled = action.payload;
@@ -318,10 +300,7 @@ export const scannerSlice = createSlice({
     // lives in exactly one place and the toggle always matches the badge the
     // user is looking at — including sections keyed by a placeholder label
     // such as "(No Group)"/"(No Tag)", which match no talkgroup field.
-    setTGsByIds(
-      state,
-      action: PayloadAction<{ ids: number[]; enabled: boolean }>,
-    ) {
+    setTGsByIds(state, action: PayloadAction<{ ids: number[]; enabled: boolean }>) {
       const { ids, enabled } = action.payload;
       for (const id of ids) {
         state.tgSelection[id] = enabled;
@@ -331,9 +310,7 @@ export const scannerSlice = createSlice({
         // section LED could never reach green (and the next click would try
         // to enable again, forever).
         const wanted = new Set(ids);
-        state.avoidList = state.avoidList.filter(
-          (a) => !wanted.has(a.talkgroupId),
-        );
+        state.avoidList = state.avoidList.filter((a) => !wanted.has(a.talkgroupId));
       }
     },
     expireAvoids(state) {

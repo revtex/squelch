@@ -72,11 +72,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       setToasts((list) => [...list.slice(-2), toast]);
       const duration =
         options?.duration ??
-        (kind === "error"
-          ? 0
-          : options?.undo
-            ? UNDO_DURATION
-            : DEFAULT_DURATION);
+        (kind === "error" ? 0 : options?.undo ? UNDO_DURATION : DEFAULT_DURATION);
       if (duration > 0) {
         timers.current.set(
           id,
@@ -109,11 +105,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={t.id}
             role={t.kind === "error" ? "alert" : "status"}
             className={`alert pointer-events-auto flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 shadow-[0_10px_30px_rgb(0_0_0/0.4)] ${
-              t.kind === "error"
-                ? "alert-error"
-                : t.kind === "success"
-                  ? "alert-success"
-                  : ""
+              t.kind === "error" ? "alert-error" : t.kind === "success" ? "alert-success" : ""
             }`}
           >
             <span className="min-w-0 flex-1 whitespace-normal">{t.text}</span>

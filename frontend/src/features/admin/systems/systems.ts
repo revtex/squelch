@@ -14,7 +14,16 @@ export function tabFrom(raw: string | null): Tab {
 }
 
 /** The LED colours the scanner can show, in the order the picker lists them. */
-export const LED_COLORS = ["green", "blue", "cyan", "magenta", "red", "white", "yellow", "orange"] as const;
+export const LED_COLORS = [
+  "green",
+  "blue",
+  "cyan",
+  "magenta",
+  "red",
+  "white",
+  "yellow",
+  "orange",
+] as const;
 
 /** A CSS colour for an LED swatch; the system default is green. */
 export function ledCss(led: string | null | undefined): string {
@@ -77,7 +86,9 @@ export function matchesUnit(u: AdminUnit, query: string): boolean {
   return `${u.unitId} ${u.label ?? ""}`.toLowerCase().includes(q);
 }
 
-export function labelMap(items: Pick<AdminGroup | AdminTag, "id" | "label">[] | undefined): Map<number, string> {
+export function labelMap(
+  items: Pick<AdminGroup | AdminTag, "id" | "label">[] | undefined,
+): Map<number, string> {
   return new Map((items ?? []).map((i) => [i.id, i.label]));
 }
 
@@ -120,7 +131,11 @@ export function fromTalkgroup(tg: AdminTalkgroup | null): TalkgroupFormState {
   };
 }
 
-export function toInput(systemId: number, form: TalkgroupFormState, order: number): AdminTalkgroupInput {
+export function toInput(
+  systemId: number,
+  form: TalkgroupFormState,
+  order: number,
+): AdminTalkgroupInput {
   const freq = form.frequency.trim() === "" ? null : Math.round(Number(form.frequency) * 1e6);
   return {
     systemId,

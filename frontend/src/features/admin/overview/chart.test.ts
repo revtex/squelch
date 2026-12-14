@@ -6,7 +6,14 @@ const NOW = 1_790_000_000 + 1800; // half past an hour
 describe("fillSeries", () => {
   it("gives one point per hour over 24 h, zero where no calls came", () => {
     const hour = Math.floor(NOW / 3600) * 3600;
-    const s = fillSeries([{ hour, count: 5 }, { hour: hour - 5 * 3600, count: 2 }], "24h", NOW);
+    const s = fillSeries(
+      [
+        { hour, count: 5 },
+        { hour: hour - 5 * 3600, count: 2 },
+      ],
+      "24h",
+      NOW,
+    );
     expect(s.unit).toBe("hour");
     expect(s.points).toHaveLength(24);
     expect(s.points[23]).toEqual({ at: hour, count: 5 });

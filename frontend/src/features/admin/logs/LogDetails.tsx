@@ -23,7 +23,14 @@ export interface LogDetailsProps {
 }
 
 /** One server log line in full: attributes, the raw JSON, and where to go next. */
-export default function LogDetails({ log, index, count, onMove, onShowSimilar, onClose }: LogDetailsProps) {
+export default function LogDetails({
+  log,
+  index,
+  count,
+  onMove,
+  onShowSimilar,
+  onClose,
+}: LogDetailsProps) {
   const [copied, setCopied] = useState(false);
   const parsed = parseLog(log);
   const link = relatedLink(log);
@@ -41,7 +48,10 @@ export default function LogDetails({ log, index, count, onMove, onShowSimilar, o
 
   const facts: Fact[] = [
     { label: "Time", value: formatDateTime(log.dateTime) },
-    { label: "Level", value: <span className={`badge ${levelBadge(log.level)}`}>{log.level}</span> },
+    {
+      label: "Level",
+      value: <span className={`badge ${levelBadge(log.level)}`}>{log.level}</span>,
+    },
     { label: "Message", value: <span className="break-words">{parsed.summary}</span> },
   ];
 
@@ -96,7 +106,9 @@ export default function LogDetails({ log, index, count, onMove, onShowSimilar, o
       </PanelSection>
 
       <PanelSection title="Raw">
-        <pre className="max-h-60 overflow-auto rounded-box bg-base-200 p-3 font-mono text-xs">{lineJson(log)}</pre>
+        <pre className="max-h-60 overflow-auto rounded-box bg-base-200 p-3 font-mono text-xs">
+          {lineJson(log)}
+        </pre>
         <ActionButton
           icon={<Copy className="h-4 w-4" />}
           label={copied ? "Copied" : "Copy as JSON"}

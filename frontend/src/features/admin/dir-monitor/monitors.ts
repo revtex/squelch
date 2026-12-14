@@ -85,9 +85,17 @@ export function stateBadge(m: AdminDirMonitor): StateBadge {
   const s = m.status;
   switch (s.state) {
     case "watching":
-      return { id: "watching", label: s.error ? "watching, with trouble" : "watching", badge: s.error ? "badge-warning" : "badge-success" };
+      return {
+        id: "watching",
+        label: s.error ? "watching, with trouble" : "watching",
+        badge: s.error ? "badge-warning" : "badge-success",
+      };
     case "polling":
-      return { id: "polling", label: s.error ? "polling, with trouble" : "polling", badge: s.error ? "badge-warning" : "badge-success" };
+      return {
+        id: "polling",
+        label: s.error ? "polling, with trouble" : "polling",
+        badge: s.error ? "badge-warning" : "badge-success",
+      };
     case "stopped":
       return { id: "stopped", label: "stopped", badge: "badge-error" };
     case "disabled":
@@ -122,7 +130,9 @@ export function destinationLabel(
   const sysName = sys ? sys.label : `system #${m.systemId}`;
   if (m.talkgroupId === null) return sysName;
   const tg = talkgroups.find((t) => t.id === m.talkgroupId);
-  const tgName = tg ? `TG ${tg.talkgroupId}${tg.label ? ` (${tg.label})` : ""}` : `talkgroup #${m.talkgroupId}`;
+  const tgName = tg
+    ? `TG ${tg.talkgroupId}${tg.label ? ` (${tg.label})` : ""}`
+    : `talkgroup #${m.talkgroupId}`;
   return `${sysName} · ${tgName}`;
 }
 
@@ -146,7 +156,8 @@ export function fileName(path: string): string {
 
 /** The wait in words: "2 s", or the default when unset. */
 export function waitLabel(m: AdminDirMonitor): string {
-  if (m.delay === null) return m.usePolling === 1 ? "every 2 s (default)" : "2 s after the last write (default)";
+  if (m.delay === null)
+    return m.usePolling === 1 ? "every 2 s (default)" : "2 s after the last write (default)";
   const secs = m.delay / 1000;
   const shown = Number.isInteger(secs) ? String(secs) : secs.toFixed(1);
   return m.usePolling === 1 ? `every ${shown} s` : `${shown} s after the last write`;

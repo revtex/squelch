@@ -53,8 +53,8 @@ export default function NewSecretPanel({
     >
       {previousUntil && (
         <div className="alert alert-warning">
-          The old secret keeps working until {formatDateTime(previousUntil)}, so
-          you can update the recorder without a gap.
+          The old secret keeps working until {formatDateTime(previousUntil)}, so you can update the
+          recorder without a gap.
         </div>
       )}
       <CopyField label="Secret" value={secret} />
@@ -66,7 +66,12 @@ export default function NewSecretPanel({
       />
       <div className="fieldset">
         <span className="fieldset-legend">Trunk-Recorder plugin</span>
-        <FilterChips label="Trunk-Recorder plugin" options={PLUGINS} value={plugin} onChange={setPlugin} />
+        <FilterChips
+          label="Trunk-Recorder plugin"
+          options={PLUGINS}
+          value={plugin}
+          onChange={setPlugin}
+        />
       </div>
       <CopyField
         label="Trunk-Recorder plugin entry"
@@ -79,14 +84,15 @@ export default function NewSecretPanel({
               <a className="link" href={SQUELCH_PLUGIN_URL} target="_blank" rel="noreferrer">
                 squelch-tr-uploader
               </a>{" "}
-              into its <code>user_plugins/</code> folder and rebuild. Add this entry to the &quot;plugins&quot; list in
-              config.json and set each shortName to match a Trunk-Recorder system.
+              into its <code>user_plugins/</code> folder and rebuild. Add this entry to the
+              &quot;plugins&quot; list in config.json and set each shortName to match a
+              Trunk-Recorder system.
             </>
           ) : (
             <>
               Ships with Trunk-Recorder, so there is nothing to build. It posts to the older{" "}
-              <code>/api/call-upload</code>, which is deprecated: Overview lists these uploads until the recorder
-              moves to the Squelch uploader.
+              <code>/api/call-upload</code>, which is deprecated: Overview lists these uploads until
+              the recorder moves to the Squelch uploader.
             </>
           )
         }

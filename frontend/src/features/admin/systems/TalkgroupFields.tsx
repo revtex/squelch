@@ -12,11 +12,22 @@ export interface TalkgroupFieldsProps {
 }
 
 /** The talkgroup fields as inputs; used for creating and for editing in place. */
-export default function TalkgroupFields({ id, form, groups, tags, numberEditable, onChange }: TalkgroupFieldsProps) {
+export default function TalkgroupFields({
+  id,
+  form,
+  groups,
+  tags,
+  numberEditable,
+  onChange,
+}: TalkgroupFieldsProps) {
   return (
     <>
       {numberEditable && (
-        <Field htmlFor={`${id}-tg`} label="Talkgroup number" hint="The decimal ID your recorder sends.">
+        <Field
+          htmlFor={`${id}-tg`}
+          label="Talkgroup number"
+          hint="The decimal ID your recorder sends."
+        >
           <input
             id={`${id}-tg`}
             type="number"
@@ -30,29 +41,34 @@ export default function TalkgroupFields({ id, form, groups, tags, numberEditable
         </Field>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
-      <Field htmlFor={`${id}-label`} label="Label" hint="Short, for the scanner display.">
-        <input
-          id={`${id}-label`}
-          type="text"
-          className="input w-full"
-          maxLength={64}
-          value={form.label}
-          onChange={(e) => onChange("label", e.target.value)}
-        />
-      </Field>
-      <Field htmlFor={`${id}-name`} label="Name" hint="The full description.">
-        <input
-          id={`${id}-name`}
-          type="text"
-          className="input w-full"
-          value={form.name}
-          onChange={(e) => onChange("name", e.target.value)}
-        />
-      </Field>
+        <Field htmlFor={`${id}-label`} label="Label" hint="Short, for the scanner display.">
+          <input
+            id={`${id}-label`}
+            type="text"
+            className="input w-full"
+            maxLength={64}
+            value={form.label}
+            onChange={(e) => onChange("label", e.target.value)}
+          />
+        </Field>
+        <Field htmlFor={`${id}-name`} label="Name" hint="The full description.">
+          <input
+            id={`${id}-name`}
+            type="text"
+            className="input w-full"
+            value={form.name}
+            onChange={(e) => onChange("name", e.target.value)}
+          />
+        </Field>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field htmlFor={`${id}-group`} label="Group">
-          <select id={`${id}-group`} className="select w-full" value={form.groupId} onChange={(e) => onChange("groupId", e.target.value)}>
+          <select
+            id={`${id}-group`}
+            className="select w-full"
+            value={form.groupId}
+            onChange={(e) => onChange("groupId", e.target.value)}
+          >
             <option value="">None</option>
             {groups.map((g) => (
               <option key={g.id} value={g.id}>
@@ -62,7 +78,12 @@ export default function TalkgroupFields({ id, form, groups, tags, numberEditable
           </select>
         </Field>
         <Field htmlFor={`${id}-tag`} label="Tag">
-          <select id={`${id}-tag`} className="select w-full" value={form.tagId} onChange={(e) => onChange("tagId", e.target.value)}>
+          <select
+            id={`${id}-tag`}
+            className="select w-full"
+            value={form.tagId}
+            onChange={(e) => onChange("tagId", e.target.value)}
+          >
             <option value="">None</option>
             {tags.map((t) => (
               <option key={t.id} value={t.id}>
@@ -71,7 +92,11 @@ export default function TalkgroupFields({ id, form, groups, tags, numberEditable
             ))}
           </select>
         </Field>
-        <Field htmlFor={`${id}-freq`} label="Frequency (MHz)" hint="Optional; shown on the display.">
+        <Field
+          htmlFor={`${id}-freq`}
+          label="Frequency (MHz)"
+          hint="Optional; shown on the display."
+        >
           <input
             id={`${id}-freq`}
             type="number"
@@ -90,7 +115,10 @@ export default function TalkgroupFields({ id, form, groups, tags, numberEditable
           {["", ...LED_COLORS].map((c) => {
             const on = form.led === c;
             return (
-              <label key={c || "default"} className={`${CHIP} ${on ? CHIP_ON : CHIP_OFF} has-[:focus-visible]:outline-2`}>
+              <label
+                key={c || "default"}
+                className={`${CHIP} ${on ? CHIP_ON : CHIP_OFF} has-[:focus-visible]:outline-2`}
+              >
                 <input
                   type="radio"
                   name={`${id}-led`}
@@ -100,7 +128,11 @@ export default function TalkgroupFields({ id, form, groups, tags, numberEditable
                   onChange={() => onChange("led", c)}
                 />
                 {c && (
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: ledCss(c) }} aria-hidden="true" />
+                  <span
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{ backgroundColor: ledCss(c) }}
+                    aria-hidden="true"
+                  />
                 )}
                 {c ? c.charAt(0).toUpperCase() + c.slice(1) : "System default"}
               </label>

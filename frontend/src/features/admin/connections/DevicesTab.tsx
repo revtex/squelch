@@ -7,9 +7,7 @@ import {
   type Column,
 } from "@/features/admin/_shell";
 import type { AdminSession } from "@/types";
-import {
-  deviceLabel,
-} from "./format";
+import { deviceLabel } from "./format";
 import type { HistoryLink } from "./types";
 import { AddressCell, CountryCell, GeoIPCredit } from "./Country";
 import { placeText } from "./place";
@@ -40,9 +38,7 @@ export default function DevicesTab({
   const hour12 = useHour12();
 
   if (isError) {
-    return (
-      <div className="alert alert-error">Failed to load signed-in devices.</div>
-    );
+    return <div className="alert alert-error">Failed to load signed-in devices.</div>;
   }
 
   const rows = (data?.sessions ?? []).filter((s) => matches(s, search));
@@ -121,9 +117,8 @@ export default function DevicesTab({
   return (
     <div className="flex flex-col gap-2">
       <p className="text-sm text-base-content-dim">
-        Every device that can sign back in without a password, whether or not it
-        is connected right now. The address is where it last refreshed its
-        sign-in from.
+        Every device that can sign back in without a password, whether or not it is connected right
+        now. The address is where it last refreshed its sign-in from.
       </p>
       <DataTable
         caption="Signed-in devices"

@@ -204,11 +204,7 @@ export default function DirMonitorForm({
               required
               autoFocus={creating}
             />
-            <button
-              type="button"
-              className="btn join-item"
-              onClick={() => setStep("browse")}
-            >
+            <button type="button" className="btn join-item" onClick={() => setStep("browse")}>
               <FolderOpen className="h-4 w-4" aria-hidden="true" />
               Browse
             </button>
@@ -360,7 +356,11 @@ interface MaskFieldProps {
 /** The filename mask, with a tester that parses an example name as you type. */
 function MaskField({ id, value, onChange }: MaskFieldProps) {
   const [example, setExample] = useState("");
-  const [tested, setTested] = useState<{ mask: string; filename: string; result: MaskTestResult } | null>(null);
+  const [tested, setTested] = useState<{
+    mask: string;
+    filename: string;
+    result: MaskTestResult;
+  } | null>(null);
   const [testMask] = useTestMaskMutation();
   const mask = value.trim();
   const filename = example.trim();
@@ -419,10 +419,7 @@ function MaskField({ id, value, onChange }: MaskFieldProps) {
         />
       </Field>
       {result && (
-        <div
-          role="status"
-          className={`text-sm ${result.ok ? "text-success" : "text-error"}`}
-        >
+        <div role="status" className={`text-sm ${result.ok ? "text-success" : "text-error"}`}>
           {result.ok ? (
             <span>
               Matches.{" "}
@@ -479,7 +476,8 @@ function FolderBrowser({ start, onPick, onBack, onClose }: FolderBrowserProps) {
   };
 
   const go = (path: string) => {
-    const target = path.trim() === "" ? "/" : path.trim().startsWith("/") ? path.trim() : `/${path.trim()}`;
+    const target =
+      path.trim() === "" ? "/" : path.trim().startsWith("/") ? path.trim() : `/${path.trim()}`;
     setJump(target);
     setProblem(null);
     list(target);

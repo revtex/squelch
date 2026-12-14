@@ -25,7 +25,15 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "jobs", label: "Recent jobs" },
 ];
 
-function ConnectionBanner({ status, onTest, testing }: { status: TranscriptionStatus; onTest: () => void; testing: boolean }) {
+function ConnectionBanner({
+  status,
+  onTest,
+  testing,
+}: {
+  status: TranscriptionStatus;
+  onTest: () => void;
+  testing: boolean;
+}) {
   const extra: ReactNode[] = [];
   let lead: ReactNode;
   if (status.connected) {
@@ -68,7 +76,12 @@ function ConnectionBanner({ status, onTest, testing }: { status: TranscriptionSt
           <Fragment key={i}> · {part}</Fragment>
         ))}
       </span>
-      <button type="button" className="btn btn-sm shrink-0 self-center" disabled={testing || !status.url} onClick={onTest}>
+      <button
+        type="button"
+        className="btn btn-sm shrink-0 self-center"
+        disabled={testing || !status.url}
+        onClick={onTest}
+      >
         {testing ? "Testing…" : "Test connection"}
       </button>
     </div>
@@ -91,7 +104,11 @@ export default function TranscriptionPanel() {
   const jobFilter = search.get("status");
   const toast = useToast();
 
-  const { data: status, isLoading: statusLoading, refetch: refetchStatus } = useTranscriptionStatusQuery();
+  const {
+    data: status,
+    isLoading: statusLoading,
+    refetch: refetchStatus,
+  } = useTranscriptionStatusQuery();
   const { data: stats, refetch: refetchStats } = useTranscriptionStatsQuery();
   const models = useTranscriptionModelsQuery();
   const [test, { isLoading: testing }] = useTranscriptionTestMutation();
@@ -141,8 +158,11 @@ export default function TranscriptionPanel() {
   }
   const trend = queueTrend(queue, prevQueue);
   const workers = Math.max(1, status?.workers ?? 1);
-  const behindSec = stats?.avgDurationMs ? Math.round((queue * stats.avgDurationMs) / 1000 / workers) : 0;
-  const share = stats && stats.calls24h > 0 ? Math.round((stats.recent24h / stats.calls24h) * 100) : null;
+  const behindSec = stats?.avgDurationMs
+    ? Math.round((queue * stats.avgDurationMs) / 1000 / workers)
+    : 0;
+  const share =
+    stats && stats.calls24h > 0 ? Math.round((stats.recent24h / stats.calls24h) * 100) : null;
 
   return (
     <div className="space-y-[18px]">
@@ -151,7 +171,12 @@ export default function TranscriptionPanel() {
         subtitle={
           <>
             Turn recordings into text with a{" "}
-            <a href="https://github.com/mutablelogic/go-whisper" className="link" target="_blank" rel="noreferrer">
+            <a
+              href="https://github.com/mutablelogic/go-whisper"
+              className="link"
+              target="_blank"
+              rel="noreferrer"
+            >
               go-whisper
             </a>{" "}
             sidecar. Transcripts show in the scanner and in search.
@@ -182,18 +207,29 @@ export default function TranscriptionPanel() {
               : "turn on under Settings"
           }
         />
-        <StatTile label="Transcribed 24 h" value={(stats?.recent24h ?? 0).toLocaleString()} detail={shareText(share)} />
+        <StatTile
+          label="Transcribed 24 h"
+          value={(stats?.recent24h ?? 0).toLocaleString()}
+          detail={shareText(share)}
+        />
         <StatTile
           label="Avg time per call"
           value={formatSecs(stats?.avgDurationMs ?? 0)}
-          detail={stats && stats.minDurationMs > 0 ? `${formatSecs(stats.minDurationMs)} to ${formatSecs(stats.maxDurationMs)}` : undefined}
+          detail={
+            stats && stats.minDurationMs > 0
+              ? `${formatSecs(stats.minDurationMs)} to ${formatSecs(stats.maxDurationMs)}`
+              : undefined
+          }
         />
         <StatTile
           label="Failed 24 h"
           value={(stats?.failed24h ?? 0).toLocaleString()}
           detail={
             (stats?.failed24h ?? 0) > 0 ? (
-              <Link to="/admin/transcription?tab=jobs&status=failed" className="font-semibold text-base-content hover:underline">
+              <Link
+                to="/admin/transcription?tab=jobs&status=failed"
+                className="font-semibold text-base-content hover:underline"
+              >
                 Show failures
               </Link>
             ) : stats && stats.skipped24h > 0 ? (
@@ -216,12 +252,16 @@ export default function TranscriptionPanel() {
             onClick={() => selectTab(t.id)}
           >
             {t.label}
-            {t.id === "models" && models.data && <span className={`${COUNT} ml-2`}>{models.data.models.length}</span>}
+            {t.id === "models" && models.data && (
+              <span className={`${COUNT} ml-2`}>{models.data.models.length}</span>
+            )}
           </button>
         ))}
       </div>
 
-      {tab === "settings" && status && <SettingsTab status={status} onTest={runTest} testing={testing} onSaved={refresh} />}
+      {tab === "settings" && status && (
+        <SettingsTab status={status} onTest={runTest} testing={testing} onSaved={refresh} />
+      )}
       {tab === "models" && (
         <ModelsTab
           data={models.data}

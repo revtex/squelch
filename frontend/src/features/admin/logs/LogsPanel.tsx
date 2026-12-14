@@ -35,12 +35,17 @@ import {
 } from "./logLines";
 import { useAdminLogs, useAuditTrail, useLogCounts } from "./useAdminLogs";
 
-type Panel = { key: string; kind: "line"; index: number } | { key: string; kind: "audit"; id: number };
+type Panel =
+  { key: string; kind: "line"; index: number } | { key: string; kind: "audit"; id: number };
 
 function timeCell(unix: number, hour12: boolean) {
   const d = new Date(unix * 1000);
   return (
-    <time dateTime={d.toISOString()} title={formatDateTime(unix)} className="font-mono text-[13px] text-base-content-dim">
+    <time
+      dateTime={d.toISOString()}
+      title={formatDateTime(unix)}
+      className="font-mono text-[13px] text-base-content-dim"
+    >
       {formatClock(unix, { hour12 })}
     </time>
   );
@@ -123,9 +128,18 @@ export default function LogsPanel() {
   const auditRows = useMemo(() => audit.rows ?? [], [audit.rows]);
   // The chips count the whole range from the server; the lines above are
   // one level and at most `limit` of them, so tallying them would not.
-  const countParams = useMemo(() => ({ sinceSeconds: params.sinceSeconds, q: params.q }), [params.sinceSeconds, params.q]);
+  const countParams = useMemo(
+    () => ({ sinceSeconds: params.sinceSeconds, q: params.q }),
+    [params.sinceSeconds, params.q],
+  );
   const serverCounts = useLogCounts(countParams, tab === "server" && following, paused);
-  const counts: Record<LevelFilter, number> = serverCounts ?? { all: 0, debug: 0, info: 0, warn: 0, error: 0 };
+  const counts: Record<LevelFilter, number> = serverCounts ?? {
+    all: 0,
+    debug: 0,
+    info: 0,
+    warn: 0,
+    error: 0,
+  };
 
   const selectTab = (next: Tab) => {
     panel.reset();
@@ -136,7 +150,14 @@ export default function LogsPanel() {
   };
 
   const lineColumns: Column<AdminLog>[] = [
-    { id: "time", header: "Time", phone: "plain", sortValue: (l) => l.dateTime, cell: (l) => timeCell(l.dateTime, hour12), className: "whitespace-nowrap" },
+    {
+      id: "time",
+      header: "Time",
+      phone: "plain",
+      sortValue: (l) => l.dateTime,
+      cell: (l) => timeCell(l.dateTime, hour12),
+      className: "whitespace-nowrap",
+    },
     {
       id: "level",
       header: "Level",
@@ -155,8 +176,12 @@ export default function LogsPanel() {
             <span className="flex flex-wrap items-center gap-x-2 font-mono text-xs">
               <span className="font-semibold">{parsed.method}</span>
               <span className="break-all">{parsed.path}</span>
-              {parsed.status != null && <span className={statusClass(parsed.status)}>{parsed.status}</span>}
-              {parsed.latencyMs != null && <span className="text-admin-dim2">{parsed.latencyMs} ms</span>}
+              {parsed.status != null && (
+                <span className={statusClass(parsed.status)}>{parsed.status}</span>
+              )}
+              {parsed.latencyMs != null && (
+                <span className="text-admin-dim2">{parsed.latencyMs} ms</span>
+              )}
             </span>
           );
         }
@@ -167,7 +192,9 @@ export default function LogsPanel() {
               <span
                 key={c.key}
                 className={`rounded px-1.5 py-px font-mono text-xs ${
-                  c.tone === "error" ? "bg-admin-red-bg text-admin-red-fg" : "bg-base-300 text-base-content-dim"
+                  c.tone === "error"
+                    ? "bg-admin-red-bg text-admin-red-fg"
+                    : "bg-base-300 text-base-content-dim"
                 }`}
                 title={`${c.key}=${c.value}`}
               >
@@ -181,7 +208,14 @@ export default function LogsPanel() {
   ];
 
   const auditColumns: Column<AdminAuditRow>[] = [
-    { id: "time", header: "Time", phone: "plain", sortValue: (r) => r.dateTime, cell: (r) => timeCell(r.dateTime, hour12), className: "whitespace-nowrap" },
+    {
+      id: "time",
+      header: "Time",
+      phone: "plain",
+      sortValue: (r) => r.dateTime,
+      cell: (r) => timeCell(r.dateTime, hour12),
+      className: "whitespace-nowrap",
+    },
     {
       id: "level",
       header: "Level",
@@ -189,7 +223,12 @@ export default function LogsPanel() {
       sortValue: (r) => r.level,
       cell: (r) => levelCell(r.level),
     },
-    { id: "event", header: "Event", phone: "title", cell: (r) => <span className="break-words">{r.message}</span> },
+    {
+      id: "event",
+      header: "Event",
+      phone: "title",
+      cell: (r) => <span className="break-words">{r.message}</span>,
+    },
   ];
 
   const selectedLine = p?.kind === "line" ? (lines[p.index] ?? null) : null;
@@ -211,10 +250,22 @@ export default function LogsPanel() {
       />
 
       <div role="tablist" aria-label="Log kind" className="tabs tabs-border">
-        <button type="button" role="tab" aria-selected={tab === "server"} className={`tab ${tab === "server" ? "tab-active" : ""}`} onClick={() => selectTab("server")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "server"}
+          className={`tab ${tab === "server" ? "tab-active" : ""}`}
+          onClick={() => selectTab("server")}
+        >
           Server log
         </button>
-        <button type="button" role="tab" aria-selected={tab === "audit"} className={`tab ${tab === "audit" ? "tab-active" : ""}`} onClick={() => selectTab("audit")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "audit"}
+          className={`tab ${tab === "audit" ? "tab-active" : ""}`}
+          onClick={() => selectTab("audit")}
+        >
           Audit trail
         </button>
       </div>
@@ -279,7 +330,12 @@ export default function LogsPanel() {
         </button>
         <label className="flex items-center gap-2">
           <span className="text-base-content-dim">Up to</span>
-          <select className="select w-auto" aria-label="Lines to load" value={limit} onChange={(e) => setLimit(Number(e.target.value))}>
+          <select
+            className="select w-auto"
+            aria-label="Lines to load"
+            value={limit}
+            onChange={(e) => setLimit(Number(e.target.value))}
+          >
             {LIMITS.map((n) => (
               <option key={n} value={n}>
                 {n.toLocaleString()}
@@ -288,7 +344,9 @@ export default function LogsPanel() {
           </select>
         </label>
         {following && paused && (
-          <span className="text-xs text-base-content-dim">Paused while you read; new lines arrive when you scroll back up.</span>
+          <span className="text-xs text-base-content-dim">
+            Paused while you read; new lines arrive when you scroll back up.
+          </span>
         )}
       </div>
 
@@ -302,7 +360,12 @@ export default function LogsPanel() {
           loading={server.isLoading}
           empty={query || level !== "all" ? "No line matches." : "Nothing logged in this range."}
           defaultSort={{ id: "time", dir: "desc" }}
-          onOpen={(l, trigger) => panel.open({ key: `line:${lines.indexOf(l)}`, kind: "line", index: lines.indexOf(l) }, trigger)}
+          onOpen={(l, trigger) =>
+            panel.open(
+              { key: `line:${lines.indexOf(l)}`, kind: "line", index: lines.indexOf(l) },
+              trigger,
+            )
+          }
           rowLabel={(l) => parseLog(l).summary}
           openKey={p?.kind === "line" ? p.index : null}
         />
@@ -314,16 +377,26 @@ export default function LogsPanel() {
           rows={auditRows}
           rowKey={(r) => r.id}
           loading={audit.isLoading}
-          empty={query ? "No event matches." : "No events in this range. Sign-ins, admin changes, blocks and delivery failures land here."}
+          empty={
+            query
+              ? "No event matches."
+              : "No events in this range. Sign-ins, admin changes, blocks and delivery failures land here."
+          }
           defaultSort={{ id: "time", dir: "desc" }}
-          onOpen={(r, trigger) => panel.open({ key: `audit:${r.id}`, kind: "audit", id: r.id }, trigger)}
+          onOpen={(r, trigger) =>
+            panel.open({ key: `audit:${r.id}`, kind: "audit", id: r.id }, trigger)
+          }
           rowLabel={(r) => r.message}
           openKey={p?.kind === "audit" ? p.id : null}
         />
       )}
 
       <p className="text-right text-xs text-base-content-dim">
-        Newest first · {plural(tab === "server" ? lines.length : auditRows.length, tab === "server" ? "line" : "event")}{" "}
+        Newest first ·{" "}
+        {plural(
+          tab === "server" ? lines.length : auditRows.length,
+          tab === "server" ? "line" : "event",
+        )}{" "}
         {range === "all" ? "loaded" : `in ${rangeWords(range)}`}
         {tab === "server" && (
           <>
@@ -351,7 +424,13 @@ export default function LogsPanel() {
         />
       )}
       {p?.kind === "audit" && selectedAudit && (
-        <DetailsPanel key={p.key} title={selectedAudit.message} titleClassName="break-words text-base" subtitle="Audit event" onClose={panel.close}>
+        <DetailsPanel
+          key={p.key}
+          title={selectedAudit.message}
+          titleClassName="break-words text-base"
+          subtitle="Audit event"
+          onClose={panel.close}
+        >
           <FactList facts={auditFacts} />
           <ActionButton
             icon={<RefreshCw className="h-4 w-4" />}

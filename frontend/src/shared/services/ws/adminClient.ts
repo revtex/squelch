@@ -1,10 +1,6 @@
 import type { AppDispatch } from "@/app/store";
 import { clearCredentials } from "@/features/auth";
-import type {
-  WsAdminInbound,
-  WsAdminOutbound,
-  WsAdminResponse,
-} from "@/shared/types/ws";
+import type { WsAdminInbound, WsAdminOutbound, WsAdminResponse } from "@/shared/types/ws";
 
 type TokenExpiredCallback = () => Promise<string | null>;
 type EventCallback = (topic: string, data: unknown, at: number) => void;
@@ -258,9 +254,10 @@ class AdminWsClient {
       // Surface the v1 error envelope through the promise. Code is
       // attached so callers can branch on validation_failed vs
       // unknown_op vs internal_error without parsing the message string.
-      const err = new Error(
-        payload.error?.message ?? "Unknown admin WS error",
-      ) as Error & { code?: string; details?: unknown };
+      const err = new Error(payload.error?.message ?? "Unknown admin WS error") as Error & {
+        code?: string;
+        details?: unknown;
+      };
       err.code = payload.error?.code;
       err.details = payload.error?.details;
       pending.reject(err);

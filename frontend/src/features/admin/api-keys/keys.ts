@@ -10,9 +10,7 @@ export function allowedSystemIds(k: AdminApiKey): number[] {
   if (!k.systemsJson) return [];
   try {
     const parsed: unknown = JSON.parse(k.systemsJson);
-    return Array.isArray(parsed)
-      ? parsed.filter((x): x is number => typeof x === "number")
-      : [];
+    return Array.isArray(parsed) ? parsed.filter((x): x is number => typeof x === "number") : [];
   } catch {
     return [];
   }
@@ -95,12 +93,13 @@ export function trunkRecorderSnippet(
   systems: AdminSystem[],
   allowed: number[],
 ): string {
-  const chosen =
-    allowed.length > 0 ? systems.filter((s) => allowed.includes(s.id)) : systems;
-  const targets = (chosen.length > 0 ? chosen : [{ label: "your_system", systemId: 1 }]).map((s) => ({
-    shortName: s.label.toLowerCase().replace(/[^a-z0-9]+/g, "_"),
-    systemId: s.systemId,
-  }));
+  const chosen = allowed.length > 0 ? systems.filter((s) => allowed.includes(s.id)) : systems;
+  const targets = (chosen.length > 0 ? chosen : [{ label: "your_system", systemId: 1 }]).map(
+    (s) => ({
+      shortName: s.label.toLowerCase().replace(/[^a-z0-9]+/g, "_"),
+      systemId: s.systemId,
+    }),
+  );
   const entry =
     plugin === "squelch"
       ? {
@@ -114,7 +113,11 @@ export function trunkRecorderSnippet(
           name: "Squelch",
           library: "librdioscanner_uploader.so",
           server: origin,
-          systems: targets.map((t) => ({ shortName: t.shortName, apiKey: secret, systemId: t.systemId })),
+          systems: targets.map((t) => ({
+            shortName: t.shortName,
+            apiKey: secret,
+            systemId: t.systemId,
+          })),
         };
   return JSON.stringify(entry, null, 2);
 }

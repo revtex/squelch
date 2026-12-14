@@ -1,12 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
-import {
-  NavLink,
-  Routes,
-  Route,
-  Navigate,
-  useNavigate,
-  useLocation,
-} from "react-router-dom";
+import { NavLink, Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 import { Home, LogOut, Menu, Search } from "lucide-react";
 import { useAppSelector, useAppDispatch } from "@/app/store";
 import {
@@ -93,7 +86,9 @@ function Badge({ badge, rail }: { badge: NavBadge; rail: boolean }) {
       <span
         aria-hidden="true"
         className={`ml-auto rounded-full px-1.5 py-px text-[11px] font-medium leading-4 tabular-nums ${BADGE_TONE[badge.tone]} ${
-          rail ? "max-lg:absolute max-lg:right-1 max-lg:top-1 max-lg:ml-0 max-lg:px-1 max-lg:text-[10px]" : ""
+          rail
+            ? "max-lg:absolute max-lg:right-1 max-lg:top-1 max-lg:ml-0 max-lg:px-1 max-lg:text-[10px]"
+            : ""
         }`}
       >
         {badge.count}
@@ -122,9 +117,7 @@ function NavGroups({
               : ""
           }`}
         >
-          <h2 className={`${GROUP_TITLE} ${rail ? "max-lg:sr-only" : ""}`}>
-            {g.title}
-          </h2>
+          <h2 className={`${GROUP_TITLE} ${rail ? "max-lg:sr-only" : ""}`}>{g.title}</h2>
           <ul className="flex flex-col gap-0.5">
             {g.items.map((item) => (
               <li key={item.to}>
@@ -177,22 +170,14 @@ function AccountRows({
         <LogOut className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
         Sign out
         {username && (
-          <span className={`ml-auto truncate ${rail ? "max-lg:hidden" : ""}`}>
-            {username}
-          </span>
+          <span className={`ml-auto truncate ${rail ? "max-lg:hidden" : ""}`}>{username}</span>
         )}
       </button>
     </>
   );
 }
 
-function Sidebar({
-  username,
-  onSignOut,
-}: {
-  username: string | null;
-  onSignOut: () => void;
-}) {
+function Sidebar({ username, onSignOut }: { username: string | null; onSignOut: () => void }) {
   const go = useGuardedNavigate();
   const host = useHostname();
   return (
@@ -202,18 +187,13 @@ function Sidebar({
           SQ
         </span>
         <div className="min-w-0 max-lg:sr-only">
-          <b className="block font-sign text-2xl font-normal leading-none tracking-wide">
-            SQUELCH
-          </b>
+          <b className="block font-sign text-2xl font-normal leading-none tracking-wide">SQUELCH</b>
           <span className="block truncate text-[11px] text-base-content-dim">
             Admin{host ? ` · ${host}` : ""}
           </span>
         </div>
       </div>
-      <nav
-        aria-label="Admin sections"
-        className="flex flex-col gap-2 max-lg:gap-1.5"
-      >
+      <nav aria-label="Admin sections" className="flex flex-col gap-2 max-lg:gap-1.5">
         <NavGroups go={go} rail />
       </nav>
       <div className="mt-auto flex flex-col gap-0.5 border-t border-admin-line pt-2.5 max-lg:pt-1.5">
@@ -229,7 +209,8 @@ const STATUS_LABEL = {
   offline: "Offline",
 } as const;
 const STATUS_DOT = {
-  connected: "bg-admin-live shadow-[0_0_0_3px_color-mix(in_oklab,var(--admin-live)_18%,transparent)]",
+  connected:
+    "bg-admin-live shadow-[0_0_0_3px_color-mix(in_oklab,var(--admin-live)_18%,transparent)]",
   connecting: "bg-admin-paused",
   offline: "bg-error",
 } as const;
@@ -263,13 +244,7 @@ function SocketStatus() {
   );
 }
 
-function TopBar({
-  onSearch,
-  onMenu,
-}: {
-  onSearch: () => void;
-  onMenu: () => void;
-}) {
+function TopBar({ onSearch, onMenu }: { onSearch: () => void; onMenu: () => void }) {
   return (
     <header className="sticky top-0 z-30 flex min-h-14 items-center gap-3 border-b border-admin-line bg-base-100 px-3 py-2 md:px-5 md:py-2.5">
       <button
@@ -287,9 +262,7 @@ function TopBar({
         aria-keyshortcuts="Control+K"
       >
         <Search className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-        <span className="min-w-0 flex-1 truncate">
-          Search users, talkgroups, settings…
-        </span>
+        <span className="min-w-0 flex-1 truncate">Search users, talkgroups, settings…</span>
         <kbd className="kbd max-md:hidden" aria-hidden="true">
           Ctrl K
         </kbd>
@@ -367,7 +340,10 @@ function MoreSheet({
         ref={boxRef}
         className="modal-box flex max-h-[80vh] flex-col gap-2 rounded-t-2xl border-x-0 border-b-0 px-3 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-3 shadow-none"
       >
-        <div className="mx-auto mb-1 h-1 w-10 shrink-0 rounded-sm bg-admin-line" aria-hidden="true" />
+        <div
+          className="mx-auto mb-1 h-1 w-10 shrink-0 rounded-sm bg-admin-line"
+          aria-hidden="true"
+        />
         <nav aria-label="Sections" className="flex flex-col gap-2">
           <NavGroups go={goAndClose} />
         </nav>
@@ -413,52 +389,45 @@ function Shell({ onSignOut }: { onSignOut: () => void }) {
 
   return (
     <OverviewDataContext.Provider value={overview}>
-    <div className="flex min-h-screen">
-      <Sidebar username={username} onSignOut={onSignOut} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar
-          onSearch={() => setPaletteOpen(true)}
-          onMenu={() => setMoreOpen(true)}
-        />
-        <main className="flex w-full max-w-[1288px] flex-1 flex-col gap-[18px] px-4 pb-[100px] pt-3.5 sm:px-6 sm:pt-[22px] md:pb-[90px]">
-          <Routes>
-            <Route path="overview" element={<OverviewPanel />} />
-            <Route path="activity" element={<DashboardsPanel />} />
-            <Route path="users" element={<UsersPanel />} />
-            <Route path="connections" element={<ConnectionsPanel />} />
-            <Route path="systems" element={<SystemsPanel />} />
-            <Route path="groups" element={<GroupsTagsPanel />} />
-            <Route path="apikeys" element={<ApiKeysPanel />} />
-            <Route path="dirmonitors" element={<DirMonitorPanel />} />
-            <Route path="forwarding" element={<ForwardingPanel />} />
-            <Route path="downstreams" element={<Navigate to="/admin/forwarding" replace />} />
-            <Route
-              path="webhooks"
-              element={<Navigate to="/admin/forwarding?tab=webhooks" replace />}
-            />
-            <Route path="shared-links" element={<SharedLinksPanel />} />
-            <Route path="transcription" element={<TranscriptionPanel />} />
-            <Route path="settings" element={<SettingsPanel />} />
-            <Route path="options" element={<Navigate to="/admin/settings" replace />} />
-            <Route path="logs" element={<LogsPanel />} />
-            <Route path="trunk-recorder" element={<TrunkRecorderPanel />} />
-            <Route path="tools" element={<ToolsPanel />} />
-            <Route path="*" element={<Navigate to="/admin/overview" replace />} />
-          </Routes>
-        </main>
+      <div className="flex min-h-screen">
+        <Sidebar username={username} onSignOut={onSignOut} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <TopBar onSearch={() => setPaletteOpen(true)} onMenu={() => setMoreOpen(true)} />
+          <main className="flex w-full max-w-[1288px] flex-1 flex-col gap-[18px] px-4 pb-[100px] pt-3.5 sm:px-6 sm:pt-[22px] md:pb-[90px]">
+            <Routes>
+              <Route path="overview" element={<OverviewPanel />} />
+              <Route path="activity" element={<DashboardsPanel />} />
+              <Route path="users" element={<UsersPanel />} />
+              <Route path="connections" element={<ConnectionsPanel />} />
+              <Route path="systems" element={<SystemsPanel />} />
+              <Route path="groups" element={<GroupsTagsPanel />} />
+              <Route path="apikeys" element={<ApiKeysPanel />} />
+              <Route path="dirmonitors" element={<DirMonitorPanel />} />
+              <Route path="forwarding" element={<ForwardingPanel />} />
+              <Route path="downstreams" element={<Navigate to="/admin/forwarding" replace />} />
+              <Route
+                path="webhooks"
+                element={<Navigate to="/admin/forwarding?tab=webhooks" replace />}
+              />
+              <Route path="shared-links" element={<SharedLinksPanel />} />
+              <Route path="transcription" element={<TranscriptionPanel />} />
+              <Route path="settings" element={<SettingsPanel />} />
+              <Route path="options" element={<Navigate to="/admin/settings" replace />} />
+              <Route path="logs" element={<LogsPanel />} />
+              <Route path="trunk-recorder" element={<TrunkRecorderPanel />} />
+              <Route path="tools" element={<ToolsPanel />} />
+              <Route path="*" element={<Navigate to="/admin/overview" replace />} />
+            </Routes>
+          </main>
+        </div>
+        <Dock onMore={() => setMoreOpen(true)} moreOpen={moreOpen} />
+        {moreOpen && (
+          <MoreSheet username={username} onClose={() => setMoreOpen(false)} onSignOut={onSignOut} />
+        )}
+        {paletteOpen && (
+          <CommandPalette settings={SETTINGS_INDEX} onClose={() => setPaletteOpen(false)} />
+        )}
       </div>
-      <Dock onMore={() => setMoreOpen(true)} moreOpen={moreOpen} />
-      {moreOpen && (
-        <MoreSheet
-          username={username}
-          onClose={() => setMoreOpen(false)}
-          onSignOut={onSignOut}
-        />
-      )}
-      {paletteOpen && (
-        <CommandPalette settings={SETTINGS_INDEX} onClose={() => setPaletteOpen(false)} />
-      )}
-    </div>
     </OverviewDataContext.Provider>
   );
 }
@@ -491,8 +460,8 @@ export default function Admin() {
         <div className="text-5xl">🚫</div>
         <h1 className="text-2xl font-bold">Access Denied</h1>
         <p className="max-w-sm text-center text-base-content-dim">
-          Your account does not have administrator privileges. Contact an admin
-          if you believe this is a mistake.
+          Your account does not have administrator privileges. Contact an admin if you believe this
+          is a mistake.
         </p>
         <a href="/" className="btn btn-primary">
           Go to Scanner

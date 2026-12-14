@@ -71,24 +71,14 @@ function bookmarkCallToCall(bc: BookmarkCall): Call {
   };
 }
 
-export default function BookmarksPanel({
-  isOpen,
-  onClose,
-}: BookmarksPanelProps) {
+export default function BookmarksPanel({ isOpen, onClose }: BookmarksPanelProps) {
   const token = useAppSelector(selectToken);
-  const shareableLinks = useAppSelector(
-    (s) => s.scanner.config?.shareableLinks ?? false,
-  );
+  const shareableLinks = useAppSelector((s) => s.scanner.config?.shareableLinks ?? false);
 
-  const { data: bookmarkData, isLoading } = useGetBookmarkCallsQuery(
-    undefined,
-    { skip: !token },
-  );
+  const { data: bookmarkData, isLoading } = useGetBookmarkCallsQuery(undefined, { skip: !token });
 
   const [toggleBookmark] = useToggleBookmarkMutation();
-  const [expandedTranscripts, setExpandedTranscripts] = useState(
-    () => new Set<number>(),
-  );
+  const [expandedTranscripts, setExpandedTranscripts] = useState(() => new Set<number>());
 
   const bookmarkedCalls = bookmarkData?.calls ?? [];
 
@@ -113,13 +103,7 @@ export default function BookmarksPanel({
   return (
     <>
       {/* Backdrop */}
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/50"
-          onClick={onClose}
-          aria-hidden
-        />
-      )}
+      {isOpen && <div className="fixed inset-0 z-40 bg-black/50" onClick={onClose} aria-hidden />}
 
       <div
         className={`fixed inset-y-0 right-0 z-50 w-full sm:w-125 max-w-full bg-base-100 shadow-xl transform transition-transform duration-300 ${
@@ -162,17 +146,13 @@ export default function BookmarksPanel({
                   {call.talkgroupName || call.talkgroupLabel}
                 </div>
                 {/* Row 2: system */}
-                <div className="text-[11px] text-base-content/60 truncate">
-                  {call.systemLabel}
-                </div>
+                <div className="text-[11px] text-base-content/60 truncate">{call.systemLabel}</div>
                 {/* Row 3: freq, UID, TGID */}
                 <div className="flex items-center gap-2 text-[11px] text-base-content/40">
                   {call.frequency != null && call.frequency > 0 && (
                     <span>{(call.frequency / 1e6).toFixed(4)} MHz</span>
                   )}
-                  {call.source != null && call.source > 0 && (
-                    <span>UID: {call.source}</span>
-                  )}
+                  {call.source != null && call.source > 0 && <span>UID: {call.source}</span>}
                   <span className="shrink-0">TGID: {call.talkgroupId}</span>
                   {call.errorCount != null && call.errorCount > 0 && (
                     <span>E:{call.errorCount}</span>

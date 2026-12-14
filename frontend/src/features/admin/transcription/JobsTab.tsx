@@ -35,11 +35,19 @@ function statusBadge(j: TranscriptionJob) {
 }
 
 /** What happened to recent calls, with a retry for the ones that failed. */
-export default function JobsTab({ initialFilter, failed24h, queued, transcribing, onChanged }: JobsTabProps) {
+export default function JobsTab({
+  initialFilter,
+  failed24h,
+  queued,
+  transcribing,
+  onChanged,
+}: JobsTabProps) {
   const toast = useToast();
   const hour12 = useHour12();
   const [filter, setFilter] = useState<Filter>(initialFilter);
-  const { data, isLoading, refetch } = useTranscriptionJobsQuery(filter === "all" ? undefined : filter);
+  const { data, isLoading, refetch } = useTranscriptionJobsQuery(
+    filter === "all" ? undefined : filter,
+  );
   const [retry] = useRetryTranscriptionMutation();
   const [busy, setBusy] = useState<number | "all" | null>(null);
   const rows = data ?? [];
@@ -60,8 +68,20 @@ export default function JobsTab({ initialFilter, failed24h, queued, transcribing
 
   const retryable = rows.filter((j) => j.status === "failed" || j.status === "skipped");
   const columns: Column<TranscriptionJob>[] = [
-    { id: "call", header: "Call", phone: "title", sortValue: jobTitle, cell: (j) => <span className="font-medium">{jobTitle(j)}</span> },
-    { id: "when", header: "When", phone: "show", sortValue: (j) => j.callTime, cell: (j) => formatWhen(j.callTime, { hour12 }) },
+    {
+      id: "call",
+      header: "Call",
+      phone: "title",
+      sortValue: jobTitle,
+      cell: (j) => <span className="font-medium">{jobTitle(j)}</span>,
+    },
+    {
+      id: "when",
+      header: "When",
+      phone: "show",
+      sortValue: (j) => j.callTime,
+      cell: (j) => formatWhen(j.callTime, { hour12 }),
+    },
     {
       id: "result",
       header: "Result",
@@ -71,7 +91,9 @@ export default function JobsTab({ initialFilter, failed24h, queued, transcribing
         <span className="flex flex-wrap items-center gap-2">
           {statusBadge(j)}
           {j.error && <span>{j.error}</span>}
-          {j.status === "done" && j.durationMs > 0 && <span className="text-base-content-dim">{formatSecs(j.durationMs)}</span>}
+          {j.status === "done" && j.durationMs > 0 && (
+            <span className="text-base-content-dim">{formatSecs(j.durationMs)}</span>
+          )}
         </span>
       ),
     },
@@ -115,7 +137,12 @@ export default function JobsTab({ initialFilter, failed24h, queued, transcribing
             type="button"
             className="btn btn-sm ms-auto"
             disabled={busy != null || !transcribing}
-            onClick={() => void doRetry(retryable.map((j) => j.callId), "all")}
+            onClick={() =>
+              void doRetry(
+                retryable.map((j) => j.callId),
+                "all",
+              )
+            }
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Retry {plural(retryable.length, "call")}
@@ -130,9 +157,15 @@ export default function JobsTab({ initialFilter, failed24h, queued, transcribing
         loading={isLoading && !data}
         defaultSort={{ id: "when", dir: "desc" }}
         rowLabel={jobTitle}
-        empty={filter === "all" ? "No calls have been through the transcriber yet." : `No ${JOB_STATUS_LABEL[filter]} jobs.`}
+        empty={
+          filter === "all"
+            ? "No calls have been through the transcriber yet."
+            : `No ${JOB_STATUS_LABEL[filter]} jobs.`
+        }
       />
-      <p className="text-xs text-base-content-dim">Failed counts cover the last 24 hours; the list keeps 30 days.</p>
+      <p className="text-xs text-base-content-dim">
+        Failed counts cover the last 24 hours; the list keeps 30 days.
+      </p>
     </div>
   );
 }

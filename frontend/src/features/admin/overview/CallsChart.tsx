@@ -22,7 +22,15 @@ function tickLabel(at: number, unit: Series["unit"], spanDays: number, hour12: b
   return formatTime(at, { hour12 });
 }
 
-export function CallsChart({ series, hour12, label }: { series: Series; hour12: boolean; label: string }) {
+export function CallsChart({
+  series,
+  hour12,
+  label,
+}: {
+  series: Series;
+  hour12: boolean;
+  label: string;
+}) {
   const pts = series.points;
   if (pts.length < 2) {
     return <p className="text-sm text-base-content-dim">The chart fills in as calls arrive.</p>;
@@ -55,13 +63,32 @@ export function CallsChart({ series, hour12, label }: { series: Series; hour12: 
 
   return (
     <figure className="m-0">
-      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={summary}>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="block h-auto w-full"
+        role="img"
+        aria-label={summary}
+      >
         {[0, 1, 2, 3, 4].map((k) => {
           const v = (top / 4) * k;
           return (
             <g key={k}>
-              <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="currentColor" strokeOpacity={k === 0 ? 0.25 : 0.1} />
-              <text x={L - 8} y={y(v) + 4} textAnchor="end" fontSize={11} fill="currentColor" fillOpacity={0.6}>
+              <line
+                x1={L}
+                x2={W - R}
+                y1={y(v)}
+                y2={y(v)}
+                stroke="currentColor"
+                strokeOpacity={k === 0 ? 0.25 : 0.1}
+              />
+              <text
+                x={L - 8}
+                y={y(v) + 4}
+                textAnchor="end"
+                fontSize={11}
+                fill="currentColor"
+                fillOpacity={0.6}
+              >
                 {compact.format(v)}
               </text>
             </g>
@@ -82,7 +109,14 @@ export function CallsChart({ series, hour12, label }: { series: Series; hour12: 
           </text>
         ))}
         <path d={area} fill="currentColor" fillOpacity={0.14} className="text-info" />
-        <polyline points={line} fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinejoin="round" className="text-info" />
+        <polyline
+          points={line}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.75}
+          strokeLinejoin="round"
+          className="text-info"
+        />
         {peak && (
           <g className="text-secondary">
             <circle cx={x(peakIndex)} cy={y(peak.count)} r={4} fill="currentColor" />

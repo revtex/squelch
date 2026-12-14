@@ -21,7 +21,11 @@ vi.mock("@/shared/services/ws/adminClient", () => ({
       }),
     on: (topic: string, cb: () => void) => {
       listeners.set(topic, [...(listeners.get(topic) ?? []), cb]);
-      return () => listeners.set(topic, (listeners.get(topic) ?? []).filter((l) => l !== cb));
+      return () =>
+        listeners.set(
+          topic,
+          (listeners.get(topic) ?? []).filter((l) => l !== cb),
+        );
     },
   },
 }));
@@ -84,7 +88,9 @@ describe("useWsQuery", () => {
   });
 
   it("with skip, sends nothing and is not loading", () => {
-    const { result } = renderHook(() => useWsQuery<string>("op", undefined, undefined, undefined, { skip: true }));
+    const { result } = renderHook(() =>
+      useWsQuery<string>("op", undefined, undefined, undefined, { skip: true }),
+    );
     expect(pending).toHaveLength(0);
     expect(result.current.isLoading).toBe(false);
   });

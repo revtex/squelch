@@ -14,10 +14,7 @@ import { trMqttReducer } from "@/app/store";
 
 const mockNavigate = vi.fn();
 vi.mock("react-router-dom", async () => {
-  const actual =
-    await vi.importActual<typeof import("react-router-dom")>(
-      "react-router-dom",
-    );
+  const actual = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
   return {
     ...actual,
     useNavigate: () => mockNavigate,
@@ -76,9 +73,7 @@ describe("Setup", () => {
     expect(screen.getByPlaceholderText("Admin username")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Password")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Confirm password")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Create Admin" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Create Admin" })).toBeInTheDocument();
   });
 
   it("shows error when passwords don't match", async () => {
@@ -113,9 +108,7 @@ describe("Setup", () => {
     fireEvent.click(screen.getByRole("button", { name: "Create Admin" }));
 
     await waitFor(() => {
-      expect(
-        screen.getByText("Password must be at least 8 characters"),
-      ).toBeInTheDocument();
+      expect(screen.getByText("Password must be at least 8 characters")).toBeInTheDocument();
     });
   });
 

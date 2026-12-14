@@ -77,9 +77,7 @@ const testConfig: ScannerConfig = {
   liveTranscriptDisplay: false,
 };
 
-function scannerState(
-  overrides: Partial<RootState["scanner"]> = {},
-): RootState["scanner"] {
+function scannerState(overrides: Partial<RootState["scanner"]> = {}): RootState["scanner"] {
   return {
     isLive: false,
     isPaused: false,
@@ -116,11 +114,7 @@ function makeStore(preloadedState?: Partial<RootState>) {
   });
 }
 
-function renderPanel(
-  preloadedState?: Partial<RootState>,
-  isOpen = true,
-  onClose = vi.fn(),
-) {
+function renderPanel(preloadedState?: Partial<RootState>, isOpen = true, onClose = vi.fn()) {
   const store = makeStore(preloadedState);
   const result = render(
     <Provider store={store}>
@@ -130,10 +124,7 @@ function renderPanel(
   return { ...result, store, onClose };
 }
 
-function clickGroupToggle(
-  label: string,
-  actionLabel: "Turn all on" | "Turn all off",
-) {
+function clickGroupToggle(label: string, actionLabel: "Turn all on" | "Turn all off") {
   const headerButton = screen.getByRole("button", {
     name: new RegExp(label, "i"),
   });

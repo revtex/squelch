@@ -1,13 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { X, ChevronDown, ChevronRight, Search } from "lucide-react";
 import { useAppSelector, useAppDispatch } from "@/app/store";
-import {
-  toggleTG,
-  setAllTGs,
-  setTGsByIds,
-  removeAvoid,
-  clearAvoids,
-} from "../scannerSlice";
+import { toggleTG, setAllTGs, setTGsByIds, removeAvoid, clearAvoids } from "../scannerSlice";
 import type { TalkgroupConfig, AvoidEntry } from "@/types";
 
 interface SelectTGPanelProps {
@@ -24,11 +18,7 @@ function formatCountdown(expiresAt: number, now: number): string {
   return `${m}:${s.toString().padStart(2, "0")}`;
 }
 
-function formatTalkgroupLabelName(
-  label?: string,
-  name?: string,
-  talkgroupId?: number,
-): string {
+function formatTalkgroupLabelName(label?: string, name?: string, talkgroupId?: number): string {
   const cleanLabel = (label ?? "").trim();
   const cleanName = (name ?? "").trim();
   if (cleanLabel && cleanName && cleanLabel !== cleanName) {
@@ -131,15 +121,10 @@ function Section({
             {talkgroups.map((tg) => {
               const enabled = tgSelection[tg.id] !== false;
               const secondary = secondaryLabels?.[tg.id];
-              const fullTalkgroupName = formatTalkgroupLabelName(
-                tg.label,
-                tg.name,
-                tg.talkgroupId,
-              );
+              const fullTalkgroupName = formatTalkgroupLabelName(tg.label, tg.name, tg.talkgroupId);
               const avoid = avoidMap.get(tg.id);
               const isAvoided =
-                avoid !== undefined &&
-                (avoid.expiresAt === 0 || avoid.expiresAt > now);
+                avoid !== undefined && (avoid.expiresAt === 0 || avoid.expiresAt > now);
               const isHeld = heldTGs.has(tg.id);
               return (
                 <label
@@ -162,15 +147,10 @@ function Section({
                       style={{ backgroundColor: tg.ledColor }}
                     />
                   )}
-                  <span
-                    className="text-sm truncate flex-1"
-                    title={fullTalkgroupName}
-                  >
+                  <span className="text-sm truncate flex-1" title={fullTalkgroupName}>
                     {fullTalkgroupName}
                   </span>
-                  {isHeld && (
-                    <span className="badge badge-xs badge-secondary">HELD</span>
-                  )}
+                  {isHeld && <span className="badge badge-xs badge-secondary">HELD</span>}
                   {isAvoided && avoid.expiresAt === 0 && (
                     <span className="badge badge-xs badge-error">AVOID</span>
                   )}
@@ -208,18 +188,13 @@ export default function SelectTGPanel({ isOpen, onClose }: SelectTGPanelProps) {
 
   const [activeTab, setActiveTab] = useState<TabId>("groups");
   const [search, setSearch] = useState("");
-  const [expandedSections, setExpandedSections] = useState<
-    Record<string, boolean>
-  >({});
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
   const [now, setNow] = useState(() => Date.now());
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const systems = useMemo(() => config?.systems ?? [], [config]);
-  const allTalkgroups = useMemo(
-    () => systems.flatMap((s) => s.talkgroups ?? []),
-    [systems],
-  );
+  const allTalkgroups = useMemo(() => systems.flatMap((s) => s.talkgroups ?? []), [systems]);
 
   // Avoid lookup: tgId → AvoidEntry
   const avoidMap = useMemo(() => {
@@ -244,10 +219,7 @@ export default function SelectTGPanel({ isOpen, onClose }: SelectTGPanelProps) {
   }, [heldTG, heldSystem, systems]);
 
   // Has any timed avoids? Drive 1-second timer only when needed + panel open
-  const hasTimedAvoids = useMemo(
-    () => avoidList.some((a) => a.expiresAt > 0),
-    [avoidList],
-  );
+  const hasTimedAvoids = useMemo(() => avoidList.some((a) => a.expiresAt > 0), [avoidList]);
   useEffect(() => {
     if (!isOpen || !hasTimedAvoids) return;
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -272,8 +244,7 @@ export default function SelectTGPanel({ isOpen, onClose }: SelectTGPanelProps) {
     (id: number) => {
       const avoid = avoidMap.get(id);
       const isAvoided =
-        avoid !== undefined &&
-        (avoid.expiresAt === 0 || avoid.expiresAt > Date.now());
+        avoid !== undefined && (avoid.expiresAt === 0 || avoid.expiresAt > Date.now());
 
       if (isAvoided) {
         // Clear the avoid entry
@@ -389,8 +360,7 @@ export default function SelectTGPanel({ isOpen, onClose }: SelectTGPanelProps) {
   useEffect(() => {
     if (!searchLower) return;
     const expanded: Record<string, boolean> = {};
-    const entries =
-      activeTab === "groups" ? groupMap : activeTab === "tags" ? tagMap : null;
+    const entries = activeTab === "groups" ? groupMap : activeTab === "tags" ? tagMap : null;
     if (entries) {
       for (const [label, tgs] of entries) {
         if (matchesSection(label, tgs)) {
@@ -414,9 +384,7 @@ export default function SelectTGPanel({ isOpen, onClose }: SelectTGPanelProps) {
 
   // Stats — effective count accounts for avoids
   const totalCount = allTalkgroups.length;
-  const activeCount = allTalkgroups.filter(
-    (tg) => tgSelection[tg.id] !== false,
-  ).length;
+  const activeCount = allTalkgroups.filter((tg) => tgSelection[tg.id] !== false).length;
   const effectiveActiveCount = allTalkgroups.filter((tg) => {
     if (tgSelection[tg.id] === false) return false;
     const avoid = avoidMap.get(tg.id);
@@ -466,11 +434,7 @@ export default function SelectTGPanel({ isOpen, onClose }: SelectTGPanelProps) {
       <div className="fixed inset-0 z-50 flex flex-col bg-base-100">
         <div className="flex items-center justify-between border-b border-base-300 px-4 py-3">
           <h2 className="text-lg font-semibold">Select Talkgroups</h2>
-          <button
-            className="btn btn-ghost btn-sm btn-circle"
-            onClick={onClose}
-            aria-label="Close"
-          >
+          <button className="btn btn-ghost btn-sm btn-circle" onClick={onClose} aria-label="Close">
             <X size={18} />
           </button>
         </div>
@@ -486,11 +450,7 @@ export default function SelectTGPanel({ isOpen, onClose }: SelectTGPanelProps) {
       {/* Header */}
       <div className="flex items-center justify-between border-b border-base-300 px-4 py-3">
         <h2 className="text-lg font-semibold">Select Talkgroups</h2>
-        <button
-          className="btn btn-ghost btn-sm btn-circle"
-          onClick={onClose}
-          aria-label="Close"
-        >
+        <button className="btn btn-ghost btn-sm btn-circle" onClick={onClose} aria-label="Close">
           <X size={18} />
         </button>
       </div>
@@ -530,9 +490,7 @@ export default function SelectTGPanel({ isOpen, onClose }: SelectTGPanelProps) {
           >
             {tab.charAt(0).toUpperCase() + tab.slice(1)}
             {tab === "avoids" && timedAvoids.length > 0 && (
-              <span className="badge badge-xs badge-ghost ml-1.5">
-                {timedAvoids.length}
-              </span>
+              <span className="badge badge-xs badge-ghost ml-1.5">{timedAvoids.length}</span>
             )}
           </button>
         ))}
@@ -550,11 +508,7 @@ export default function SelectTGPanel({ isOpen, onClose }: SelectTGPanelProps) {
           <button
             className="shrink-0"
             onClick={handleToggleAllTGs}
-            aria-label={
-              effectiveActiveCount === totalCount
-                ? "Turn all off"
-                : "Turn all on"
-            }
+            aria-label={effectiveActiveCount === totalCount ? "Turn all off" : "Turn all on"}
           >
             <span
               className={`inline-block w-3 h-3 rounded-full shadow-sm ${
@@ -575,8 +529,8 @@ export default function SelectTGPanel({ isOpen, onClose }: SelectTGPanelProps) {
         {activeTab === "avoids" &&
           (timedAvoids.length === 0 ? (
             <p className="px-4 py-6 text-center text-sm text-base-content/60">
-              No timed avoids. A permanent avoid is turned back on from the
-              talkgroup itself, under Groups, Tags or Systems.
+              No timed avoids. A permanent avoid is turned back on from the talkgroup itself, under
+              Groups, Tags or Systems.
             </p>
           ) : (
             <ul>
@@ -587,11 +541,7 @@ export default function SelectTGPanel({ isOpen, onClose }: SelectTGPanelProps) {
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm">
-                      {formatTalkgroupLabelName(
-                        tg?.label,
-                        tg?.name,
-                        tg?.talkgroupId,
-                      )}
+                      {formatTalkgroupLabelName(tg?.label, tg?.name, tg?.talkgroupId)}
                     </span>
                     {tg && tgSystemLabel[tg.id] && (
                       <span className="block truncate text-xs text-base-content/50">

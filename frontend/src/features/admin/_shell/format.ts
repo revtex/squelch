@@ -78,9 +78,7 @@ export function formatDay(unix: number): string {
 }
 
 function dayNumber(d: Date): number {
-  return Math.round(
-    new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86_400_000,
-  );
+  return Math.round(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86_400_000);
 }
 
 /**

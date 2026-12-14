@@ -4,12 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import UsersPanel from "./UsersPanel";
 import { ToastProvider } from "@/features/admin/_shell";
-import type {
-  AdminConnectionsList,
-  AdminLockoutsList,
-  AdminSystem,
-  AdminUser,
-} from "@/types";
+import type { AdminConnectionsList, AdminLockoutsList, AdminSystem, AdminUser } from "@/types";
 
 const now = Math.floor(Date.now() / 1000);
 
@@ -168,7 +163,9 @@ describe("UsersPanel", () => {
     // The time and address are separate unbreakable pieces inside one titled span.
     expect(
       within(alice).getByText(
-        (_, el) => !!el?.hasAttribute("title") && /^(Today|Yesterday) .* · 198\.51\.100\.4$/.test(el.textContent ?? ""),
+        (_, el) =>
+          !!el?.hasAttribute("title") &&
+          /^(Today|Yesterday) .* · 198\.51\.100\.4$/.test(el.textContent ?? ""),
       ),
     ).toBeInTheDocument();
     expect(within(alice).getByText("limit 2 connections")).toBeInTheDocument();
@@ -223,9 +220,7 @@ describe("UsersPanel", () => {
     expect(panel.getByText("1 signed in")).toBeInTheDocument();
     expect(panel.getByText("Temporary. Must change it at next sign in.")).toBeInTheDocument();
     await user.click(panel.getByRole("button", { name: "Reset password" }));
-    const reset = within(
-      screen.getByRole("dialog", { name: "Reset password for alice" }),
-    );
+    const reset = within(screen.getByRole("dialog", { name: "Reset password for alice" }));
     await user.type(reset.getByLabelText("New password"), "fresh-start-1");
     expect(reset.getByRole("switch", { name: /Require a new password/ })).toBeChecked();
     expect(reset.getByRole("switch", { name: /Sign out everywhere/ })).toBeChecked();

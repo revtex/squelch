@@ -9,20 +9,10 @@ export interface SearchBoxProps {
 }
 
 /** A list page's search field, with a clear button once something is typed. */
-export function SearchBox({
-  value,
-  onChange,
-  label,
-  className = "",
-}: SearchBoxProps) {
+export function SearchBox({ value, onChange, label, className = "" }: SearchBoxProps) {
   return (
-    <label
-      className={`input flex items-center gap-2 rounded-md bg-base-200 ${className}`}
-    >
-      <Search
-        className="h-[18px] w-[18px] shrink-0 text-base-content-dim"
-        aria-hidden="true"
-      />
+    <label className={`input flex items-center gap-2 rounded-md bg-base-200 ${className}`}>
+      <Search className="h-[18px] w-[18px] shrink-0 text-base-content-dim" aria-hidden="true" />
       <input
         type="search"
         className="grow"

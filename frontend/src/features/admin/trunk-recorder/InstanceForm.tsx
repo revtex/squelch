@@ -65,8 +65,16 @@ interface InstanceFormProps {
 }
 
 /** The fields, without buttons: the panel's footer submits by form id. */
-export default function InstanceForm({ editing, serverError, onSubmit, onDirty, onValues }: InstanceFormProps) {
-  const [values, setValues] = useState<InstanceFormValues>(editing ? fromInstance(editing) : DEFAULTS);
+export default function InstanceForm({
+  editing,
+  serverError,
+  onSubmit,
+  onDirty,
+  onValues,
+}: InstanceFormProps) {
+  const [values, setValues] = useState<InstanceFormValues>(
+    editing ? fromInstance(editing) : DEFAULTS,
+  );
   const [errors, setErrors] = useState<Partial<Record<keyof InstanceFormValues, string>>>({});
   const [editingId, setEditingId] = useState<number | undefined>(editing?.id);
   if (editing?.id !== editingId) {
@@ -104,7 +112,8 @@ export default function InstanceForm({ editing, serverError, onSubmit, onDirty, 
     else if (!/^(mqtt|mqtts|tcp|ssl|tls|ws|wss):\/\/\S+/i.test(values.brokerUrl.trim()))
       next.brokerUrl = "Use a scheme and host, like tcp://broker:1883.";
     if (!values.baseTopic.trim()) next.baseTopic = "The base topic is needed.";
-    if (values.passwordMode === "set" && isEdit && !values.password) next.password = "Type the new password, or keep the old one.";
+    if (values.passwordMode === "set" && isEdit && !values.password)
+      next.password = "Type the new password, or keep the old one.";
     setErrors(next);
     if (Object.keys(next).length > 0) return;
     onSubmit(values);
@@ -113,7 +122,12 @@ export default function InstanceForm({ editing, serverError, onSubmit, onDirty, 
   return (
     <form id={INSTANCE_FORM_ID} onSubmit={submit} className="space-y-4" noValidate>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Field htmlFor="tr-label" label="Label" error={errors.label} hint="How this recorder is named on the page and in the audit trail.">
+        <Field
+          htmlFor="tr-label"
+          label="Label"
+          error={errors.label}
+          hint="How this recorder is named on the page and in the audit trail."
+        >
           <input
             id="tr-label"
             className="input input-sm w-full"
@@ -122,7 +136,12 @@ export default function InstanceForm({ editing, serverError, onSubmit, onDirty, 
             autoComplete="off"
           />
         </Field>
-        <Field htmlFor="tr-instance-id" label="Instance ID" error={errors.instanceId} hint="instance_id from the recorder's config; frames from other recorders on the same broker are ignored.">
+        <Field
+          htmlFor="tr-instance-id"
+          label="Instance ID"
+          error={errors.instanceId}
+          hint="instance_id from the recorder's config; frames from other recorders on the same broker are ignored."
+        >
           <input
             id="tr-instance-id"
             className="input input-sm w-full font-mono"
@@ -134,7 +153,12 @@ export default function InstanceForm({ editing, serverError, onSubmit, onDirty, 
         </Field>
       </div>
 
-      <Field htmlFor="tr-broker" label="Broker URL" error={errors.brokerUrl} hint="Reachable from the server. mqtts:// or ssl:// for TLS.">
+      <Field
+        htmlFor="tr-broker"
+        label="Broker URL"
+        error={errors.brokerUrl}
+        hint="Reachable from the server. mqtts:// or ssl:// for TLS."
+      >
         <input
           id="tr-broker"
           className="input input-sm w-full font-mono"
@@ -146,7 +170,12 @@ export default function InstanceForm({ editing, serverError, onSubmit, onDirty, 
       </Field>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Field htmlFor="tr-base-topic" label="Base topic" error={errors.baseTopic} hint="Units and messages topics follow from it unless you change them.">
+        <Field
+          htmlFor="tr-base-topic"
+          label="Base topic"
+          error={errors.baseTopic}
+          hint="Units and messages topics follow from it unless you change them."
+        >
           <input
             id="tr-base-topic"
             className="input input-sm w-full font-mono"
@@ -178,7 +207,11 @@ export default function InstanceForm({ editing, serverError, onSubmit, onDirty, 
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Field htmlFor="tr-username" label="Username" hint="Leave empty for a broker without authentication.">
+        <Field
+          htmlFor="tr-username"
+          label="Username"
+          hint="Leave empty for a broker without authentication."
+        >
           <input
             id="tr-username"
             className="input input-sm w-full"
@@ -202,7 +235,11 @@ export default function InstanceForm({ editing, serverError, onSubmit, onDirty, 
             />
           )}
           {(values.passwordMode === "set" || !isEdit) && (
-            <Field htmlFor="tr-password" label={isEdit ? "New password" : "Password"} error={errors.password}>
+            <Field
+              htmlFor="tr-password"
+              label={isEdit ? "New password" : "Password"}
+              error={errors.password}
+            >
               <input
                 id="tr-password"
                 type="password"
@@ -216,8 +253,17 @@ export default function InstanceForm({ editing, serverError, onSubmit, onDirty, 
         </div>
       </div>
 
-      <Field htmlFor="tr-qos" label="QoS" hint="0 is right for a live dashboard; 1 adds broker retransmits.">
-        <select id="tr-qos" className="select select-sm" value={values.qos} onChange={(e) => change("qos", Number(e.target.value))}>
+      <Field
+        htmlFor="tr-qos"
+        label="QoS"
+        hint="0 is right for a live dashboard; 1 adds broker retransmits."
+      >
+        <select
+          id="tr-qos"
+          className="select select-sm"
+          value={values.qos}
+          onChange={(e) => change("qos", Number(e.target.value))}
+        >
           <option value={0}>0 · at most once</option>
           <option value={1}>1 · at least once</option>
           <option value={2}>2 · exactly once</option>

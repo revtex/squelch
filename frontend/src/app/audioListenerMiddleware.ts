@@ -19,10 +19,7 @@ import { streamCues } from "@/shared/services/audio/streamCues";
  * - Background audio on → the server stream plays instead; drop everything.
  */
 /** True while an AVOID entry for this talkgroup is still in force. */
-function isAvoided(
-  avoidList: RootState["scanner"]["avoidList"],
-  talkgroupId: number,
-): boolean {
+function isAvoided(avoidList: RootState["scanner"]["avoidList"], talkgroupId: number): boolean {
   const now = Date.now();
   for (const entry of avoidList) {
     if (entry.talkgroupId === talkgroupId) {
@@ -39,8 +36,7 @@ audioListenerMiddleware.startListening({
   effect: (action, listenerApi) => {
     const state = listenerApi.getState() as RootState;
     const call = action.payload;
-    const { heldTG, heldSystem, avoidList, tgSelection, backgroundAudio } =
-      state.scanner;
+    const { heldTG, heldSystem, avoidList, tgSelection, backgroundAudio } = state.scanner;
 
     // Background-audio mode moves playback to the server's continuous
     // stream, which applies the selection itself — enqueuing here too would

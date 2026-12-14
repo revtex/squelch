@@ -57,9 +57,10 @@ describe("GroupsTagsPanel", () => {
   it("lists groups and tags with how many talkgroups use them", () => {
     renderPanel();
     const fire = groupList().getByText("Fire").closest("tr")!;
-    expect(
-      within(fire).getByRole("link", { name: "Show 3 talkgroups in Fire" }),
-    ).toHaveAttribute("href", "/admin/systems?group=1");
+    expect(within(fire).getByRole("link", { name: "Show 3 talkgroups in Fire" })).toHaveAttribute(
+      "href",
+      "/admin/systems?group=1",
+    );
     const law = groupList().getByText("Law").closest("tr")!;
     expect(within(law).getByText("unused")).toBeInTheDocument();
     expect(screen.getByText("Dispatch")).toBeInTheDocument();
@@ -72,9 +73,7 @@ describe("GroupsTagsPanel", () => {
     await user.click(screen.getByRole("button", { name: "Add group" }));
     expect(screen.getByLabelText("New group")).toHaveAttribute("placeholder", "New group name");
     expect(createGroup).toHaveBeenCalledWith({ label: "Public Works" });
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      'Added group "Public Works".',
-    );
+    expect(await screen.findByRole("status")).toHaveTextContent('Added group "Public Works".');
   });
 
   it("renames in place and saves on Enter", async () => {
@@ -112,9 +111,7 @@ describe("GroupsTagsPanel", () => {
     await user.selectOptions(select, "EMS");
     await user.click(confirm.getByRole("button", { name: "Move and delete" }));
     expect(deleteGroup).toHaveBeenCalledWith({ id: 1, reassign: true, moveTo: 3 });
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "3 talkgroups moved to EMS",
-    );
+    expect(await screen.findByRole("status")).toHaveTextContent("3 talkgroups moved to EMS");
     expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
   });
 
@@ -126,9 +123,7 @@ describe("GroupsTagsPanel", () => {
     await act(async () => {
       fireEvent.click(confirm.getByRole("button", { name: "Move and delete" }));
     });
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "2 talkgroups use this tag",
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("2 talkgroups use this tag");
     expect(screen.getByText("Dispatch")).toBeInTheDocument();
   });
 });

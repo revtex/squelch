@@ -71,24 +71,13 @@ export function ShareCallButton({
   const handleCopy = useCallback(async () => {
     if (!shareUrl) return;
     const copied = await copyToClipboard(shareUrl);
-    showToast(
-      copied
-        ? "Link copied to clipboard"
-        : "Copy failed - long-press URL to copy",
-    );
+    showToast(copied ? "Link copied to clipboard" : "Copy failed - long-press URL to copy");
   }, [shareUrl, showToast]);
 
   return (
     <>
-      <span
-        className="tooltip tooltip-top tooltip-flush-right"
-        data-tip="Share call"
-      >
-        <button
-          onClick={handleClick}
-          className={className}
-          aria-label="Share call"
-        >
+      <span className="tooltip tooltip-top tooltip-flush-right" data-tip="Share call">
+        <button onClick={handleClick} className={className} aria-label="Share call">
           <Share2 style={{ width: iconSize, height: iconSize }} />
         </button>
       </span>

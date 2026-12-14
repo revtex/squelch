@@ -75,7 +75,8 @@ export default function TalkgroupsTab({
       talkgroups.filter(
         (tg) =>
           matchesTalkgroup(tg, query, groupNames, tagNames) &&
-          (group === "" || (group === "none" ? tg.groupId == null : tg.groupId === Number(group))) &&
+          (group === "" ||
+            (group === "none" ? tg.groupId == null : tg.groupId === Number(group))) &&
           (tag === "" || (tag === "none" ? tg.tagId == null : tg.tagId === Number(tag))) &&
           (!unlabeledOnly || isUnlabeled(tg)),
       ),
@@ -112,7 +113,10 @@ export default function TalkgroupsTab({
         ) : (
           // Capped so a long name truncates instead of widening the table past
           // Calls and Last heard; wider panes give it more room.
-          <span className="block min-w-0 max-w-[13rem] @[1000px]:max-w-[22rem]" title={tg.name || undefined}>
+          <span
+            className="block min-w-0 max-w-[13rem] @[1000px]:max-w-[22rem]"
+            title={tg.name || undefined}
+          >
             <span className="block truncate font-medium">{tg.label ?? "—"}</span>
             {(tg.name || tg.led) && (
               <span className="flex min-w-0 items-center gap-1.5 text-xs text-base-content-dim">
@@ -140,10 +144,16 @@ export default function TalkgroupsTab({
       sortValue: (tg) => (tg.groupId != null ? (groupNames.get(tg.groupId) ?? "") : ""),
       cell: (tg) => (
         <>
-          {tg.groupId != null ? (groupNames.get(tg.groupId) ?? "—") : <span className="text-admin-dim2">—</span>}
+          {tg.groupId != null ? (
+            (groupNames.get(tg.groupId) ?? "—")
+          ) : (
+            <span className="text-admin-dim2">—</span>
+          )}
           {/* In a narrow pane the Tag column gives way and the tag sits here. */}
           {tg.tagId != null && (
-            <span className="block text-xs text-base-content-dim @[860px]:hidden">{tagNames.get(tg.tagId) ?? "—"}</span>
+            <span className="block text-xs text-base-content-dim @[860px]:hidden">
+              {tagNames.get(tg.tagId) ?? "—"}
+            </span>
           )}
         </>
       ),
@@ -154,21 +164,28 @@ export default function TalkgroupsTab({
       phone: "hide",
       className: "hidden @[860px]:table-cell",
       sortValue: (tg) => (tg.tagId != null ? (tagNames.get(tg.tagId) ?? "") : ""),
-      cell: (tg) => (tg.tagId != null ? (tagNames.get(tg.tagId) ?? "—") : <span className="text-admin-dim2">—</span>),
+      cell: (tg) =>
+        tg.tagId != null ? (
+          (tagNames.get(tg.tagId) ?? "—")
+        ) : (
+          <span className="text-admin-dim2">—</span>
+        ),
     },
     {
       id: "calls",
       header: "Calls 24 h",
       phone: "hide",
       sortValue: (tg) => tg.calls24h ?? 0,
-      cell: (tg) => (tg.calls24h ? tg.calls24h.toLocaleString() : <span className="text-admin-dim2">0</span>),
+      cell: (tg) =>
+        tg.calls24h ? tg.calls24h.toLocaleString() : <span className="text-admin-dim2">0</span>,
     },
     {
       id: "last",
       header: "Last heard",
       phone: "show",
       sortValue: (tg) => tg.lastHeard ?? 0,
-      cell: (tg) => (tg.lastHeard ? formatAgo(tg.lastHeard) : <span className="text-admin-dim2">never</span>),
+      cell: (tg) =>
+        tg.lastHeard ? formatAgo(tg.lastHeard) : <span className="text-admin-dim2">never</span>,
     },
   ];
 
@@ -265,10 +282,20 @@ export default function TalkgroupsTab({
             </option>
           ))}
         </select>
-        <button type="button" className="btn btn-sm" disabled={busy} onClick={() => setPending({ kind: "block" })}>
+        <button
+          type="button"
+          className="btn btn-sm"
+          disabled={busy}
+          onClick={() => setPending({ kind: "block" })}
+        >
           Block
         </button>
-        <button type="button" className="btn btn-sm btn-error btn-outline" disabled={busy} onClick={() => setPending({ kind: "delete" })}>
+        <button
+          type="button"
+          className="btn btn-sm btn-error btn-outline"
+          disabled={busy}
+          onClick={() => setPending({ kind: "delete" })}
+        >
           Delete
         </button>
       </div>
@@ -283,7 +310,12 @@ export default function TalkgroupsTab({
           label="Filter by ID, label, name, group or tag"
           className="w-full md:max-w-[340px] md:min-w-[180px] md:flex-[1_1_200px]"
         />
-        <select className="select w-36" aria-label="Filter by group" value={group} onChange={(e) => setGroup(e.target.value)}>
+        <select
+          className="select w-36"
+          aria-label="Filter by group"
+          value={group}
+          onChange={(e) => setGroup(e.target.value)}
+        >
           <option value="">Any group</option>
           <option value="none">No group</option>
           {groups.map((g) => (
@@ -292,7 +324,12 @@ export default function TalkgroupsTab({
             </option>
           ))}
         </select>
-        <select className="select w-36" aria-label="Filter by tag" value={tag} onChange={(e) => setTag(e.target.value)}>
+        <select
+          className="select w-36"
+          aria-label="Filter by tag"
+          value={tag}
+          onChange={(e) => setTag(e.target.value)}
+        >
           <option value="">Any tag</option>
           <option value="none">No tag</option>
           {tags.map((t) => (

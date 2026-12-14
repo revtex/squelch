@@ -19,7 +19,9 @@ vi.mock("./useAdminWsOps", () => ({
   }),
   useListApiKeysQuery: () => ({ data: [{ id: 5, ident: "TR-Lake-South" }] }),
   useListDirMonitorsQuery: () => ({ data: [{ id: 9, directory: "/srv/dispatch" }] }),
-  useListDownstreamsQuery: () => ({ data: [{ id: 2, label: "Cleveland relay", url: "https://x.test" }] }),
+  useListDownstreamsQuery: () => ({
+    data: [{ id: 2, label: "Cleveland relay", url: "https://x.test" }],
+  }),
 }));
 
 function renderPalette(onClose = vi.fn()) {

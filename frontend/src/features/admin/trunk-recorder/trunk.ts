@@ -22,12 +22,16 @@ export function tabFrom(value: string | null): Tab {
 export type InstanceState = "connected" | "disconnected" | "error" | "disabled";
 
 /** The instance's state from the live socket when it has spoken, else the row. */
-export function instanceState(inst: TrInstance, live: InstanceConnectionState | undefined): InstanceState {
+export function instanceState(
+  inst: TrInstance,
+  live: InstanceConnectionState | undefined,
+): InstanceState {
   if (!inst.enabled) return "disabled";
   if (live?.connected) return "connected";
   if (live?.lastError) return "error";
   if (live === undefined) {
-    if (inst.status === "connected" || inst.status === "error" || inst.status === "disconnected") return inst.status;
+    if (inst.status === "connected" || inst.status === "error" || inst.status === "disconnected")
+      return inst.status;
   }
   return "disconnected";
 }
@@ -46,7 +50,11 @@ export function pickInstance(instances: TrInstance[], wanted: number | null): Tr
     const hit = instances.find((i) => i.id === wanted);
     if (hit) return hit;
   }
-  return instances.find((i) => i.enabled && i.status === "connected") ?? instances.find((i) => i.enabled) ?? instances[0];
+  return (
+    instances.find((i) => i.enabled && i.status === "connected") ??
+    instances.find((i) => i.enabled) ??
+    instances[0]
+  );
 }
 
 // ── Frames → rows ────────────────────────────────────────────────────────
@@ -168,9 +176,16 @@ export interface SystemRow {
 }
 
 /** Systems from the systems frame (or the config's list) with each one's decode rate. */
-export function systemRows(systems: unknown, config: unknown, rates: Record<string, SystemRateInfo>): SystemRow[] {
+export function systemRows(
+  systems: unknown,
+  config: unknown,
+  rates: Record<string, SystemRateInfo>,
+): SystemRow[] {
   const sysRec = asRecord(systems);
-  const items = asArray(sysRec?.systems).length > 0 ? asArray(sysRec?.systems) : asArray(unwrapConfig(config).systems);
+  const items =
+    asArray(sysRec?.systems).length > 0
+      ? asArray(sysRec?.systems)
+      : asArray(unwrapConfig(config).systems);
   const rows: SystemRow[] = items.map((it, idx) => {
     const r = asRecord(it) ?? {};
     const name = str(r.sys_name) ?? str(r.short_name) ?? `system ${idx + 1}`;
@@ -245,7 +260,8 @@ export function sourceRows(payload: unknown): SourceRow[] {
 export function sourcesSummary(rows: SourceRow[]): string {
   if (rows.length === 0) return "no SDR sources";
   const byDriver = new Map<string, number>();
-  for (const r of rows) byDriver.set(r.driver ?? "unknown", (byDriver.get(r.driver ?? "unknown") ?? 0) + 1);
+  for (const r of rows)
+    byDriver.set(r.driver ?? "unknown", (byDriver.get(r.driver ?? "unknown") ?? 0) + 1);
   return [...byDriver.entries()].map(([d, n]) => `${n} × ${d}`).join(", ");
 }
 
@@ -276,9 +292,13 @@ export function configFacts(payload: unknown): { label: string; value: string }[
 }
 
 /** The plugin's version, when a frame carries one; the plugin does not always say. */
-export function pluginVersion(config: unknown, status: PluginStatusInfo | undefined): string | undefined {
+export function pluginVersion(
+  config: unknown,
+  status: PluginStatusInfo | undefined,
+): string | undefined {
   const cfg = unwrapConfig(config);
-  const fromConfig = str(cfg.plugin_version) ?? str(cfg.version) ?? str(asRecord(config)?.plugin_version);
+  const fromConfig =
+    str(cfg.plugin_version) ?? str(cfg.version) ?? str(asRecord(config)?.plugin_version);
   if (fromConfig) return fromConfig;
   const s = status as (PluginStatusInfo & { version?: string }) | undefined;
   return s?.version;
@@ -338,7 +358,10 @@ export interface MessageTally extends Omit<MessageStat, "systems"> {
  * capped live list: a busy control channel fills that list in seconds, and
  * counts taken from it would stop climbing.
  */
-export function tallyMessage(tallies: Record<string, MessageTally>, m: Omit<MessageEntry, "seq">): void {
+export function tallyMessage(
+  tallies: Record<string, MessageTally>,
+  m: Omit<MessageEntry, "seq">,
+): void {
   const k = `${m.opcode ?? "?"}|${m.opcodeType ?? "?"}|${m.type ?? "?"}`;
   const sys = m.shortname ?? "?";
   const desc = m.meta ?? m.opcodeDesc ?? m.trunkMsg ?? "";
@@ -411,11 +434,16 @@ export const RATE_STALE_MS = 30_000;
  * A rate held from before a disconnect, or one that stopped arriving, says
  * nothing about now, so it never reads "ok".
  */
-export function systemHealth(r: SystemRow, connected: boolean, now: number): { label: string; badge: string } {
+export function systemHealth(
+  r: SystemRow,
+  connected: boolean,
+  now: number,
+): { label: string; badge: string } {
   if (!connected) return { label: "no feed", badge: "badge-neutral" };
   if (r.rate == null) return { label: "waiting", badge: "badge-neutral" };
   const limit = Math.max(RATE_STALE_MS, (r.rateInterval ?? 0) * 3000);
-  if (r.rateAt == null || now - r.rateAt > limit) return { label: "no recent rate", badge: "badge-warning" };
+  if (r.rateAt == null || now - r.rateAt > limit)
+    return { label: "no recent rate", badge: "badge-warning" };
   if (r.rate > 0) return { label: "ok", badge: "badge-success" };
   return { label: "not decoding", badge: "badge-warning" };
 }

@@ -45,10 +45,7 @@ export default function BlockAddressDialog({
     const payload: CreateIPBlockPayload = {
       address: address.trim(),
       reason: reason.trim(),
-      expiresAt:
-        expiry === "never"
-          ? undefined
-          : Math.floor(Date.now() / 1000) + Number(expiry),
+      expiresAt: expiry === "never" ? undefined : Math.floor(Date.now() / 1000) + Number(expiry),
       ...(warning ? { force: true } : {}),
     };
     try {
@@ -86,19 +83,14 @@ export default function BlockAddressDialog({
   };
 
   return (
-    <dialog
-      open
-      className="modal modal-open"
-      aria-labelledby="block-address-title"
-    >
+    <dialog open className="modal modal-open" aria-labelledby="block-address-title">
       <div className="modal-box max-w-md">
         <h3 id="block-address-title" className="text-lg font-bold">
           Block an address
         </h3>
         <p className="py-2 text-sm text-base-content-dim">
-          Everything from this address is refused: listening, the admin
-          dashboard and uploads from recorders. Anyone connected from it now is
-          dropped.
+          Everything from this address is refused: listening, the admin dashboard and uploads from
+          recorders. Anyone connected from it now is dropped.
         </p>
         <form className="space-y-3" onSubmit={(e) => void submit(e)}>
           <label className="form-control w-full">

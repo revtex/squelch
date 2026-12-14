@@ -39,7 +39,14 @@ function stateBadge(row: ModelRow) {
 }
 
 /** The models the sidecar has and could fetch, with what each one costs. */
-export default function ModelsTab({ data, loading, error, activeModel, transcribing, onChanged }: ModelsTabProps) {
+export default function ModelsTab({
+  data,
+  loading,
+  error,
+  activeModel,
+  transcribing,
+  onChanged,
+}: ModelsTabProps) {
   const toast = useToast();
   const [download] = useTranscriptionDownloadMutation();
   const [cancel] = useCancelModelDownloadMutation();
@@ -90,7 +97,12 @@ export default function ModelsTab({ data, loading, error, activeModel, transcrib
       },
       "The download could not start.",
     );
-  const stop = (model: string) => run(model, async () => void (await cancel({ model }).unwrap()), "The download could not be stopped.");
+  const stop = (model: string) =>
+    run(
+      model,
+      async () => void (await cancel({ model }).unwrap()),
+      "The download could not be stopped.",
+    );
   const del = (model: string) =>
     run(
       model,
@@ -173,10 +185,17 @@ export default function ModelsTab({ data, loading, error, activeModel, transcrib
                         onConfirm={() => void del(row.id)}
                       />
                     ) : row.state === "active" ? (
-                      <span className="text-xs text-base-content-dim">{transcribing ? "in use" : "selected"}</span>
+                      <span className="text-xs text-base-content-dim">
+                        {transcribing ? "in use" : "selected"}
+                      </span>
                     ) : row.state === "downloaded" ? (
                       <span className="inline-flex gap-1">
-                        <button type="button" className="btn btn-sm" disabled={isBusy} onClick={() => void use(row.id)}>
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          disabled={isBusy}
+                          onClick={() => void use(row.id)}
+                        >
                           Use
                         </button>
                         <button
@@ -190,11 +209,21 @@ export default function ModelsTab({ data, loading, error, activeModel, transcrib
                         </button>
                       </span>
                     ) : row.state === "downloading" ? (
-                      <button type="button" className="btn btn-sm btn-ghost" disabled={isBusy} onClick={() => void stop(row.id)}>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-ghost"
+                        disabled={isBusy}
+                        onClick={() => void stop(row.id)}
+                      >
                         Cancel
                       </button>
                     ) : (
-                      <button type="button" className="btn btn-sm" disabled={isBusy} onClick={() => void fetch(row.id)}>
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        disabled={isBusy}
+                        onClick={() => void fetch(row.id)}
+                      >
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />
                         Download
                       </button>
@@ -207,7 +236,8 @@ export default function ModelsTab({ data, loading, error, activeModel, transcrib
         </table>
       </div>
       <p className="text-xs text-base-content-dim">
-        Sizes are the model files; speed is relative and depends on the sidecar's CPU. Downloads continue if you leave this page.
+        Sizes are the model files; speed is relative and depends on the sidecar's CPU. Downloads
+        continue if you leave this page.
       </p>
     </div>
   );

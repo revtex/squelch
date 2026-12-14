@@ -42,8 +42,34 @@ const keys: AdminApiKey[] = [
 ];
 
 const systems: AdminSystem[] = [
-  { id: 10, systemId: 1, label: "County PD", autoPopulateTalkgroups: 1, blacklistsJson: null, led: null, order: 0, talkgroups: 0, units: 0, calls24h: 0, lastCall: null, blocked: [] },
-  { id: 11, systemId: 2, label: "Fire", autoPopulateTalkgroups: 1, blacklistsJson: null, led: null, order: 1, talkgroups: 0, units: 0, calls24h: 0, lastCall: null, blocked: [] },
+  {
+    id: 10,
+    systemId: 1,
+    label: "County PD",
+    autoPopulateTalkgroups: 1,
+    blacklistsJson: null,
+    led: null,
+    order: 0,
+    talkgroups: 0,
+    units: 0,
+    calls24h: 0,
+    lastCall: null,
+    blocked: [],
+  },
+  {
+    id: 11,
+    systemId: 2,
+    label: "Fire",
+    autoPopulateTalkgroups: 1,
+    blacklistsJson: null,
+    led: null,
+    order: 1,
+    talkgroups: 0,
+    units: 0,
+    calls24h: 0,
+    lastCall: null,
+    blocked: [],
+  },
 ];
 
 type Op = (arg: unknown) => Promise<unknown>;
@@ -80,10 +106,19 @@ function renderPanel() {
 describe("ApiKeysPanel", () => {
   beforeEach(() => {
     for (const op of [createOp, updateOp, deleteOp, rotateOp]) op.mockReset();
-    createOp.mockResolvedValue({ ...keys[0], id: 3, ident: "Site B", createdKey: "new-secret-123" });
+    createOp.mockResolvedValue({
+      ...keys[0],
+      id: 3,
+      ident: "Site B",
+      createdKey: "new-secret-123",
+    });
     updateOp.mockResolvedValue(keys[0]);
     deleteOp.mockResolvedValue({ ok: true });
-    rotateOp.mockResolvedValue({ ...keys[0], createdKey: "rotated-secret", previousKeyExpiresAt: now + 86_400 });
+    rotateOp.mockResolvedValue({
+      ...keys[0],
+      createdKey: "rotated-secret",
+      previousKeyExpiresAt: now + 86_400,
+    });
   });
 
   it("lists keys by label with status, systems by name and usage", () => {
@@ -133,8 +168,14 @@ describe("ApiKeysPanel", () => {
     // The Squelch uploader is the default: one key for the plugin, native endpoint.
     const entry = () => secret.getByText(/"library"/).textContent ?? "";
     expect(entry()).toMatch(/libsquelch_uploader\.so/);
-    expect(JSON.parse(entry())).toMatchObject({ apiKey: "new-secret-123", systems: [{ systemId: expect.any(Number) }] });
-    expect(secret.getByText(/squelch-tr-uploader/)).toHaveAttribute("href", "https://github.com/revtex/squelch-tr-uploader");
+    expect(JSON.parse(entry())).toMatchObject({
+      apiKey: "new-secret-123",
+      systems: [{ systemId: expect.any(Number) }],
+    });
+    expect(secret.getByText(/squelch-tr-uploader/)).toHaveAttribute(
+      "href",
+      "https://github.com/revtex/squelch-tr-uploader",
+    );
     // The built-in rdio-scanner uploader stays one click away, with the key on each system.
     await user.click(secret.getByRole("radio", { name: "Built-in rdio-scanner" }));
     expect(entry()).toMatch(/librdioscanner_uploader\.so/);
@@ -152,9 +193,7 @@ describe("ApiKeysPanel", () => {
     await user.click(details.getByRole("button", { name: "Rotate secret" }));
     await user.click(details.getByRole("button", { name: "Rotate secret" }));
     expect(rotateOp).toHaveBeenCalledWith(1);
-    const secret = within(
-      await screen.findByRole("dialog", { name: "New secret for TR North" }),
-    );
+    const secret = within(await screen.findByRole("dialog", { name: "New secret for TR North" }));
     expect(secret.getByLabelText("Secret")).toHaveValue("rotated-secret");
     expect(secret.getByText(/old secret keeps working until/)).toBeInTheDocument();
     expect(secret.getByText(/Bearer rotated-secret/)).toBeInTheDocument();

@@ -4,11 +4,24 @@ import { attentionItems, healthPills, navBadges, type OverviewSources } from "./
 
 const NOW = 1_790_000_000;
 
-function monitor(id: number, state: AdminDirMonitor["status"]["state"], error = ""): AdminDirMonitor {
+function monitor(
+  id: number,
+  state: AdminDirMonitor["status"]["state"],
+  error = "",
+): AdminDirMonitor {
   return {
     id,
     directory: `/srv/m${id}`,
-    status: { state, error, since: NOW - 600, lastFile: "", lastFileAt: null, lastResult: "", lastCallId: null, ingested24h: 0 },
+    status: {
+      state,
+      error,
+      since: NOW - 600,
+      lastFile: "",
+      lastFileAt: null,
+      lastResult: "",
+      lastCallId: null,
+      ingested24h: 0,
+    },
   } as unknown as AdminDirMonitor;
 }
 
@@ -18,7 +31,16 @@ function downstream(id: number, ok: boolean | null, disabled = 0): AdminDownstre
     label: `DS ${id}`,
     url: "https://up.example.org",
     disabled,
-    last: ok === null ? null : { ok, status: ok ? 200 : 401, error: ok ? "" : "401 Unauthorized", millis: 5, at: NOW - 60 },
+    last:
+      ok === null
+        ? null
+        : {
+            ok,
+            status: ok ? 200 : 401,
+            error: ok ? "" : "401 Unauthorized",
+            millis: 5,
+            at: NOW - 60,
+          },
     failed24h: ok === false ? 3 : 0,
   } as unknown as AdminDownstream;
 }
@@ -27,7 +49,13 @@ const base: OverviewSources = { now: NOW, hour12: false };
 
 describe("attentionItems", () => {
   it("is empty when nothing is wrong", () => {
-    expect(attentionItems({ ...base, monitors: [monitor(1, "watching")], downstreams: [downstream(1, true)] })).toEqual([]);
+    expect(
+      attentionItems({
+        ...base,
+        monitors: [monitor(1, "watching")],
+        downstreams: [downstream(1, true)],
+      }),
+    ).toEqual([]);
   });
 
   it("lists stopped monitors first, as errors, with a link that opens them", () => {
@@ -56,9 +84,30 @@ describe("attentionItems", () => {
       ...base,
       legacy: [
         // The report cuts labels to six characters; the id tells keys apart.
-        { path: "/api/call-upload", method: "POST", apiKeyIdent: "TR-Lak", apiKeyId: 9, count: 400, lastSeen: "" },
-        { path: "/api/trunk-recorder-call-upload", method: "POST", apiKeyIdent: "TR-Lak", apiKeyId: 9, count: 12, lastSeen: "" },
-        { path: "/api/call-upload", method: "POST", apiKeyIdent: "TR-Lak", apiKeyId: 10, count: 5, lastSeen: "" },
+        {
+          path: "/api/call-upload",
+          method: "POST",
+          apiKeyIdent: "TR-Lak",
+          apiKeyId: 9,
+          count: 400,
+          lastSeen: "",
+        },
+        {
+          path: "/api/trunk-recorder-call-upload",
+          method: "POST",
+          apiKeyIdent: "TR-Lak",
+          apiKeyId: 9,
+          count: 12,
+          lastSeen: "",
+        },
+        {
+          path: "/api/call-upload",
+          method: "POST",
+          apiKeyIdent: "TR-Lak",
+          apiKeyId: 10,
+          count: 5,
+          lastSeen: "",
+        },
         { path: "/api/call-upload", method: "POST", apiKeyIdent: "", count: 3, lastSeen: "" },
       ],
       apiKeys: [
@@ -76,14 +125,18 @@ describe("attentionItems", () => {
 
   it("flags transcription failures and a long queue only while transcription is on", () => {
     const t = { poolEnabled: true, failed24h: 2, queueDepth: 40 } as TranscriptionStats;
-    expect(attentionItems({ ...base, transcription: t }).map((i) => i.key)).toEqual(["transcription-failed", "transcription-queue"]);
+    expect(attentionItems({ ...base, transcription: t }).map((i) => i.key)).toEqual([
+      "transcription-failed",
+      "transcription-queue",
+    ]);
     expect(attentionItems({ ...base, transcription: { ...t, poolEnabled: false } })).toEqual([]);
   });
 });
 
 describe("healthPills", () => {
   it("turns ingest amber after 30 quiet minutes", () => {
-    const pill = (lastCallAt: number) => healthPills({ ...base, lastCallAt }).find((p) => p.id === "ingest");
+    const pill = (lastCallAt: number) =>
+      healthPills({ ...base, lastCallAt }).find((p) => p.id === "ingest");
     expect(pill(NOW - 180)).toMatchObject({ tone: "ok", text: "Ingest · last call 3 min ago" });
     expect(pill(NOW - 31 * 60)?.tone).toBe("warn");
     expect(pill(0)).toMatchObject({ tone: "off", text: "Ingest · no calls yet" });
@@ -96,18 +149,30 @@ describe("healthPills", () => {
       storage: { volumeTotalBytes: 120e9, volumeFreeBytes: 79e9 } as never,
       pruneDays: 30,
     });
-    expect(pills.find((p) => p.id === "forwarding")).toMatchObject({ tone: "warn", text: "Forwarding · 1 downstream failing" });
-    expect(pills.find((p) => p.id === "storage")).toMatchObject({ tone: "ok", text: "Storage · 41 GB of 120 GB, prune 30 d" });
+    expect(pills.find((p) => p.id === "forwarding")).toMatchObject({
+      tone: "warn",
+      text: "Forwarding · 1 downstream failing",
+    });
+    expect(pills.find((p) => p.id === "storage")).toMatchObject({
+      tone: "ok",
+      text: "Storage · 41 GB of 120 GB, prune 30 d",
+    });
   });
 
   it("counts connected brokers and says off without any", () => {
     const tr = (states: ("connected" | "error")[]) =>
-      healthPills({ ...base, trInstances: states.map((state, i) => ({ id: i, label: `tr${i}`, enabled: true, state })) }).find(
-        (p) => p.id === "trunk",
-      );
-    expect(tr(["connected", "connected"])).toMatchObject({ tone: "ok", text: "Trunk Recorder · 2 / 2 brokers" });
+      healthPills({
+        ...base,
+        trInstances: states.map((state, i) => ({ id: i, label: `tr${i}`, enabled: true, state })),
+      }).find((p) => p.id === "trunk");
+    expect(tr(["connected", "connected"])).toMatchObject({
+      tone: "ok",
+      text: "Trunk Recorder · 2 / 2 brokers",
+    });
     expect(tr(["connected", "error"])?.tone).toBe("warn");
-    expect(healthPills({ ...base, trInstances: null }).find((p) => p.id === "trunk")?.text).toBe("Trunk Recorder · off");
+    expect(healthPills({ ...base, trInstances: null }).find((p) => p.id === "trunk")?.text).toBe(
+      "Trunk Recorder · off",
+    );
   });
 });
 

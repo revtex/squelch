@@ -14,8 +14,7 @@ const mockSave = vi.fn();
 let accountPrefs: { keypadBeeps?: string } | undefined;
 
 vi.mock("@/features/auth", async () => {
-  const actual =
-    await vi.importActual<typeof import("@/features/auth")>("@/features/auth");
+  const actual = await vi.importActual<typeof import("@/features/auth")>("@/features/auth");
   return {
     ...actual,
     useGetPreferencesQuery: () => ({ data: accountPrefs }),
@@ -34,8 +33,7 @@ function wrapper(signedIn: boolean) {
       calls: callsSlice.reducer,
       [api.reducerPath]: api.reducer,
     },
-    middleware: (getDefaultMiddleware) =>
-      getDefaultMiddleware().concat(api.middleware),
+    middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(api.middleware),
   });
   if (signedIn) {
     store.dispatch(
@@ -47,9 +45,7 @@ function wrapper(signedIn: boolean) {
       }),
     );
   }
-  return ({ children }: { children: ReactNode }) => (
-    <Provider store={store}>{children}</Provider>
-  );
+  return ({ children }: { children: ReactNode }) => <Provider store={store}>{children}</Provider>;
 }
 
 describe("useKeypadBeeps", () => {

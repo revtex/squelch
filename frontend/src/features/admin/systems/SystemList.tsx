@@ -13,26 +13,43 @@ export interface SystemListProps {
 }
 
 function activity(s: AdminSystem): string {
-  if (s.calls24h > 0) return `${s.calls24h.toLocaleString()} ${s.calls24h === 1 ? "call" : "calls"} / 24 h`;
+  if (s.calls24h > 0)
+    return `${s.calls24h.toLocaleString()} ${s.calls24h === 1 ? "call" : "calls"} / 24 h`;
   if (s.lastCall) return `last call ${formatAgo(s.lastCall)}`;
   return "no calls yet";
 }
 
 /** The systems, one per row, with counts and activity; a listbox unless reordering. */
-export default function SystemList({ systems, selectedId, onSelect, reordering, onMove }: SystemListProps) {
+export default function SystemList({
+  systems,
+  selectedId,
+  onSelect,
+  reordering,
+  onMove,
+}: SystemListProps) {
   if (systems.length === 0) {
-    return <p className="p-4 text-sm text-base-content-dim">No systems yet. Most appear on their own when uploads may create them.</p>;
+    return (
+      <p className="p-4 text-sm text-base-content-dim">
+        No systems yet. Most appear on their own when uploads may create them.
+      </p>
+    );
   }
   const rowBody = (s: AdminSystem) => (
     <>
-      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: ledCss(s.led) }} aria-hidden="true" />
+      <span
+        className="h-2.5 w-2.5 shrink-0 rounded-full"
+        style={{ backgroundColor: ledCss(s.led) }}
+        aria-hidden="true"
+      />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{s.label}</span>
         <span className="block text-xs text-base-content-dim">
           ID {s.systemId} · {plural(s.talkgroups, "talkgroup")} · {activity(s)}
         </span>
       </span>
-      <span className={`badge mt-0.5 shrink-0 ${s.autoPopulateTalkgroups === 1 ? "badge-success" : ""}`}>
+      <span
+        className={`badge mt-0.5 shrink-0 ${s.autoPopulateTalkgroups === 1 ? "badge-success" : ""}`}
+      >
         {s.autoPopulateTalkgroups === 1 ? "auto" : "manual"}
       </span>
     </>

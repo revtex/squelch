@@ -71,9 +71,13 @@ export function CommandPalette({ onClose, settings = NO_SETTINGS }: CommandPalet
 
   const matches = useMemo<Entry[]>(() => {
     const q = query.trim().toLowerCase();
-    const pages: Entry[] = NAV_ITEMS.filter(
-      (i) => !q || has(q, i.label, i.keywords),
-    ).map((i) => ({ id: i.to, kind: "Page", label: i.label, to: i.to, icon: i.icon }));
+    const pages: Entry[] = NAV_ITEMS.filter((i) => !q || has(q, i.label, i.keywords)).map((i) => ({
+      id: i.to,
+      kind: "Page",
+      label: i.label,
+      to: i.to,
+      icon: i.icon,
+    }));
     if (q.length < 2) return pages;
 
     const systemName = new Map((systems ?? []).map((s) => [s.id, s.label]));
@@ -182,9 +186,7 @@ export function CommandPalette({ onClose, settings = NO_SETTINGS }: CommandPalet
           role="combobox"
           aria-expanded="true"
           aria-controls="cmdk-list"
-          aria-activedescendant={
-            matches[index] ? `cmdk-${matches[index].id}` : undefined
-          }
+          aria-activedescendant={matches[index] ? `cmdk-${matches[index].id}` : undefined}
           aria-autocomplete="list"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -196,9 +198,7 @@ export function CommandPalette({ onClose, settings = NO_SETTINGS }: CommandPalet
           className="max-h-[360px] overflow-y-auto"
         >
           {matches.length === 0 && (
-            <li className="px-4 py-3 text-base-content-dim">
-              Nothing matches “{query}”.
-            </li>
+            <li className="px-4 py-3 text-base-content-dim">Nothing matches “{query}”.</li>
           )}
           {matches.map((m, i) => (
             <li key={m.id} id={`cmdk-${m.id}`} role="option" aria-selected={i === index}>
@@ -218,9 +218,7 @@ export function CommandPalette({ onClose, settings = NO_SETTINGS }: CommandPalet
                 )}
                 <span className="min-w-0 truncate">
                   {m.label}
-                  {m.hint && (
-                    <span className="text-base-content-dim"> · {m.hint}</span>
-                  )}
+                  {m.hint && <span className="text-base-content-dim"> · {m.hint}</span>}
                 </span>
                 <small className="ml-auto shrink-0 pl-3 text-xs text-base-content-dim">
                   {m.kind}

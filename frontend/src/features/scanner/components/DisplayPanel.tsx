@@ -1,21 +1,11 @@
-import {
-  useState,
-  useEffect,
-  useLayoutEffect,
-  useCallback,
-  useMemo,
-  useRef,
-} from "react";
+import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from "react";
 import { Share2, Copy, X, ExternalLink } from "lucide-react";
 import { BookmarkButton } from "../components/BookmarkButton";
 import { useGetBookmarkIDsQuery, useToggleBookmarkMutation } from "@/app/api";
 import { useShareCallMutation } from "../shareSlice";
 import { TranscriptPanel } from "../components/TranscriptPanel";
 import { useActiveUnit } from "../hooks/useActiveUnit";
-import {
-  usePlaybackPosition,
-  formatElapsed,
-} from "../hooks/usePlaybackPosition";
+import { usePlaybackPosition, formatElapsed } from "../hooks/usePlaybackPosition";
 import { useAppSelector } from "@/app/store";
 import type { AvoidEntry } from "@/types";
 import type { Call } from "../types";
@@ -77,13 +67,7 @@ function formatFrequency(hz?: number) {
  * the theme's CSS (.lcd-sign), so block and classic panels each start from
  * their own and neither changes height as names come and go.
  */
-function AutoSizeText({
-  text,
-  className,
-}: {
-  text: string;
-  className?: string;
-}) {
+function AutoSizeText({ text, className }: { text: string; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -107,10 +91,7 @@ function AutoSizeText({
   }, [text]);
 
   return (
-    <div
-      ref={ref}
-      className={`overflow-hidden whitespace-nowrap text-ellipsis ${className ?? ""}`}
-    >
+    <div ref={ref} className={`overflow-hidden whitespace-nowrap text-ellipsis ${className ?? ""}`}>
       {text}
     </div>
   );
@@ -150,45 +131,39 @@ export function DisplayPanel({
   // Tick once per second while any timed avoid is active so `isAvoided`
   // expires on its own without waiting for an external state change.
   const [nowTick, setNowTick] = useState(() => Date.now());
-  const hasTimedAvoids = useMemo(
-    () => avoidList.some((a) => a.expiresAt > 0),
-    [avoidList],
-  );
+  const hasTimedAvoids = useMemo(() => avoidList.some((a) => a.expiresAt > 0), [avoidList]);
   useEffect(() => {
     if (!hasTimedAvoids) return;
     const id = setInterval(() => setNowTick(Date.now()), 1000);
     return () => clearInterval(id);
   }, [hasTimedAvoids]);
 
-  const copyToClipboard = useCallback(
-    async (text: string): Promise<boolean> => {
-      if (navigator.clipboard?.writeText) {
-        try {
-          await navigator.clipboard.writeText(text);
-          return true;
-        } catch {
-          // Fall through to legacy copy for non-secure contexts or blocked permissions.
-        }
-      }
-
+  const copyToClipboard = useCallback(async (text: string): Promise<boolean> => {
+    if (navigator.clipboard?.writeText) {
       try {
-        const textarea = document.createElement("textarea");
-        textarea.value = text;
-        textarea.setAttribute("readonly", "");
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-        document.body.appendChild(textarea);
-        textarea.focus();
-        textarea.select();
-        const copied = document.execCommand("copy");
-        document.body.removeChild(textarea);
-        return copied;
+        await navigator.clipboard.writeText(text);
+        return true;
       } catch {
-        return false;
+        // Fall through to legacy copy for non-secure contexts or blocked permissions.
       }
-    },
-    [],
-  );
+    }
+
+    try {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      const copied = document.execCommand("copy");
+      document.body.removeChild(textarea);
+      return copied;
+    } catch {
+      return false;
+    }
+  }, []);
 
   const handleShare = useCallback(async () => {
     if (!currentCall) return;
@@ -225,9 +200,7 @@ export function DisplayPanel({
     if (!currentCall) return false;
     const nowMs = nowTick;
     return avoidList.some(
-      (a) =>
-        a.talkgroupId === currentCall.talkgroup &&
-        (a.expiresAt === 0 || a.expiresAt > nowMs),
+      (a) => a.talkgroupId === currentCall.talkgroup && (a.expiresAt === 0 || a.expiresAt > nowMs),
     );
   }, [currentCall, avoidList, nowTick]);
 
@@ -286,13 +259,9 @@ export function DisplayPanel({
       {/* Head — the ink block on block themes, plain panel on classic. */}
       <div className="lcd-head px-3 pt-2.5 pb-2 flex flex-col gap-0.5">
         <div className="flex items-center justify-between gap-3">
-          <span className="font-bold tracking-[0.06em]">
-            {formatClock(clock, time12hFormat)}
-          </span>
+          <span className="font-bold tracking-[0.06em]">{formatClock(clock, time12hFormat)}</span>
           <div className="flex items-center gap-3 whitespace-nowrap">
-            {avoidList.length > 0 && (
-              <span className="opacity-85">AVD {avoidList.length}</span>
-            )}
+            {avoidList.length > 0 && <span className="opacity-85">AVD {avoidList.length}</span>}
             {showListenersCount && <span>L: {listenerCount}</span>}
             {/* The queue is the local player's. While background audio is
                 on the server does the queueing, so this counter is
@@ -312,9 +281,7 @@ export function DisplayPanel({
         </div>
 
         <div className="flex items-center justify-between gap-2 h-lh">
-          <span className="min-w-0 flex-1 truncate">
-            {currentCall?.systemLabel ?? ""}
-          </span>
+          <span className="min-w-0 flex-1 truncate">{currentCall?.systemLabel ?? ""}</span>
           {currentCall?.talkgroupTag && (
             <span className="shrink-0 inline-flex h-3.5 sm:h-4 items-center rounded-[2px] bg-lcd-chip px-1.5 text-[10px] sm:text-[11px] leading-none font-bold tracking-[0.1em] uppercase text-lcd-bg">
               {currentCall.talkgroupTag}
@@ -325,9 +292,7 @@ export function DisplayPanel({
         <div className="flex justify-between gap-2 h-lh">
           <span className="min-w-0 truncate">
             {currentCall
-              ? [currentCall.talkgroupGroup, currentCall.talkgroupLabel]
-                  .filter(Boolean)
-                  .join(" · ")
+              ? [currentCall.talkgroupGroup, currentCall.talkgroupLabel].filter(Boolean).join(" · ")
               : ""}
           </span>
           {currentCall && (
@@ -359,9 +324,7 @@ export function DisplayPanel({
           <span className="truncate">
             {currentCall ? formatFrequency(currentCall.frequency) : ""}
           </span>
-          {currentCall && (
-            <span className="shrink-0">TGID: {currentCall.talkgroupId}</span>
-          )}
+          {currentCall && <span className="shrink-0">TGID: {currentCall.talkgroupId}</span>}
         </div>
 
         <div className="flex h-6 items-center justify-between gap-2">
@@ -383,9 +346,7 @@ export function DisplayPanel({
                       }
                     >
                       <BookmarkButton
-                        isBookmarked={bookmarkedCallIds.includes(
-                          currentCall.id,
-                        )}
+                        isBookmarked={bookmarkedCallIds.includes(currentCall.id)}
                         onToggle={() => handleToggleBookmark(currentCall.id)}
                       />
                     </span>
@@ -406,9 +367,7 @@ export function DisplayPanel({
                   </div>
                 )}
                 <span className="truncate text-lcd-dim">
-                  {[currentCall.site, currentCall.decoder]
-                    .filter(Boolean)
-                    .join(" · ")}
+                  {[currentCall.site, currentCall.decoder].filter(Boolean).join(" · ")}
                 </span>
               </div>
               <span className="truncate text-right">{unitText}</span>
@@ -419,9 +378,7 @@ export function DisplayPanel({
                so telling the user to tap it would be wrong. */
             !isLive && (
               <span className="w-full text-center text-lcd-dim">
-                {backgroundAudio
-                  ? "Background audio — streaming"
-                  : "Tap LIVE to start listening"}
+                {backgroundAudio ? "Background audio — streaming" : "Tap LIVE to start listening"}
               </span>
             )
           )}
@@ -437,19 +394,13 @@ export function DisplayPanel({
           {isAvoided && <span className={badge}>AVOID</span>}
           {currentCall?.patches && <span className={badge}>PATCH</span>}
           <span className="flex-1" />
-          {callClock && (
-            <span className="shrink-0 text-lcd-dim">{callClock}</span>
-          )}
+          {callClock && <span className="shrink-0 text-lcd-dim">{callClock}</span>}
         </div>
       </div>
 
       {/* Transcript (when enabled in admin) */}
       {liveTranscriptDisplay && (
-        <TranscriptPanel
-          call={currentCall}
-          position={position}
-          playing={isAudioActive}
-        />
+        <TranscriptPanel call={currentCall} position={position} playing={isAudioActive} />
       )}
     </div>
   );

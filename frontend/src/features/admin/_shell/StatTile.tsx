@@ -20,7 +20,9 @@ export function StatTile({ label, value, detail, small = false, to }: StatTilePr
   return (
     <div
       className={`relative flex min-w-0 flex-col gap-1 rounded-lg border border-admin-line bg-base-200 px-4 py-3.5 ${
-        to ? "hover:border-admin-dim2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary" : ""
+        to
+          ? "hover:border-admin-dim2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary"
+          : ""
       }`}
     >
       <dt className="text-xs text-base-content-dim">
@@ -45,6 +47,12 @@ export function StatTile({ label, value, detail, small = false, to }: StatTilePr
 }
 
 /** A row of stat tiles, read as one description list. */
-export function StatGrid({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function StatGrid({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return <dl className={`grid gap-2.5 ${className}`}>{children}</dl>;
 }

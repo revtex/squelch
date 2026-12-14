@@ -33,7 +33,13 @@ import {
   useUpdateTalkgroupMutation,
   useUpdateUnitMutation,
 } from "@/features/admin/_shell";
-import type { AdminSystemInput, AdminTalkgroup, AdminTalkgroupInput, AdminUnit, AdminUnitInput } from "@/types";
+import type {
+  AdminSystemInput,
+  AdminTalkgroup,
+  AdminTalkgroupInput,
+  AdminUnit,
+  AdminUnitInput,
+} from "@/types";
 import BlockedTab from "./BlockedTab";
 import { ImportWizard } from "@/features/admin/tools";
 import SystemForm from "./SystemForm";
@@ -140,18 +146,32 @@ export default function SystemsPanel() {
   const linkedSystem = useMemo(() => {
     if (groupParam == null && tagParam == null) return null;
     const hit = (talkgroupsForLink.data ?? []).find(
-      (t) => (groupParam != null && t.groupId === groupParam) || (tagParam != null && t.tagId === tagParam),
+      (t) =>
+        (groupParam != null && t.groupId === groupParam) ||
+        (tagParam != null && t.tagId === tagParam),
     );
     return hit ? hit.systemId : null;
   }, [talkgroupsForLink.data, groupParam, tagParam]);
 
-  const selectedId = paramId ?? linkedSystem ?? (desktop && systems.length > 0 ? systems[0].id : null);
+  const selectedId =
+    paramId ?? linkedSystem ?? (desktop && systems.length > 0 ? systems[0].id : null);
   const system = systems.find((s) => s.id === selectedId) ?? null;
 
-  const { data: talkgroupsData, isLoading: loadingTalkgroups } = useListTalkgroupsQuery(system?.id, { skip: !system });
-  const { data: unitsData, isLoading: loadingUnits } = useListUnitsQuery(system?.id, { skip: !system });
-  const talkgroups = useMemo(() => (system ? (talkgroupsData ?? []).filter((t) => t.systemId === system.id) : []), [talkgroupsData, system]);
-  const units = useMemo(() => (system ? (unitsData ?? []).filter((u) => u.systemId === system.id) : []), [unitsData, system]);
+  const { data: talkgroupsData, isLoading: loadingTalkgroups } = useListTalkgroupsQuery(
+    system?.id,
+    { skip: !system },
+  );
+  const { data: unitsData, isLoading: loadingUnits } = useListUnitsQuery(system?.id, {
+    skip: !system,
+  });
+  const talkgroups = useMemo(
+    () => (system ? (talkgroupsData ?? []).filter((t) => t.systemId === system.id) : []),
+    [talkgroupsData, system],
+  );
+  const units = useMemo(
+    () => (system ? (unitsData ?? []).filter((u) => u.systemId === system.id) : []),
+    [unitsData, system],
+  );
   const blockedSet = useMemo(() => new Set(system?.blocked ?? []), [system]);
   const talkgroupIds = useMemo(
     () => (talkgroupsData ? talkgroups.map((t) => t.id) : undefined),
@@ -220,12 +240,18 @@ export default function SystemsPanel() {
     system &&
     run(async () => {
       const r = await deleteSystem(system.id).unwrap();
-      toast.success(`Deleted ${system.label} with ${plural(r.talkgroups, "talkgroup")} and ${plural(r.units, "unit")}.`);
+      toast.success(
+        `Deleted ${system.label} with ${plural(r.talkgroups, "talkgroup")} and ${plural(r.units, "unit")}.`,
+      );
       panel.reset();
       setParams({ system: null, tab: null });
     }, "The system could not be deleted.");
 
-  const shown = order ? order.map((id) => systems.find((s) => s.id === id)).filter((s): s is NonNullable<typeof s> => !!s) : systems;
+  const shown = order
+    ? order
+        .map((id) => systems.find((s) => s.id === id))
+        .filter((s): s is NonNullable<typeof s> => !!s)
+    : systems;
   const move = (id: number, dir: -1 | 1) => {
     const ids = shown.map((s) => s.id);
     const i = ids.indexOf(id);
@@ -262,13 +288,15 @@ export default function SystemsPanel() {
   const blockMany = async (talkgroupIds: number[]) => {
     if (!system) return false;
     return run(async () => {
-      for (const talkgroupId of talkgroupIds) await blockTalkgroup({ id: system.id, talkgroupId }).unwrap();
+      for (const talkgroupId of talkgroupIds)
+        await blockTalkgroup({ id: system.id, talkgroupId }).unwrap();
       toast.success(`Blocked ${plural(talkgroupIds.length, "talkgroup")}.`);
     }, "The talkgroups could not be blocked.");
   };
 
   // ── talkgroups ──
-  const currentTalkgroup = p?.kind === "talkgroup" ? (talkgroups.find((t) => t.id === p.id) ?? null) : null;
+  const currentTalkgroup =
+    p?.kind === "talkgroup" ? (talkgroups.find((t) => t.id === p.id) ?? null) : null;
   const addTalkgroup = async (values: AdminTalkgroupInput, again: boolean) =>
     run(async () => {
       await createTalkgroup(values).unwrap();
@@ -368,11 +396,20 @@ export default function SystemsPanel() {
             meta={
               systems.length > 1 &&
               (reordering ? (
-                <button type="button" className="btn btn-primary btn-xs" disabled={busy} onClick={() => void finishReorder()}>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-xs"
+                  disabled={busy}
+                  onClick={() => void finishReorder()}
+                >
                   Done
                 </button>
               ) : (
-                <button type="button" className="btn btn-ghost btn-xs" onClick={() => setReordering(true)}>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-xs"
+                  onClick={() => setReordering(true)}
+                >
                   Reorder
                 </button>
               ))
@@ -381,7 +418,13 @@ export default function SystemsPanel() {
             {loadingSystems ? (
               <p className="p-4 text-sm text-base-content-dim">Loading…</p>
             ) : (
-              <SystemList systems={shown} selectedId={selectedId} onSelect={selectSystem} reordering={reordering} onMove={move} />
+              <SystemList
+                systems={shown}
+                selectedId={selectedId}
+                onSelect={selectSystem}
+                reordering={reordering}
+                onMove={move}
+              />
             )}
           </Card>
         )}
@@ -389,7 +432,11 @@ export default function SystemsPanel() {
         {showDetail && system && (
           <section aria-label={system.label} className="flex min-w-0 flex-col gap-3.5">
             {!desktop && (
-              <button type="button" className="btn btn-ghost btn-sm self-start" onClick={() => selectSystem(null)}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm self-start"
+                onClick={() => selectSystem(null)}
+              >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 All systems
               </button>
@@ -403,12 +450,17 @@ export default function SystemsPanel() {
                     aria-hidden="true"
                   />
                   <span className="truncate font-semibold">{system.label}</span>{" "}
-                  <span className="shrink-0 font-normal text-base-content-dim">· system {system.systemId}</span>
+                  <span className="shrink-0 font-normal text-base-content-dim">
+                    · system {system.systemId}
+                  </span>
                 </h2>
                 <p className="mt-0.5 text-xs text-base-content-dim">
                   {plural(system.talkgroups, "talkgroup")} · {plural(system.units, "unit")}
-                  {system.lastCall ? ` · last call ${formatAgo(system.lastCall)}` : " · no calls yet"} ·{" "}
-                  {system.calls24h.toLocaleString()} {system.calls24h === 1 ? "call" : "calls"} in 24 h
+                  {system.lastCall
+                    ? ` · last call ${formatAgo(system.lastCall)}`
+                    : " · no calls yet"}{" "}
+                  · {system.calls24h.toLocaleString()} {system.calls24h === 1 ? "call" : "calls"} in
+                  24 h
                 </p>
               </div>
               <div className="flex flex-wrap gap-2 sm:justify-end">
@@ -434,7 +486,12 @@ export default function SystemsPanel() {
                   <Upload className="h-4 w-4" aria-hidden="true" />
                   Import
                 </button>
-                <button type="button" className="btn btn-sm" disabled={busy || system.talkgroups === 0} onClick={exportCsv}>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  disabled={busy || system.talkgroups === 0}
+                  onClick={exportCsv}
+                >
                   <Download className="h-4 w-4" aria-hidden="true" />
                   Export
                 </button>
@@ -443,7 +500,12 @@ export default function SystemsPanel() {
 
             <div role="tablist" aria-label="System contents" className="tabs tabs-border">
               {TABS.map((t) => {
-                const count = t.id === "talkgroups" ? system.talkgroups : t.id === "units" ? system.units : system.blocked.length;
+                const count =
+                  t.id === "talkgroups"
+                    ? system.talkgroups
+                    : t.id === "units"
+                      ? system.units
+                      : system.blocked.length;
                 return (
                   <button
                     key={t.id}

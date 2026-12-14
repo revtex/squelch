@@ -52,7 +52,8 @@ export function deliveryState(t: ForwardingTarget): DeliveryState {
   if (t.disabled === 1) return { id: "disabled", label: "disabled", badge: "badge-neutral" };
   if (t.last === null) return { id: "idle", label: "nothing sent yet", badge: "badge-neutral" };
   // A webhook sends a notice; a downstream delivers the call itself.
-  if (t.last.ok) return { id: "ok", label: "type" in t ? "sending" : "delivering", badge: "badge-success" };
+  if (t.last.ok)
+    return { id: "ok", label: "type" in t ? "sending" : "delivering", badge: "badge-success" };
   return { id: "failing", label: "failing", badge: "badge-error" };
 }
 
@@ -70,16 +71,10 @@ export function matchesFilter(t: ForwardingTarget, f: StatusFilter): boolean {
   }
 }
 
-export function matchesSearch(
-  t: ForwardingTarget,
-  systems: AdminSystem[],
-  query: string,
-): boolean {
+export function matchesSearch(t: ForwardingTarget, systems: AdminSystem[], query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
-  return [t.label, t.url, systemsLabel(t, systems)].some((v) =>
-    v.toLowerCase().includes(q),
-  );
+  return [t.label, t.url, systemsLabel(t, systems)].some((v) => v.toLowerCase().includes(q));
 }
 
 /** One line about a delivery result, e.g. for a toast or a fact. */

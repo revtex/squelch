@@ -15,11 +15,7 @@ interface HistoryPanelProps {
  * it. A talkgroup with its own LED colour keeps that colour as a rail, so
  * a glance sorts fire from police before a word is read.
  */
-export function HistoryPanel({
-  history,
-  time12hFormat,
-  playingCallId,
-}: HistoryPanelProps) {
+export function HistoryPanel({ history, time12hFormat, playingCallId }: HistoryPanelProps) {
   if (history.length === 0) return null;
 
   const formatTime = (ts: number) =>
@@ -38,9 +34,7 @@ export function HistoryPanel({
       <ul className="flex flex-col gap-1">
         {history.slice(0, MAX_ROWS).map((call) => {
           const name =
-            call.talkgroupName?.trim() ||
-            call.talkgroupLabel?.trim() ||
-            `TGID ${call.talkgroupId}`;
+            call.talkgroupName?.trim() || call.talkgroupLabel?.trim() || `TGID ${call.talkgroupId}`;
           const time = formatTime(call.dateTime);
           const own = call.talkgroupLedColor;
           const playing = playingCallId === call.id;

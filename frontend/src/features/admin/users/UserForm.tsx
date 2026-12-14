@@ -10,12 +10,7 @@ import {
   toDateInput,
   useNavigationGuard,
 } from "@/features/admin/_shell";
-import type {
-  AdminSystem,
-  AdminUser,
-  CreateUserPayload,
-  UpdateUserPayload,
-} from "@/types";
+import type { AdminSystem, AdminUser, CreateUserPayload, UpdateUserPayload } from "@/types";
 import { allowedSystemIds, generatePassword } from "./status";
 
 interface FormState {
@@ -90,10 +85,7 @@ export default function UserForm({
     const common = {
       username: form.username.trim(),
       role: form.role,
-      systemsJson:
-        primary || form.systems.length === 0
-          ? null
-          : JSON.stringify(form.systems),
+      systemsJson: primary || form.systems.length === 0 ? null : JSON.stringify(form.systems),
       expiration: primary ? null : fromDateInput(form.expiration),
       limit: primary || !form.limit ? null : Number(form.limit),
     };
@@ -124,20 +116,10 @@ export default function UserForm({
       onClose={onClose}
       footer={
         <>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={onClose}
-            disabled={busy}
-          >
+          <button type="button" className="btn btn-ghost" onClick={onClose} disabled={busy}>
             Cancel
           </button>
-          <button
-            type="submit"
-            form={formId}
-            className="btn btn-primary"
-            disabled={busy}
-          >
+          <button type="submit" form={formId} className="btn btn-primary" disabled={busy}>
             {busy && <span className="loading loading-spinner loading-xs" />}
             {creating ? "Create user" : "Save"}
           </button>
@@ -152,8 +134,7 @@ export default function UserForm({
         )}
         {primary && (
           <div className="alert text-sm">
-            This is the primary admin. Its role, expiry, connection limit and
-            systems are fixed.
+            This is the primary admin. Its role, expiry, connection limit and systems are fixed.
           </div>
         )}
 
@@ -234,7 +215,11 @@ export default function UserForm({
           <Field
             htmlFor={`${id}-expiration`}
             label="Expires"
-            hint={primary ? "Never for the primary admin." : "Optional. The account stops working at the end of this day."}
+            hint={
+              primary
+                ? "Never for the primary admin."
+                : "Optional. The account stops working at the end of this day."
+            }
           >
             <input
               id={`${id}-expiration`}
@@ -248,7 +233,11 @@ export default function UserForm({
           <Field
             htmlFor={`${id}-limit`}
             label="Connection limit"
-            hint={primary ? "Unlimited for the primary admin." : "Optional. How many connections at once; empty means no limit."}
+            hint={
+              primary
+                ? "Unlimited for the primary admin."
+                : "Optional. How many connections at once; empty means no limit."
+            }
           >
             <input
               id={`${id}-limit`}

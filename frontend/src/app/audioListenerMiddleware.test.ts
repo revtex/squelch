@@ -38,8 +38,7 @@ import { audioListenerMiddleware } from "./audioListenerMiddleware";
 function makeStore() {
   return configureStore({
     reducer: { scanner: scannerSlice.reducer },
-    middleware: (getDefault) =>
-      getDefault().prepend(audioListenerMiddleware.middleware),
+    middleware: (getDefault) => getDefault().prepend(audioListenerMiddleware.middleware),
   });
 }
 
@@ -132,9 +131,7 @@ describe("audioListenerMiddleware", () => {
   it("still labels once an avoid has expired", async () => {
     const store = makeStore();
     store.dispatch(setBackgroundAudio(true));
-    store.dispatch(
-      addAvoid({ talkgroupId: 165, expiresAt: Date.now() - 1000 }),
-    );
+    store.dispatch(addAvoid({ talkgroupId: 165, expiresAt: Date.now() - 1000 }));
     store.dispatch(callReceived(makeCall(165)));
     await settle();
 

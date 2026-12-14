@@ -46,10 +46,7 @@ function messageOf(e: unknown, fallback: string): string {
 export function useConnectionActions() {
   const myUsername = useAppSelector((s) => s.auth.username);
   const toast = useToast();
-  const setNotice = useCallback(
-    (n: Notice) => toast.show(n.kind, n.text),
-    [toast],
-  );
+  const setNotice = useCallback((n: Notice) => toast.show(n.kind, n.text), [toast]);
   const [disconnectOp] = useDisconnectConnectionMutation();
   const [revokeOp] = useRevokeSessionMutation();
   const [signOutOp] = useSignOutUserMutation();

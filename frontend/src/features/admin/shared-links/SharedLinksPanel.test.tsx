@@ -86,7 +86,9 @@ describe("SharedLinksPanel", () => {
     const table = screen.getByRole("table", { name: "Shared links" });
     const active = within(table).getByText("PD Disp").closest("tr")!;
     expect(
-      within(active).getByText((_, el) => !!el?.hasAttribute("title") && /^alice · /.test(el.textContent ?? "")),
+      within(active).getByText(
+        (_, el) => !!el?.hasAttribute("title") && /^alice · /.test(el.textContent ?? ""),
+      ),
     ).toBeInTheDocument();
     expect(within(active).getByText("3 times")).toBeInTheDocument();
     expect(within(active).getByText("0:41")).toBeInTheDocument();

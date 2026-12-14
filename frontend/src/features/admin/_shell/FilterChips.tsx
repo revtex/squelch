@@ -3,8 +3,7 @@ import type { KeyboardEvent } from "react";
 /** The admin's chip: a bordered pill, navy when chosen. */
 export const CHIP =
   "inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] disabled:cursor-not-allowed disabled:opacity-50";
-export const CHIP_OFF =
-  "border-admin-line bg-base-200 text-base-content hover:bg-base-300";
+export const CHIP_OFF = "border-admin-line bg-base-200 text-base-content hover:bg-base-300";
 export const CHIP_ON = "border-primary bg-primary text-primary-content";
 
 /** The count inside a chip or a tab. */
@@ -50,18 +49,12 @@ export function FilterChips<K extends string>({
     const option = options[next];
     onChange(option.id);
     const buttons =
-      e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
-        "[role=radio]",
-      );
+      e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>("[role=radio]");
     buttons?.[next]?.focus();
   };
 
   return (
-    <div
-      role="radiogroup"
-      aria-label={label}
-      className="flex flex-wrap items-center gap-2"
-    >
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap items-center gap-2">
       {options.map((o, i) => {
         const on = o.id === value;
         return (
@@ -75,7 +68,9 @@ export function FilterChips<K extends string>({
             onClick={() => onChange(o.id)}
             onKeyDown={(e) => onKeyDown(e, i)}
           >
-            {o.dot && <span className={`h-2 w-2 shrink-0 rounded-full ${o.dot}`} aria-hidden="true" />}
+            {o.dot && (
+              <span className={`h-2 w-2 shrink-0 rounded-full ${o.dot}`} aria-hidden="true" />
+            )}
             {o.label}
             {o.count !== undefined && (
               <span className={COUNT} aria-hidden="true">
@@ -113,9 +108,7 @@ export function ToggleChips<K extends string>({
             type="button"
             aria-pressed={on}
             className={`${CHIP} ${on ? CHIP_ON : CHIP_OFF}`}
-            onClick={() =>
-              onChange(on ? value.filter((v) => v !== o.id) : [...value, o.id])
-            }
+            onClick={() => onChange(on ? value.filter((v) => v !== o.id) : [...value, o.id])}
           >
             {o.label}
             {o.count !== undefined && (

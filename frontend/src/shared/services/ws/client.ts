@@ -184,20 +184,15 @@ class WsClient {
             branding: cfg.branding,
             email: cfg.email,
             version: cfg.version,
-            time12hFormat:
-              cfg.time12hFormat === true || cfg.time12hFormat === "true",
+            time12hFormat: cfg.time12hFormat === true || cfg.time12hFormat === "true",
             showListenersCount:
-              cfg.showListenersCount === true ||
-              cfg.showListenersCount === "true",
-            shareableLinks:
-              cfg.shareableLinks === true || cfg.shareableLinks === "true",
+              cfg.showListenersCount === true || cfg.showListenersCount === "true",
+            shareableLinks: cfg.shareableLinks === true || cfg.shareableLinks === "true",
             keypadBeeps: cfg.keypadBeeps ?? "",
             transcriptionEnabled:
-              cfg.transcriptionEnabled === true ||
-              cfg.transcriptionEnabled === "true",
+              cfg.transcriptionEnabled === true || cfg.transcriptionEnabled === "true",
             liveTranscriptDisplay:
-              cfg.liveTranscriptDisplay === true ||
-              cfg.liveTranscriptDisplay === "true",
+              cfg.liveTranscriptDisplay === true || cfg.liveTranscriptDisplay === "true",
           }),
         );
         break;

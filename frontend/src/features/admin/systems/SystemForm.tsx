@@ -42,7 +42,15 @@ function fromSystem(s: AdminSystem | null): FormState {
 }
 
 /** Create or edit a system; editing also offers the guarded delete. */
-export default function SystemForm({ system, nextOrder, busy, error, onSubmit, onDelete, onClose }: SystemFormProps) {
+export default function SystemForm({
+  system,
+  nextOrder,
+  busy,
+  error,
+  onSubmit,
+  onDelete,
+  onClose,
+}: SystemFormProps) {
   const id = useId();
   const [form, setForm] = useState<FormState>(() => fromSystem(system));
   const [dirty, setDirty] = useState(false);
@@ -92,7 +100,12 @@ export default function SystemForm({ system, nextOrder, busy, error, onSubmit, o
             <button type="button" className="btn btn-ghost" onClick={onClose} disabled={busy}>
               Cancel
             </button>
-            <button type="submit" form={formId} className="btn btn-primary" disabled={busy || !form.label.trim() || form.systemId === ""}>
+            <button
+              type="submit"
+              form={formId}
+              className="btn btn-primary"
+              disabled={busy || !form.label.trim() || form.systemId === ""}
+            >
               {busy ? "Saving…" : creating ? "Create system" : "Save"}
             </button>
           </>
@@ -126,7 +139,11 @@ export default function SystemForm({ system, nextOrder, busy, error, onSubmit, o
             onChange={(e) => set("systemId", e.target.value)}
           />
         </Field>
-        <Field htmlFor={`${id}-label`} label="Label" hint="Shown on the scanner display and in the admin.">
+        <Field
+          htmlFor={`${id}-label`}
+          label="Label"
+          hint="Shown on the scanner display and in the admin."
+        >
           <input
             id={`${id}-label`}
             type="text"
@@ -137,8 +154,17 @@ export default function SystemForm({ system, nextOrder, busy, error, onSubmit, o
             onChange={(e) => set("label", e.target.value)}
           />
         </Field>
-        <Field htmlFor={`${id}-led`} label="LED colour" hint="Talkgroups without their own colour light this one.">
-          <select id={`${id}-led`} className="select w-full" value={form.led} onChange={(e) => set("led", e.target.value)}>
+        <Field
+          htmlFor={`${id}-led`}
+          label="LED colour"
+          hint="Talkgroups without their own colour light this one."
+        >
+          <select
+            id={`${id}-led`}
+            className="select w-full"
+            value={form.led}
+            onChange={(e) => set("led", e.target.value)}
+          >
             <option value="">Green (default)</option>
             {LED_COLORS.filter((c) => c !== "green").map((c) => (
               <option key={c} value={c}>

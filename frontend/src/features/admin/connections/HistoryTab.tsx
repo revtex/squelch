@@ -12,17 +12,8 @@ import {
   useHour12,
   type Column,
 } from "@/features/admin/_shell";
-import type {
-  AdminConnectionHistoryEntry,
-  ConnectionHistoryFilter,
-  ConnectionKind,
-} from "@/types";
-import {
-  KIND_BADGE,
-  KIND_LABELS,
-  deviceLabel,
-  reasonLabel,
-} from "./format";
+import type { AdminConnectionHistoryEntry, ConnectionHistoryFilter, ConnectionKind } from "@/types";
+import { KIND_BADGE, KIND_LABELS, deviceLabel, reasonLabel } from "./format";
 import { AddressCell, CountryCell, GeoIPCredit } from "./Country";
 import { historySelection, type OpenDetails } from "./selection";
 
@@ -83,8 +74,7 @@ export default function HistoryTab({
     ...(kind !== "any" ? { kind } : {}),
     ...(since !== undefined ? { since } : {}),
   };
-  const { data, isLoading, isError, refetch } =
-    useConnectionHistoryQuery(filter);
+  const { data, isLoading, isError, refetch } = useConnectionHistoryQuery(filter);
 
   const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
   const showCountry = data?.geoip.enabled ?? false;
@@ -121,9 +111,7 @@ export default function HistoryTab({
       id: "type",
       header: "Type",
       cell: (e) => (
-        <span className={`badge ${KIND_BADGE[e.kind] ?? ""}`}>
-          {KIND_LABELS[e.kind] ?? e.kind}
-        </span>
+        <span className={`badge ${KIND_BADGE[e.kind] ?? ""}`}>{KIND_LABELS[e.kind] ?? e.kind}</span>
       ),
     },
     {
@@ -173,8 +161,7 @@ export default function HistoryTab({
     <div className="flex flex-col gap-3">
       {data?.retentionDays === 0 && (
         <div className="alert">
-          Connection history is turned off. Turn it on under Settings →
-          Storage.
+          Connection history is turned off. Turn it on under Settings → Storage.
         </div>
       )}
 

@@ -33,16 +33,10 @@ export default function BlocksTab({ actions }: { actions: ConnectionActions }) {
     );
   }
   if (isError || !data) {
-    return (
-      <div className="alert alert-error">Failed to load blocked addresses.</div>
-    );
+    return <div className="alert alert-error">Failed to load blocked addresses.</div>;
   }
   if (!data.enabled) {
-    return (
-      <div className="alert">
-        Address blocking is not available on this server.
-      </div>
-    );
+    return <div className="alert">Address blocking is not available on this server.</div>;
   }
 
   const handleRemove = async (b: AdminIPBlock) => {
@@ -117,21 +111,15 @@ export default function BlocksTab({ actions }: { actions: ConnectionActions }) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="max-w-[62ch] text-sm text-base-content-dim">
-          Blocked addresses cannot reach this server at all, including uploads
-          from recorders.
+          Blocked addresses cannot reach this server at all, including uploads from recorders.
           {data.yourAddress && (
             <>
               {" "}
-              You are connected from{" "}
-              <span className="font-mono">{data.yourAddress}</span>.
+              You are connected from <span className="font-mono">{data.yourAddress}</span>.
             </>
           )}
         </p>
-        <button
-          type="button"
-          className="btn btn-error"
-          onClick={() => openBlock("")}
-        >
+        <button type="button" className="btn btn-error" onClick={() => openBlock("")}>
           Block an address
         </button>
       </div>
@@ -158,9 +146,8 @@ export default function BlocksTab({ actions }: { actions: ConnectionActions }) {
 
       <Card title="Never blocked" count={data.trusted.length}>
         <p className="text-sm text-base-content-dim">
-          These addresses can never be blocked from here. The list is set on the
-          server with <code>--trusted-addresses</code>, so an admin account
-          cannot change it.
+          These addresses can never be blocked from here. The list is set on the server with{" "}
+          <code>--trusted-addresses</code>, so an admin account cannot change it.
         </p>
         <ul className="flex flex-wrap gap-2">
           {data.trusted.map((t) => (

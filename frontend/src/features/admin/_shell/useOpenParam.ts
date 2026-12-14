@@ -9,10 +9,7 @@ import { useSearchParams } from "react-router-dom";
  *
  * `ids` is undefined while the rows are still loading.
  */
-export function useOpenParam(
-  ids: readonly number[] | undefined,
-  open: (id: number) => void,
-) {
+export function useOpenParam(ids: readonly number[] | undefined, open: (id: number) => void) {
   const [search, setSearch] = useSearchParams();
   const raw = search.get("open");
   const openRef = useRef(open);

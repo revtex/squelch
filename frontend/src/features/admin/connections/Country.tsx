@@ -73,10 +73,7 @@ export function AddressCell({
           <span className="text-admin-dim2">-</span>
         )}
         {trusted && (
-          <span
-            className="badge"
-            title="On the server's trusted list: can never be blocked"
-          >
+          <span className="badge" title="On the server's trusted list: can never be blocked">
             trusted
           </span>
         )}

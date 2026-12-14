@@ -61,7 +61,6 @@ import type {
 
 // ─── Payload types ──────────────────────────────────────────────────────────
 
-
 type CreateApiKeyPayload = {
   ident: string | null;
   disabled: number;
@@ -83,21 +82,13 @@ type UpdateApiKeyPayload = {
 // ─── Connections ────────────────────────────────────────────────────────────
 
 export function useListConnectionsQuery() {
-  return useWsQuery<AdminConnectionsList>(
-    "connections.list",
-    undefined,
-    "connections.updated",
-  );
+  return useWsQuery<AdminConnectionsList>("connections.list", undefined, "connections.updated");
 }
 
 // Signing in opens a connection, so a change in connections is the cue to
 // refresh the device list too.
 export function useListSessionsQuery() {
-  return useWsQuery<AdminSessionsList>(
-    "sessions.list",
-    undefined,
-    "connections.updated",
-  );
+  return useWsQuery<AdminSessionsList>("sessions.list", undefined, "connections.updated");
 }
 
 export function useConnectionHistoryQuery(filter: ConnectionHistoryFilter) {
@@ -117,18 +108,13 @@ export function useRevokeSessionMutation() {
 }
 
 export function useListIPBlocksQuery() {
-  return useWsQuery<AdminIPBlocksList>(
-    "ipblocks.list",
-    undefined,
-    "ipblocks.updated",
-  );
+  return useWsQuery<AdminIPBlocksList>("ipblocks.list", undefined, "ipblocks.updated");
 }
 
 export function useCreateIPBlockMutation() {
-  return useWsMutation<CreateIPBlockResult, CreateIPBlockPayload>(
-    "ipblocks.create",
-    { transformArg: (p) => ({ ...p }) },
-  );
+  return useWsMutation<CreateIPBlockResult, CreateIPBlockPayload>("ipblocks.create", {
+    transformArg: (p) => ({ ...p }),
+  });
 }
 
 export function useDeleteIPBlockMutation() {
@@ -145,12 +131,7 @@ export function useSignOutUserMutation() {
 
 // Lockouts are in memory on the server and end on their own, so poll.
 export function useListLockoutsQuery() {
-  return useWsQuery<AdminLockoutsList>(
-    "lockouts.list",
-    undefined,
-    "lockouts.updated",
-    30_000,
-  );
+  return useWsQuery<AdminLockoutsList>("lockouts.list", undefined, "lockouts.updated", 30_000);
 }
 
 export function useClearLockoutMutation() {
@@ -172,9 +153,7 @@ export function useCreateUserMutation() {
 }
 
 export function useUpdateUserMutation() {
-  return useWsMutation<AdminUser, { id: number } & UpdateUserPayload>(
-    "users.update",
-  );
+  return useWsMutation<AdminUser, { id: number } & UpdateUserPayload>("users.update");
 }
 
 export function useDeleteUserMutation() {
@@ -186,11 +165,7 @@ export function useDeleteUserMutation() {
 // ─── Systems ────────────────────────────────────────────────────────────────
 
 export function useListSystemsQuery() {
-  return useWsQuery<AdminSystem[]>(
-    "systems.list",
-    undefined,
-    "systems.updated",
-  );
+  return useWsQuery<AdminSystem[]>("systems.list", undefined, "systems.updated");
 }
 
 export function useCreateSystemMutation() {
@@ -198,15 +173,16 @@ export function useCreateSystemMutation() {
 }
 
 export function useUpdateSystemMutation() {
-  return useWsMutation<AdminSystem, AdminSystemInput & { id: number }>(
-    "systems.update",
-  );
+  return useWsMutation<AdminSystem, AdminSystemInput & { id: number }>("systems.update");
 }
 
 export function useDeleteSystemMutation() {
-  return useWsMutation<{ ok: boolean; talkgroups: number; units: number }, number>("systems.delete", {
-    transformArg: (id) => ({ id }),
-  });
+  return useWsMutation<{ ok: boolean; talkgroups: number; units: number }, number>(
+    "systems.delete",
+    {
+      transformArg: (id) => ({ id }),
+    },
+  );
 }
 
 export function useReorderSystemsMutation() {
@@ -216,11 +192,15 @@ export function useReorderSystemsMutation() {
 }
 
 export function useBlockTalkgroupMutation() {
-  return useWsMutation<{ ok: boolean; blocked: number[] }, { id: number; talkgroupId: number }>("systems.block");
+  return useWsMutation<{ ok: boolean; blocked: number[] }, { id: number; talkgroupId: number }>(
+    "systems.block",
+  );
 }
 
 export function useUnblockTalkgroupMutation() {
-  return useWsMutation<{ ok: boolean; blocked: number[] }, { id: number; talkgroupId: number }>("systems.unblock");
+  return useWsMutation<{ ok: boolean; blocked: number[] }, { id: number; talkgroupId: number }>(
+    "systems.unblock",
+  );
 }
 
 // ─── Talkgroups ─────────────────────────────────────────────────────────────
@@ -241,9 +221,7 @@ export function useCreateTalkgroupMutation() {
 }
 
 export function useUpdateTalkgroupMutation() {
-  return useWsMutation<AdminTalkgroup, AdminTalkgroupInput & { id: number }>(
-    "talkgroups.update",
-  );
+  return useWsMutation<AdminTalkgroup, AdminTalkgroupInput & { id: number }>("talkgroups.update");
 }
 
 export function useDeleteTalkgroupMutation() {
@@ -263,13 +241,17 @@ export function useBulkTalkgroupsMutation() {
 }
 
 export function useApplyTalkgroupImportMutation() {
-  return useWsMutation<TalkgroupImportResult, { systemId: number; mode: ImportMode; rows: ImportRow[] }>(
-    "talkgroups.import",
-  );
+  return useWsMutation<
+    TalkgroupImportResult,
+    { systemId: number; mode: ImportMode; rows: ImportRow[] }
+  >("talkgroups.import");
 }
 
 export function useApplyUnitImportMutation() {
-  return useWsMutation<ImportApplyResult, { systemId: number; mode: ImportMode; rows: UnitImportRow[] }>("units.import");
+  return useWsMutation<
+    ImportApplyResult,
+    { systemId: number; mode: ImportMode; rows: UnitImportRow[] }
+  >("units.import");
 }
 
 export function useApplyGroupImportMutation() {
@@ -345,23 +327,15 @@ export function useDeleteTagMutation() {
 // ─── API Keys ───────────────────────────────────────────────────────────────
 
 export function useListApiKeysQuery() {
-  return useWsQuery<AdminApiKey[]>(
-    "apikeys.list",
-    undefined,
-    "apikeys.updated",
-  );
+  return useWsQuery<AdminApiKey[]>("apikeys.list", undefined, "apikeys.updated");
 }
 
 export function useCreateApiKeyMutation() {
-  return useWsMutation<AdminApiKeyCreateResponse, CreateApiKeyPayload>(
-    "apikeys.create",
-  );
+  return useWsMutation<AdminApiKeyCreateResponse, CreateApiKeyPayload>("apikeys.create");
 }
 
 export function useUpdateApiKeyMutation() {
-  return useWsMutation<AdminApiKey, { id: number } & UpdateApiKeyPayload>(
-    "apikeys.update",
-  );
+  return useWsMutation<AdminApiKey, { id: number } & UpdateApiKeyPayload>("apikeys.update");
 }
 
 export function useDeleteApiKeyMutation() {
@@ -410,16 +384,13 @@ export function useRestartDirMonitorMutation() {
 }
 
 export function useTestMaskMutation() {
-  return useWsMutation<MaskTestResult, { mask: string; filename: string }>(
-    "dirmonitors.test-mask",
-  );
+  return useWsMutation<MaskTestResult, { mask: string; filename: string }>("dirmonitors.test-mask");
 }
 
 export function useLazyListServerDirectoriesQuery() {
-  return useLazyWsQuery<ServerDirectoryListResponse, { path: string }>(
-    "fs.directories",
-    { transformArg: (arg) => arg },
-  );
+  return useLazyWsQuery<ServerDirectoryListResponse, { path: string }>("fs.directories", {
+    transformArg: (arg) => arg,
+  });
 }
 
 // ─── Downstreams ────────────────────────────────────────────────────────────
@@ -435,15 +406,11 @@ export function useListDownstreamsQuery() {
 }
 
 export function useCreateDownstreamMutation() {
-  return useWsMutation<AdminDownstream, AdminDownstreamCreate>(
-    "downstreams.create",
-  );
+  return useWsMutation<AdminDownstream, AdminDownstreamCreate>("downstreams.create");
 }
 
 export function useUpdateDownstreamMutation() {
-  return useWsMutation<AdminDownstream, AdminDownstreamUpdate>(
-    "downstreams.update",
-  );
+  return useWsMutation<AdminDownstream, AdminDownstreamUpdate>("downstreams.update");
 }
 
 export function useDeleteDownstreamMutation() {
@@ -461,12 +428,7 @@ export function useTestDownstreamMutation() {
 // ─── Webhooks ───────────────────────────────────────────────────────────────
 
 export function useListWebhooksQuery() {
-  return useWsQuery<AdminWebhook[]>(
-    "webhooks.list",
-    undefined,
-    "webhooks.updated",
-    30_000,
-  );
+  return useWsQuery<AdminWebhook[]>("webhooks.list", undefined, "webhooks.updated", 30_000);
 }
 
 export function useGetWebhookSampleQuery() {
@@ -508,11 +470,7 @@ export function useUpdateConfigMutation() {
 // ─── Shared Links ───────────────────────────────────────────────────────────
 
 export function useGetSharedLinksQuery() {
-  return useWsQuery<SharedLinkAdmin[]>(
-    "shared-links.list",
-    undefined,
-    "shared-links.updated",
-  );
+  return useWsQuery<SharedLinkAdmin[]>("shared-links.list", undefined, "shared-links.updated");
 }
 
 export function useDeleteSharedLinkMutation() {
@@ -523,9 +481,7 @@ export function useDeleteSharedLinkMutation() {
 
 /** Puts a just-revoked link back, same token, for an undo. */
 export function useRestoreSharedLinkMutation() {
-  return useWsMutation<{ restored: boolean }, RestoreSharedLinkPayload>(
-    "shared-links.restore",
-  );
+  return useWsMutation<{ restored: boolean }, RestoreSharedLinkPayload>("shared-links.restore");
 }
 
 export function useRevokeExpiredSharedLinksMutation() {
@@ -576,20 +532,30 @@ export function useBackupCountsQuery() {
 
 // ─── RadioReference ─────────────────────────────────────────────────────────
 
-
 // ─── Transcription ──────────────────────────────────────────────────────────
 
 export function useTranscriptionStatusQuery() {
-  return useWsQuery<TranscriptionStatus>("transcription.status", undefined, "transcription.updated", 30_000);
+  return useWsQuery<TranscriptionStatus>(
+    "transcription.status",
+    undefined,
+    "transcription.updated",
+    30_000,
+  );
 }
 
 export function useTranscriptionModelsQuery() {
-  return useWsQuery<TranscriptionModelsResponse>("transcription.models", undefined, "transcription.models.updated");
+  return useWsQuery<TranscriptionModelsResponse>(
+    "transcription.models",
+    undefined,
+    "transcription.models.updated",
+  );
 }
 
 /** Starts a download; progress arrives as transcription.download.* events. */
 export function useTranscriptionDownloadMutation() {
-  return useWsMutation<{ started: boolean; model: string }, { model: string }>("transcription.download");
+  return useWsMutation<{ started: boolean; model: string }, { model: string }>(
+    "transcription.download",
+  );
 }
 
 export function useCancelModelDownloadMutation() {
@@ -620,7 +586,9 @@ export function useTranscriptionJobsQuery(status?: TranscriptionJobStatus, limit
 }
 
 export function useRetryTranscriptionMutation() {
-  return useWsMutation<{ ok: boolean; retried: number }, { callId?: number; callIds?: number[] }>("transcription.retry");
+  return useWsMutation<{ ok: boolean; retried: number }, { callId?: number; callIds?: number[] }>(
+    "transcription.retry",
+  );
 }
 
 export function useTranscriptionStatsQuery() {
@@ -632,7 +600,6 @@ export function useTranscriptionStatsQuery() {
     { debounceMs: 2_000 }, // job events come in bursts; see useTranscriptionJobsQuery
   );
 }
-
 
 // ─── Activity ───────────────────────────────────────────────────────────────
 

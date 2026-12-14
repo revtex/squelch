@@ -15,9 +15,7 @@ import { trMqttReducer } from "@/app/store";
 
 const mockPostRefresh = vi.fn();
 vi.mock("./authSlice", async () => {
-  const actual = await vi.importActual<typeof import("./authSlice")>(
-    "./authSlice",
-  );
+  const actual = await vi.importActual<typeof import("./authSlice")>("./authSlice");
   return {
     ...actual,
     usePostRefreshMutation: () => [mockPostRefresh, { isLoading: false }],

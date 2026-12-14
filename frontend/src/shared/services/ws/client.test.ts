@@ -59,8 +59,7 @@ function installFakeWebSocket(): void {
     }
   }
   (globalThis as unknown as { WebSocket: unknown }).WebSocket = FakeWS;
-  (globalThis as unknown as { WebSocket: { OPEN: number } }).WebSocket.OPEN =
-    OPEN;
+  (globalThis as unknown as { WebSocket: { OPEN: number } }).WebSocket.OPEN = OPEN;
 }
 
 function makeStore() {
@@ -111,18 +110,14 @@ describe("wsClient", () => {
     wsClient.connect(store.dispatch);
     expect(constructed).toHaveLength(1);
     const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-    expect(constructed[0].url).toBe(
-      `${proto}//${window.location.host}/api/v1/ws/listener`,
-    );
+    expect(constructed[0].url).toBe(`${proto}//${window.location.host}/api/v1/ws/listener`);
   });
 
   it("sends the auth token as a JSON array after onopen", () => {
     const store = makeStore();
     wsClient.connect(store.dispatch, { token: "jwt-test-token" });
     constructed[0].simulateOpen();
-    expect(constructed[0].send).toHaveBeenCalledWith(
-      JSON.stringify(["jwt-test-token"]),
-    );
+    expect(constructed[0].send).toHaveBeenCalledWith(JSON.stringify(["jwt-test-token"]));
   });
 
   it("schedules a reconnect after unexpected close with exponential backoff", () => {

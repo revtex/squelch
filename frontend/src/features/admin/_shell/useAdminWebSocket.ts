@@ -46,47 +46,41 @@ export function useAdminWebSocket(): void {
 
   // Listen for admin events and invalidate RTK Query caches
   useEffect(() => {
-    const unsubscribe = adminWsClient.onAny(
-      (topic: string, data: unknown, at: number) => {
-        // tr.* events feed the Trunk Recorder slice (no RTK invalidation).
-        if (topic.startsWith("tr.")) {
-          dispatch(
-            applyTrEvent({
-              topic,
-              envelope: data as TrEventEnvelope,
-              at,
-            }),
-          );
-          return;
-        }
+    const unsubscribe = adminWsClient.onAny((topic: string, data: unknown, at: number) => {
+      // tr.* events feed the Trunk Recorder slice (no RTK invalidation).
+      if (topic.startsWith("tr.")) {
+        dispatch(
+          applyTrEvent({
+            topic,
+            envelope: data as TrEventEnvelope,
+            at,
+          }),
+        );
+        return;
+      }
 
-        const tagMap: Record<string, string[]> = {
-          "systems.updated": ["Systems"],
-          "talkgroups.updated": ["Talkgroups"],
-          "units.updated": ["Units"],
-          "users.updated": ["Users"],
-          "groups.updated": ["Groups"],
-          "tags.updated": ["Tags"],
-          "apikeys.updated": ["ApiKeys"],
-          "dirmonitors.updated": ["DirMonitors"],
-          "downstreams.updated": ["Downstreams"],
-          "webhooks.updated": ["Webhooks"],
-          // Not "tr.*": those are MQTT frames for the live dashboard.
-          "trinstances.updated": ["TrInstances"],
-          "config.updated": ["Config"],
-          "shared-links.updated": ["SharedLinks"],
-        };
+      const tagMap: Record<string, string[]> = {
+        "systems.updated": ["Systems"],
+        "talkgroups.updated": ["Talkgroups"],
+        "units.updated": ["Units"],
+        "users.updated": ["Users"],
+        "groups.updated": ["Groups"],
+        "tags.updated": ["Tags"],
+        "apikeys.updated": ["ApiKeys"],
+        "dirmonitors.updated": ["DirMonitors"],
+        "downstreams.updated": ["Downstreams"],
+        "webhooks.updated": ["Webhooks"],
+        // Not "tr.*": those are MQTT frames for the live dashboard.
+        "trinstances.updated": ["TrInstances"],
+        "config.updated": ["Config"],
+        "shared-links.updated": ["SharedLinks"],
+      };
 
-        const tags = tagMap[topic];
-        if (tags) {
-          dispatch(
-            api.util.invalidateTags(
-              tags.map((tag) => ({ type: tag as never })),
-            ),
-          );
-        }
-      },
-    );
+      const tags = tagMap[topic];
+      if (tags) {
+        dispatch(api.util.invalidateTags(tags.map((tag) => ({ type: tag as never }))));
+      }
+    });
 
     return unsubscribe;
   }, [dispatch]);

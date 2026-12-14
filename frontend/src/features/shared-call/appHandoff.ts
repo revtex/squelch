@@ -26,8 +26,7 @@ const ANDROID_PACKAGE = "io.github.revtex.squelch";
  * escaped and hoped for. Encoding alone would be enough today; this survives
  * the encoding being dropped by a later edit.
  */
-const TOKEN_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const TOKEN_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type HandoffPlatform = "android" | "ios";
 
@@ -42,9 +41,7 @@ export interface AppHandoff {
  * unrecognised agent gets no button, because a custom-scheme link that
  * matches nothing is a dead end on a desktop browser.
  */
-export function detectHandoffPlatform(
-  userAgent: string,
-): HandoffPlatform | null {
+export function detectHandoffPlatform(userAgent: string): HandoffPlatform | null {
   if (/android/i.test(userAgent)) return "android";
   // iPadOS 13+ reports a desktop Safari agent; the touch-point check is the
   // documented way to tell it apart, and is passed in rather than read here

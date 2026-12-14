@@ -42,9 +42,7 @@ export function Card({
             {count !== undefined && <span className={COUNT}>{count}</span>}
           </div>
           {meta && (
-            <div className="flex items-center gap-2 text-xs text-base-content-dim">
-              {meta}
-            </div>
+            <div className="flex items-center gap-2 text-xs text-base-content-dim">{meta}</div>
           )}
         </div>
       )}

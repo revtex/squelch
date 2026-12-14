@@ -201,14 +201,10 @@ describe("ControlToolbar", () => {
     const props = defaultProps();
     const { rerender } = render(<ControlToolbar {...props} />);
     // Desktop: the page passes no handler, so the control is absent.
-    expect(
-      screen.queryByRole("button", { name: "Background audio" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Background audio" })).not.toBeInTheDocument();
 
     rerender(<ControlToolbar {...props} onToggleBackgroundAudio={vi.fn()} />);
-    expect(
-      screen.getByRole("button", { name: "Background audio" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Background audio" })).toBeInTheDocument();
   });
 
   it("disables HOLD while background audio is on", () => {
@@ -273,19 +269,13 @@ describe("ControlToolbar", () => {
   it("lights SELECT and SEARCH while their panels are open", () => {
     const props = defaultProps();
     render(<ControlToolbar {...props} selectOpen searchOpen={false} />);
-    expect(screen.getByText("SELECT").closest("button")!.className).toContain(
-      "btn-primary",
-    );
-    expect(
-      screen.getByText("SEARCH").closest("button")!.className,
-    ).not.toContain("btn-primary");
+    expect(screen.getByText("SELECT").closest("button")!.className).toContain("btn-primary");
+    expect(screen.getByText("SEARCH").closest("button")!.className).not.toContain("btn-primary");
   });
 
   it("lights AVOID when the current talkgroup is avoided", () => {
     const props = defaultProps();
     render(<ControlToolbar {...props} isAvoided />);
-    expect(screen.getByRole("button", { name: "Avoid" }).className).toContain(
-      "btn-primary",
-    );
+    expect(screen.getByRole("button", { name: "Avoid" }).className).toContain("btn-primary");
   });
 });

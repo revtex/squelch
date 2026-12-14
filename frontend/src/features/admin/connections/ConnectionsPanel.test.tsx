@@ -186,10 +186,7 @@ beforeEach(() => {
 });
 
 /** Opens a row's details panel and returns queries scoped to it. */
-async function openDetails(
-  user: ReturnType<typeof userEvent.setup>,
-  name: string,
-) {
+async function openDetails(user: ReturnType<typeof userEvent.setup>, name: string) {
   await user.click(screen.getByRole("button", { name }));
   return within(screen.getByRole("dialog"));
 }
@@ -270,14 +267,11 @@ describe("ConnectionsPanel", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "203.0.113.9" }));
 
-    expect(screen.getByRole("tab", { name: "History" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
+    expect(screen.getByRole("tab", { name: "History" })).toHaveAttribute("aria-selected", "true");
     expect(historyCalls[historyCalls.length - 1]?.ip).toBe("203.0.113.9");
-    expect(
-      screen.getByRole("button", { name: "Clear filter" }).parentElement,
-    ).toHaveTextContent("Address 203.0.113.9");
+    expect(screen.getByRole("button", { name: "Clear filter" }).parentElement).toHaveTextContent(
+      "Address 203.0.113.9",
+    );
     expect(screen.getByText("Signed out")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Clear filter" }));
@@ -294,9 +288,7 @@ describe("ConnectionsPanel", () => {
       </MemoryRouter>,
     );
     await userEvent.click(screen.getByRole("tab", { name: "History" }));
-    expect(
-      screen.getByText(/Connection history is turned off/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Connection history is turned off/)).toBeInTheDocument();
   });
 
   it("disconnects the chosen connection after confirming in the panel", async () => {
@@ -315,9 +307,7 @@ describe("ConnectionsPanel", () => {
     expect(panel.getByText("Disconnect alice?")).toBeInTheDocument();
     await user.click(panel.getByRole("button", { name: "Disconnect" }));
     expect(disconnectOp).toHaveBeenCalledWith("c1");
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "Disconnected alice.",
-    );
+    expect(await screen.findByRole("status")).toHaveTextContent("Disconnected alice.");
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
@@ -331,14 +321,10 @@ describe("ConnectionsPanel", () => {
       </MemoryRouter>,
     );
     const panel = await openDetails(user, "Details for alice (LIVE)");
-    await user.click(
-      panel.getByRole("button", { name: "Sign out everywhere" }),
-    );
+    await user.click(panel.getByRole("button", { name: "Sign out everywhere" }));
     await user.click(panel.getByRole("button", { name: "Cancel" }));
     expect(signOutOp).not.toHaveBeenCalled();
-    expect(
-      panel.getByRole("button", { name: "Sign out everywhere" }),
-    ).toBeInTheDocument();
+    expect(panel.getByRole("button", { name: "Sign out everywhere" })).toBeInTheDocument();
   });
 
   it("offers no sign-out or block for an anonymous trusted listener, and says why", async () => {
@@ -351,21 +337,11 @@ describe("ConnectionsPanel", () => {
       </MemoryRouter>,
     );
     const panel = await openDetails(user, "Details for anonymous (BKGND)");
-    expect(
-      panel.getByRole("button", { name: "Disconnect" }),
-    ).toBeInTheDocument();
-    expect(
-      panel.queryByRole("button", { name: "Sign out this device" }),
-    ).toBeNull();
-    expect(
-      panel.queryByRole("button", { name: "Sign out everywhere" }),
-    ).toBeNull();
-    expect(
-      panel.queryByRole("button", { name: "Block this address" }),
-    ).toBeNull();
-    expect(
-      panel.getByText(/trusted list, so it can't be blocked/),
-    ).toBeInTheDocument();
+    expect(panel.getByRole("button", { name: "Disconnect" })).toBeInTheDocument();
+    expect(panel.queryByRole("button", { name: "Sign out this device" })).toBeNull();
+    expect(panel.queryByRole("button", { name: "Sign out everywhere" })).toBeNull();
+    expect(panel.queryByRole("button", { name: "Block this address" })).toBeNull();
+    expect(panel.getByText(/trusted list, so it can't be blocked/)).toBeInTheDocument();
   });
 
   it("closes on Escape and gives focus back to the row's button", async () => {
@@ -388,9 +364,7 @@ describe("ConnectionsPanel", () => {
   });
 
   it("signs a device out from the devices tab and shows server errors in the panel", async () => {
-    revokeOp.mockRejectedValueOnce(
-      new Error("that device is already signed out"),
-    );
+    revokeOp.mockRejectedValueOnce(new Error("that device is already signed out"));
     const user = userEvent.setup();
     render(
       <MemoryRouter>
@@ -401,14 +375,10 @@ describe("ConnectionsPanel", () => {
     );
     await user.click(screen.getByRole("tab", { name: "Signed-in devices" }));
     const panel = await openDetails(user, "Details for alice's device");
-    await user.click(
-      panel.getByRole("button", { name: "Sign out this device" }),
-    );
+    await user.click(panel.getByRole("button", { name: "Sign out this device" }));
     await user.click(panel.getByRole("button", { name: "Sign out device" }));
     expect(revokeOp).toHaveBeenCalledWith("fam-a");
-    expect(await panel.findByRole("alert")).toHaveTextContent(
-      "that device is already signed out",
-    );
+    expect(await panel.findByRole("alert")).toHaveTextContent("that device is already signed out");
   });
 
   it("signs an account out everywhere from history", async () => {
@@ -422,15 +392,9 @@ describe("ConnectionsPanel", () => {
     );
     await user.click(screen.getByRole("tab", { name: "History" }));
     const panel = await openDetails(user, "Details for root at 192.0.2.10");
-    await user.click(
-      panel.getByRole("button", { name: "Sign out everywhere" }),
-    );
-    expect(
-      panel.getByText("Sign yourself out everywhere?"),
-    ).toBeInTheDocument();
-    await user.click(
-      panel.getByRole("button", { name: "Sign out everywhere" }),
-    );
+    await user.click(panel.getByRole("button", { name: "Sign out everywhere" }));
+    expect(panel.getByText("Sign yourself out everywhere?")).toBeInTheDocument();
+    await user.click(panel.getByRole("button", { name: "Sign out everywhere" }));
     expect(signOutOp).toHaveBeenCalledWith(1);
   });
 
@@ -444,9 +408,7 @@ describe("ConnectionsPanel", () => {
       </MemoryRouter>,
     );
     const panel = await openDetails(user, "Details for alice (LIVE)");
-    await user.click(
-      panel.getByRole("button", { name: "History for this address" }),
-    );
+    await user.click(panel.getByRole("button", { name: "History for this address" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(historyCalls[historyCalls.length - 1]?.ip).toBe("203.0.113.9");
   });
@@ -469,9 +431,7 @@ describe("ConnectionsPanel", () => {
     const panel = await openDetails(user, "Details for alice (LIVE)");
     await user.click(panel.getByRole("button", { name: "Block this address" }));
     const dialog = screen.getByRole("dialog", { name: "Block an address" });
-    expect(within(dialog).getByLabelText("Address or range")).toHaveValue(
-      "203.0.113.9",
-    );
+    expect(within(dialog).getByLabelText("Address or range")).toHaveValue("203.0.113.9");
     await user.type(within(dialog).getByLabelText("Reason (optional)"), "spam");
     await user.click(within(dialog).getByRole("button", { name: "Block" }));
     const arg = createBlockOp.mock.calls[0][0] as Record<string, unknown>;
@@ -508,21 +468,12 @@ describe("ConnectionsPanel", () => {
     await user.click(screen.getByRole("tab", { name: "Blocked addresses" }));
     await user.click(screen.getByRole("button", { name: "Block an address" }));
     const dialog = screen.getByRole("dialog", { name: "Block an address" });
-    await user.type(
-      within(dialog).getByLabelText("Address or range"),
-      "192.0.2.0/24",
-    );
-    await user.click(
-      within(dialog).getByRole("button", { name: "Until removed" }),
-    );
+    await user.type(within(dialog).getByLabelText("Address or range"), "192.0.2.0/24");
+    await user.click(within(dialog).getByRole("button", { name: "Until removed" }));
     await user.click(within(dialog).getByRole("button", { name: "Block" }));
-    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
-      "includes your own address",
-    );
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("includes your own address");
     expect(createBlockOp).toHaveBeenCalledTimes(1);
-    await user.click(
-      within(dialog).getByRole("button", { name: "Block anyway" }),
-    );
+    await user.click(within(dialog).getByRole("button", { name: "Block anyway" }));
     expect(createBlockOp).toHaveBeenCalledTimes(2);
     const forced = createBlockOp.mock.calls[1][0] as Record<string, unknown>;
     expect(forced.force).toBe(true);
@@ -544,14 +495,9 @@ describe("ConnectionsPanel", () => {
     await user.click(screen.getByRole("tab", { name: "Blocked addresses" }));
     await user.click(screen.getByRole("button", { name: "Block an address" }));
     const dialog = screen.getByRole("dialog", { name: "Block an address" });
-    await user.type(
-      within(dialog).getByLabelText("Address or range"),
-      "10.0.0.0/8",
-    );
+    await user.type(within(dialog).getByLabelText("Address or range"), "10.0.0.0/8");
     await user.click(within(dialog).getByRole("button", { name: "Block" }));
-    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
-      "too wide",
-    );
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("too wide");
   });
 
   it("marks a trusted address in the table", () => {
@@ -562,9 +508,7 @@ describe("ConnectionsPanel", () => {
         </ToastProvider>
       </MemoryRouter>,
     );
-    expect(
-      within(screen.getByRole("table")).getByText("trusted"),
-    ).toBeInTheDocument();
+    expect(within(screen.getByRole("table")).getByText("trusted")).toBeInTheDocument();
   });
 
   it("lists blocks and the never-blocked addresses, and removes a block", async () => {
@@ -605,9 +549,10 @@ describe("ConnectionsPanel", () => {
     const table = screen.getByRole("table");
     expect(within(table).getByText("Germany")).toBeInTheDocument();
     expect(within(table).getByText("Local network")).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "IP Geolocation by DB-IP" }),
-    ).toHaveAttribute("href", "https://db-ip.com");
+    expect(screen.getByRole("link", { name: "IP Geolocation by DB-IP" })).toHaveAttribute(
+      "href",
+      "https://db-ip.com",
+    );
   });
 
   it.each([

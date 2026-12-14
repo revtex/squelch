@@ -70,17 +70,12 @@ export function DetailsPanel({
 
         <div className="min-w-0 border-b border-admin-line py-4 pl-[18px] pr-14">
           <div className="flex flex-wrap items-center gap-2">
-            <h3
-              id={titleId}
-              className={`truncate text-[17px] font-semibold ${titleClassName}`}
-            >
+            <h3 id={titleId} className={`truncate text-[17px] font-semibold ${titleClassName}`}>
               {title}
             </h3>
             {badges}
           </div>
-          {subtitle && (
-            <p className="mt-0.5 text-[13px] text-base-content-dim">{subtitle}</p>
-          )}
+          {subtitle && <p className="mt-0.5 text-[13px] text-base-content-dim">{subtitle}</p>}
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden p-[18px]">
@@ -103,13 +98,7 @@ export function DetailsPanel({
 }
 
 /** A small uppercase heading that groups a panel's facts or actions. */
-export function PanelSection({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
+export function PanelSection({ title, children }: { title: string; children: ReactNode }) {
   const id = useId();
   return (
     <section aria-labelledby={id} className="space-y-2">

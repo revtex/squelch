@@ -26,7 +26,13 @@ import { selectToken } from "@/features/auth";
 import { useAppSelector } from "@/app/store";
 import ImportWizard from "./ImportWizard";
 import RestorePanel from "./RestorePanel";
-import { ENTITY_LABEL, NEEDS_SYSTEM, downloadText, exportFilename, type ImportEntity } from "./tools";
+import {
+  ENTITY_LABEL,
+  NEEDS_SYSTEM,
+  downloadText,
+  exportFilename,
+  type ImportEntity,
+} from "./tools";
 import type { AdminSystem } from "@/types";
 
 const SWAGGER_URL = "/api/v1/admin/docs/index.html";
@@ -73,7 +79,9 @@ export default function ToolsPanel() {
     try {
       const data = await exportConfig().unwrap();
       downloadText(backupFilename(), JSON.stringify(data, null, 2), "application/json");
-      toast.success("Backup downloaded. Keep it private: it holds API keys and forwarding secrets.");
+      toast.success(
+        "Backup downloaded. Keep it private: it holds API keys and forwarding secrets.",
+      );
       counts.refetch();
     } catch {
       toast.error("The backup could not be prepared.");
@@ -82,7 +90,9 @@ export default function ToolsPanel() {
 
   const runExport = async (entity: ImportEntity) => {
     setExporting(entity);
-    const system = NEEDS_SYSTEM[entity] ? (systems.find((s) => s.id === exportSystem) ?? null) : null;
+    const system = NEEDS_SYSTEM[entity]
+      ? (systems.find((s) => s.id === exportSystem) ?? null)
+      : null;
     const arg = system ? { systemId: system.id } : {};
     try {
       let csv: string;
@@ -101,10 +111,14 @@ export default function ToolsPanel() {
   const openDocs = async () => {
     setOpeningDocs(true);
     try {
-      const res = await fetch(DOCS_SESSION_URL, { method: "POST", headers: { Authorization: `Bearer ${token ?? ""}` } });
+      const res = await fetch(DOCS_SESSION_URL, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token ?? ""}` },
+      });
       if (!res.ok) throw new Error(String(res.status));
       const win = window.open(SWAGGER_URL, "_blank", "noopener");
-      if (!win) toast.error("The browser blocked the new tab; allow pop-ups for this site and try again.");
+      if (!win)
+        toast.error("The browser blocked the new tab; allow pop-ups for this site and try again.");
     } catch {
       toast.error("The API docs could not be opened: the session for them was refused.");
     } finally {
@@ -125,14 +139,29 @@ export default function ToolsPanel() {
 
   const c = counts.data;
   const rows: RadioRow[] = [
-    { entity: "talkgroups", label: "Talkgroups", count: c?.talkgroups, detail: c ? `across ${plural(c.systems, "system")}` : "" },
-    { entity: "units", label: "Units", count: c?.units, detail: c ? `across ${plural(c.systems, "system")}` : "" },
+    {
+      entity: "talkgroups",
+      label: "Talkgroups",
+      count: c?.talkgroups,
+      detail: c ? `across ${plural(c.systems, "system")}` : "",
+    },
+    {
+      entity: "units",
+      label: "Units",
+      count: c?.units,
+      detail: c ? `across ${plural(c.systems, "system")}` : "",
+    },
     { entity: "groups", label: "Groups", count: c?.groups, detail: "shared by every system" },
     { entity: "tags", label: "Tags", count: c?.tags, detail: "shared by every system" },
   ];
 
   const columns: Column<RadioRow>[] = [
-    { id: "data", header: "Data", phone: "title", cell: (r) => <span className="font-medium">{r.label}</span> },
+    {
+      id: "data",
+      header: "Data",
+      phone: "title",
+      cell: (r) => <span className="font-medium">{r.label}</span>,
+    },
     {
       id: "count",
       header: "Count",
@@ -160,9 +189,18 @@ export default function ToolsPanel() {
             <Upload className="h-4 w-4" aria-hidden="true" />
             Import
           </button>
-          <button type="button" className="btn btn-sm" disabled={exporting != null} onClick={() => void runExport(r.entity)}>
+          <button
+            type="button"
+            className="btn btn-sm"
+            disabled={exporting != null}
+            onClick={() => void runExport(r.entity)}
+          >
             <Download className="h-4 w-4" aria-hidden="true" />
-            {exporting === r.entity ? "Exporting…" : NEEDS_SYSTEM[r.entity] && exportSystem === 0 ? "Export all" : "Export"}
+            {exporting === r.entity
+              ? "Exporting…"
+              : NEEDS_SYSTEM[r.entity] && exportSystem === 0
+                ? "Export all"
+                : "Export"}
           </button>
         </div>
       ),
@@ -181,20 +219,33 @@ export default function ToolsPanel() {
           title="Configuration backup"
           meta={
             <span role="status">
-              {counts.isLoading ? "…" : c?.lastBackupAt ? `Last download ${formatAgo(c.lastBackupAt)}` : "Never downloaded from this server"}
+              {counts.isLoading
+                ? "…"
+                : c?.lastBackupAt
+                  ? `Last download ${formatAgo(c.lastBackupAt)}`
+                  : "Never downloaded from this server"}
             </span>
           }
         >
           <p className="text-[13px] text-base-content-dim">
-            Systems, talkgroups, units, groups, tags, users (no passwords) and settings, as one JSON file. API keys and forwarding secrets
-            are in it too, so keep it private.
+            Systems, talkgroups, units, groups, tags, users (no passwords) and settings, as one JSON
+            file. API keys and forwarding secrets are in it too, so keep it private.
           </p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn btn-primary" disabled={preparingBackup} onClick={() => void downloadBackup()}>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={preparingBackup}
+              onClick={() => void downloadBackup()}
+            >
               <Download className="h-4 w-4" aria-hidden="true" />
               {preparingBackup ? "Preparing…" : "Download backup"}
             </button>
-            <button type="button" className="btn" onClick={(e) => panel.open({ kind: "restore" }, e.currentTarget)}>
+            <button
+              type="button"
+              className="btn"
+              onClick={(e) => panel.open({ kind: "restore" }, e.currentTarget)}
+            >
               <Upload className="h-4 w-4" aria-hidden="true" />
               Restore from backup…
             </button>
@@ -230,15 +281,17 @@ export default function ToolsPanel() {
             bare
           />
           <p className="border-t border-admin-line px-4 py-2.5 text-xs text-base-content-dim">
-            Talkgroup and unit exports can be one system or all; pick it above. Imports always preview before they write.
+            Talkgroup and unit exports can be one system or all; pick it above. Imports always
+            preview before they write.
           </p>
         </Card>
       </div>
 
       <Card title="Enrich from RadioReference" meta="CSV export from radioreference.com">
         <p className="text-[13px] text-base-content-dim">
-          Fills in labels, names, groups and tags for talkgroups you already have, matched by decimal ID. Same three-step wizard as Import,
-          with a changes-only view showing current and new values side by side.
+          Fills in labels, names, groups and tags for talkgroups you already have, matched by
+          decimal ID. Same three-step wizard as Import, with a changes-only view showing current and
+          new values side by side.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <select
@@ -260,7 +313,19 @@ export default function ToolsPanel() {
             type="button"
             className="btn"
             disabled={!rrSystem}
-            onClick={(e) => rrSystem && panel.open({ kind: "import", entity: "talkgroups", system: rrSystem, title: `Enrich ${rrSystem.label} from RadioReference`, enrich: true }, e.currentTarget)}
+            onClick={(e) =>
+              rrSystem &&
+              panel.open(
+                {
+                  kind: "import",
+                  entity: "talkgroups",
+                  system: rrSystem,
+                  title: `Enrich ${rrSystem.label} from RadioReference`,
+                  enrich: true,
+                },
+                e.currentTarget,
+              )
+            }
           >
             <Upload className="h-4 w-4" aria-hidden="true" />
             Choose CSV…
@@ -270,14 +335,25 @@ export default function ToolsPanel() {
 
       <Card title="API documentation">
         <p className="text-[13px] text-base-content-dim">
-          Swagger UI for every endpoint, tried as yourself. It opens in a new tab with a short-lived session of its own.
+          Swagger UI for every endpoint, tried as yourself. It opens in a new tab with a short-lived
+          session of its own.
         </p>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="btn" disabled={openingDocs} onClick={() => void openDocs()}>
+          <button
+            type="button"
+            className="btn"
+            disabled={openingDocs}
+            onClick={() => void openDocs()}
+          >
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
             {openingDocs ? "Opening…" : "Open Swagger UI"}
           </button>
-          <button type="button" className="btn" disabled={!token} onClick={(e) => panel.open({ kind: "token" }, e.currentTarget)}>
+          <button
+            type="button"
+            className="btn"
+            disabled={!token}
+            onClick={(e) => panel.open({ kind: "token" }, e.currentTarget)}
+          >
             <KeyRound className="h-4 w-4" aria-hidden="true" />
             Copy an access token…
           </button>
@@ -290,8 +366,12 @@ export default function ToolsPanel() {
           onDone={(r) => {
             panel.close();
             counts.refetch();
-            const saved = r.snapshot ? ` The previous configuration was saved to ${r.snapshot}.` : "";
-            toast.success(`Restored (${r.mode}): ${r.created} added, ${r.updated} updated, ${r.removed} removed.${saved}`);
+            const saved = r.snapshot
+              ? ` The previous configuration was saved to ${r.snapshot}.`
+              : "";
+            toast.success(
+              `Restored (${r.mode}): ${r.created} added, ${r.updated} updated, ${r.removed} removed.${saved}`,
+            );
           }}
         />
       )}
@@ -322,8 +402,18 @@ export default function ToolsPanel() {
           <p role="alert" className="alert alert-warning text-sm">
             This is your live admin token. Anyone holding it is you for the next 15 minutes.
           </p>
-          <textarea aria-label="Access token" className="textarea mt-3 w-full font-mono text-xs" rows={5} readOnly value={`Bearer ${token ?? ""}`} />
-          <button type="button" className="btn btn-primary btn-sm mt-3" onClick={() => void copyToken()}>
+          <textarea
+            aria-label="Access token"
+            className="textarea mt-3 w-full font-mono text-xs"
+            rows={5}
+            readOnly
+            value={`Bearer ${token ?? ""}`}
+          />
+          <button
+            type="button"
+            className="btn btn-primary btn-sm mt-3"
+            onClick={() => void copyToken()}
+          >
             <Copy className="h-4 w-4" aria-hidden="true" />
             {copied ? "Copied" : "Copy token"}
           </button>

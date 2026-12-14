@@ -53,14 +53,7 @@ function Selectable() {
 describe("DataTable", () => {
   it("pages 25 rows at a time and moves between pages", async () => {
     const user = userEvent.setup();
-    render(
-      <DataTable
-        caption="Users"
-        columns={columns}
-        rows={rows}
-        rowKey={(r) => r.id}
-      />,
-    );
+    render(<DataTable caption="Users" columns={columns} rows={rows} rowKey={(r) => r.id} />);
     expect(bodyNames()).toHaveLength(25);
     expect(screen.getByText("Showing 1–25 of 30")).toBeInTheDocument();
     // The first page offers only Next; the last only Previous.
@@ -77,18 +70,13 @@ describe("DataTable", () => {
     render(
       <DataTable
         caption="Users"
-        columns={[
-          ...columns,
-          { id: "note", header: "Note", cell: () => "" },
-        ]}
+        columns={[...columns, { id: "note", header: "Note", cell: () => "" }]}
         rows={rows}
         rowKey={(r) => r.id}
         pageSize={0}
       />,
     );
-    const headers = Array.from(
-      screen.getByRole("table").querySelectorAll("thead th"),
-    );
+    const headers = Array.from(screen.getByRole("table").querySelectorAll("thead th"));
     // Sortable headers hold a bare button that inherits the header's type,
     // not a DaisyUI button with its own size and weight.
     for (const th of headers) {
@@ -113,7 +101,10 @@ describe("DataTable", () => {
     const header = screen.getByRole("button", { name: "Calls" });
     await user.click(header);
     expect(header.closest("th")).toHaveAttribute("aria-sort", "ascending");
-    const calls = rows.slice(0, 5).map((r) => r.calls).sort((a, b) => a - b);
+    const calls = rows
+      .slice(0, 5)
+      .map((r) => r.calls)
+      .sort((a, b) => a - b);
     const shown = Array.from(
       screen.getByRole("table").querySelectorAll("td[data-label='Calls']"),
     ).map((td) => Number(td.textContent));
@@ -130,9 +121,7 @@ describe("DataTable", () => {
     const bar = screen.getByRole("region", { name: "Selected rows" });
     expect(bar).toHaveTextContent("1 selected");
     expect(within(bar).getByRole("button", { name: "Delete" })).toBeInTheDocument();
-    await user.click(
-      screen.getByRole("checkbox", { name: "Select all on this page" }),
-    );
+    await user.click(screen.getByRole("checkbox", { name: "Select all on this page" }));
     expect(bar).toHaveTextContent("3 selected");
     await user.click(within(bar).getByRole("button", { name: "Clear" }));
     expect(screen.queryByRole("region", { name: "Selected rows" })).toBeNull();
@@ -154,9 +143,10 @@ describe("DataTable", () => {
     );
     await user.click(screen.getByRole("button", { name: "Details for user01" }));
     expect(onOpen).toHaveBeenCalledWith(rows[0], expect.any(HTMLElement));
-    expect(
-      screen.getByRole("button", { name: "Details for user02" }),
-    ).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Details for user02" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
   });
 
   it("shows the empty message when there are no rows", () => {

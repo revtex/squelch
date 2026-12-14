@@ -11,7 +11,11 @@ type View = "stats" | "live";
 
 function matches(m: MessageEntry, q: string): boolean {
   if (!q) return true;
-  return [m.shortname, m.type, m.opcode, m.opcodeType, m.opcodeDesc, m.meta].filter(Boolean).join(" ").toLowerCase().includes(q);
+  return [m.shortname, m.type, m.opcode, m.opcodeType, m.opcodeDesc, m.meta]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase()
+    .includes(q);
 }
 
 interface MessagesTabProps {
@@ -28,31 +32,105 @@ export default function MessagesTab({ messages, tallies }: MessagesTabProps) {
   const stats = useMemo(() => messageStats(tallies), [tallies]);
   const live = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return rows.filter((m) => matches(m, q)).slice().reverse();
+    return rows
+      .filter((m) => matches(m, q))
+      .slice()
+      .reverse();
   }, [rows, query]);
 
   const statColumns: Column<MessageStat>[] = [
-    { id: "count", header: "Count", phone: "show", align: "right", sortValue: (r) => r.count, cell: (r) => <span className="font-semibold tabular-nums">{r.count.toLocaleString()}</span> },
+    {
+      id: "count",
+      header: "Count",
+      phone: "show",
+      align: "right",
+      sortValue: (r) => r.count,
+      cell: (r) => <span className="font-semibold tabular-nums">{r.count.toLocaleString()}</span>,
+    },
     { id: "type", header: "Type", phone: "title", sortValue: (r) => r.type, cell: (r) => r.type },
-    { id: "opcode", header: "Opcode", phone: "show", sortValue: (r) => r.opcode, cell: (r) => <span className="font-mono text-xs">{r.opcode}</span> },
-    { id: "otype", header: "Opcode type", phone: "show", sortValue: (r) => r.opcodeType, cell: (r) => r.opcodeType },
-    { id: "sys", header: "Systems", phone: "hide", sortValue: (r) => r.systems, cell: (r) => r.systems },
-    { id: "last", header: "Last seen", phone: "show", sortValue: (r) => r.lastSeen, cell: (r) => <span className="font-mono text-xs">{fmtTime(r.lastSeen)}</span> },
-    { id: "desc", header: "Description", phone: "hide", sortValue: (r) => r.description, cell: (r) => <span className="text-xs text-base-content-dim">{r.description || "—"}</span> },
+    {
+      id: "opcode",
+      header: "Opcode",
+      phone: "show",
+      sortValue: (r) => r.opcode,
+      cell: (r) => <span className="font-mono text-xs">{r.opcode}</span>,
+    },
+    {
+      id: "otype",
+      header: "Opcode type",
+      phone: "show",
+      sortValue: (r) => r.opcodeType,
+      cell: (r) => r.opcodeType,
+    },
+    {
+      id: "sys",
+      header: "Systems",
+      phone: "hide",
+      sortValue: (r) => r.systems,
+      cell: (r) => r.systems,
+    },
+    {
+      id: "last",
+      header: "Last seen",
+      phone: "show",
+      sortValue: (r) => r.lastSeen,
+      cell: (r) => <span className="font-mono text-xs">{fmtTime(r.lastSeen)}</span>,
+    },
+    {
+      id: "desc",
+      header: "Description",
+      phone: "hide",
+      sortValue: (r) => r.description,
+      cell: (r) => <span className="text-xs text-base-content-dim">{r.description || "—"}</span>,
+    },
   ];
 
   const liveColumns: Column<MessageEntry>[] = [
-    { id: "when", header: "Time", phone: "show", sortValue: (r) => r.at, cell: (r) => <span className="font-mono text-xs">{fmtTime(r.at)}</span> },
-    { id: "sys", header: "System", phone: "show", sortValue: (r) => r.shortname, cell: (r) => r.shortname ?? "—" },
-    { id: "type", header: "Type", phone: "title", sortValue: (r) => r.type, cell: (r) => r.type ?? "—" },
-    { id: "opcode", header: "Opcode", phone: "show", sortValue: (r) => r.opcode, cell: (r) => <span className="font-mono text-xs">{r.opcode ?? "—"}</span> },
-    { id: "otype", header: "Opcode type", phone: "hide", sortValue: (r) => r.opcodeType, cell: (r) => r.opcodeType ?? "—" },
+    {
+      id: "when",
+      header: "Time",
+      phone: "show",
+      sortValue: (r) => r.at,
+      cell: (r) => <span className="font-mono text-xs">{fmtTime(r.at)}</span>,
+    },
+    {
+      id: "sys",
+      header: "System",
+      phone: "show",
+      sortValue: (r) => r.shortname,
+      cell: (r) => r.shortname ?? "—",
+    },
+    {
+      id: "type",
+      header: "Type",
+      phone: "title",
+      sortValue: (r) => r.type,
+      cell: (r) => r.type ?? "—",
+    },
+    {
+      id: "opcode",
+      header: "Opcode",
+      phone: "show",
+      sortValue: (r) => r.opcode,
+      cell: (r) => <span className="font-mono text-xs">{r.opcode ?? "—"}</span>,
+    },
+    {
+      id: "otype",
+      header: "Opcode type",
+      phone: "hide",
+      sortValue: (r) => r.opcodeType,
+      cell: (r) => r.opcodeType ?? "—",
+    },
     {
       id: "meta",
       header: "Description",
       phone: "show",
       sortValue: (r) => r.meta ?? r.opcodeDesc ?? r.trunkMsg,
-      cell: (r) => <span className="text-xs text-base-content-dim">{r.meta ?? r.opcodeDesc ?? r.trunkMsg ?? "—"}</span>,
+      cell: (r) => (
+        <span className="text-xs text-base-content-dim">
+          {r.meta ?? r.opcodeDesc ?? r.trunkMsg ?? "—"}
+        </span>
+      ),
     },
   ];
 
@@ -70,9 +148,23 @@ export default function MessagesTab({ messages, tallies }: MessagesTabProps) {
         />
         {view === "live" && (
           <>
-            <SearchBox value={query} onChange={setQuery} label="Search messages by system, type or opcode" className="w-full sm:w-64" />
-            <button type="button" className={`btn btn-sm ms-auto ${paused ? "btn-warning" : ""}`} aria-pressed={paused} onClick={toggle}>
-              {paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
+            <SearchBox
+              value={query}
+              onChange={setQuery}
+              label="Search messages by system, type or opcode"
+              className="w-full sm:w-64"
+            />
+            <button
+              type="button"
+              className={`btn btn-sm ms-auto ${paused ? "btn-warning" : ""}`}
+              aria-pressed={paused}
+              onClick={toggle}
+            >
+              {paused ? (
+                <Play className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Pause className="h-4 w-4" aria-hidden="true" />
+              )}
               {paused ? "Resume" : "Pause"}
             </button>
             {paused && (

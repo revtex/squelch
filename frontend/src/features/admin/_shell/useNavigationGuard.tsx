@@ -1,10 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useRef,
-  useState,
-  useCallback,
-} from "react";
+import { createContext, useContext, useRef, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 
 interface NavigationGuardContextValue {
@@ -24,11 +18,7 @@ export function useNavigationGuard() {
   return useContext(NavigationGuardContext);
 }
 
-export function NavigationGuardProvider({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export function NavigationGuardProvider({ children }: { children: React.ReactNode }) {
   const guardRef = useRef<(() => boolean) | null>(null);
   const [pendingPath, setPendingPath] = useState<string | null>(null);
   const navigate = useNavigate();
@@ -64,9 +54,7 @@ export function NavigationGuardProvider({
         <dialog className="modal modal-open z-100">
           <div className="modal-box">
             <h3 className="font-bold text-lg">Unsaved Changes</h3>
-            <p className="py-4">
-              You have unsaved changes. Are you sure you want to leave?
-            </p>
+            <p className="py-4">You have unsaved changes. Are you sure you want to leave?</p>
             <div className="modal-action">
               <button className="btn" onClick={handleStay}>
                 Stay

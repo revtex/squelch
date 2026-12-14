@@ -36,17 +36,13 @@ const rawBaseQuery = fetchBaseQuery({
  * non-RTK callers (audio recovery in main.tsx) can hit the exact same
  * promise without going through RTK plumbing.
  */
-export type RefreshSessionResult =
-  | { data: RefreshResponse }
-  | { error: FetchBaseQueryError };
+export type RefreshSessionResult = { data: RefreshResponse } | { error: FetchBaseQueryError };
 
 type DispatchFn = (action: { type: string; payload?: unknown }) => void;
 
 let refreshInFlight: Promise<RefreshSessionResult> | null = null;
 
-export function refreshSession(
-  dispatch: DispatchFn,
-): Promise<RefreshSessionResult> {
+export function refreshSession(dispatch: DispatchFn): Promise<RefreshSessionResult> {
   if (!refreshInFlight) {
     refreshInFlight = (async () => {
       try {
@@ -93,11 +89,11 @@ export function refreshSession(
  * If the refresh succeeds, the original request is retried with the new token.
  * If the refresh fails, credentials are cleared (user sees login screen).
  */
-const baseQueryWithRefresh: BaseQueryFn<
-  string | FetchArgs,
-  unknown,
-  FetchBaseQueryError
-> = async (args, storeApi, extraOptions) => {
+const baseQueryWithRefresh: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (
+  args,
+  storeApi,
+  extraOptions,
+) => {
   const url = typeof args === "string" ? args : args.url;
 
   // Coalesce direct calls to /auth/refresh (useAuthInit, useTokenRefresh,
@@ -167,10 +163,7 @@ export const api = createApi({
       query: () => "/bookmarks",
       providesTags: ["Bookmarks"],
     }),
-    toggleBookmark: builder.mutation<
-      { bookmarked: boolean; id?: number },
-      number
-    >({
+    toggleBookmark: builder.mutation<{ bookmarked: boolean; id?: number }, number>({
       query: (callId) => ({
         url: "/bookmarks",
         method: "POST",

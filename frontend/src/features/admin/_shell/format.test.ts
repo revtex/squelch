@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { formatAgo, formatClock, formatDay, formatDuration, formatUntil, formatWhen } from "./format";
+import {
+  formatAgo,
+  formatClock,
+  formatDay,
+  formatDuration,
+  formatUntil,
+  formatWhen,
+} from "./format";
 
 const at = (y: number, mo: number, d: number, h = 0, mi = 0) =>
   Math.floor(new Date(y, mo - 1, d, h, mi).getTime() / 1000);
@@ -23,9 +30,7 @@ describe("formatWhen", () => {
   });
 
   it("uses a 12-hour clock when asked", () => {
-    expect(formatWhen(at(2026, 9, 25, 14, 5), { now, hour12: true })).toMatch(
-      /^Today 2:05\s?PM$/i,
-    );
+    expect(formatWhen(at(2026, 9, 25, 14, 5), { now, hour12: true })).toMatch(/^Today 2:05\s?PM$/i);
   });
 });
 

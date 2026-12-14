@@ -6,12 +6,7 @@ import { MemoryRouter } from "react-router-dom";
 import { authSlice, setCredentials } from "@/features/auth";
 import { api } from "@/app/api";
 import { trMqttReducer } from "@/app/store";
-import {
-  scannerSlice,
-  setBranding,
-  setConfig,
-  toggleTG,
-} from "../scannerSlice";
+import { scannerSlice, setBranding, setConfig, toggleTG } from "../scannerSlice";
 import { callsSlice } from "../callsSlice";
 import { useTGSelectionSync } from "./useTGSelectionSync";
 import type { ScannerConfig } from "@/types";
@@ -27,8 +22,7 @@ let selectionData: {
 } = { disabledTGs: [], avoidList: [], version: "v0" };
 
 vi.mock("@/features/auth", async () => {
-  const actual =
-    await vi.importActual<typeof import("@/features/auth")>("@/features/auth");
+  const actual = await vi.importActual<typeof import("@/features/auth")>("@/features/auth");
   return {
     ...actual,
     useGetTGSelectionQuery: () => ({
@@ -121,9 +115,7 @@ function mount(deliverConfig = true) {
     store.dispatch(setConfig(testConfig));
   } else {
     // connection.welcome lands first and fabricates config.systems = [].
-    store.dispatch(
-      setBranding({ branding: "TEST", email: "", version: "1.0" }),
-    );
+    store.dispatch(setBranding({ branding: "TEST", email: "", version: "1.0" }));
   }
   render(
     <MemoryRouter>
@@ -225,8 +217,7 @@ describe("useTGSelectionSync", () => {
       unwrap: () => Promise.reject(conflict("v9")),
     });
     mockRefetch.mockReturnValue({
-      unwrap: () =>
-        Promise.resolve({ disabledTGs: [1, 2], avoidList: [], version: "v9" }),
+      unwrap: () => Promise.resolve({ disabledTGs: [1, 2], avoidList: [], version: "v9" }),
     });
 
     await act(async () => {

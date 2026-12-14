@@ -7,11 +7,7 @@ import {
   restoreAvoidList,
   resetTGSelection,
 } from "../scannerSlice";
-import {
-  selectToken,
-  useGetTGSelectionQuery,
-  useUpdateTGSelectionMutation,
-} from "@/features/auth";
+import { selectToken, useGetTGSelectionQuery, useUpdateTGSelectionMutation } from "@/features/auth";
 import type { AvoidEntry } from "@/types";
 import { readStored, writeStored } from "@/shared/utils/storage";
 
@@ -52,9 +48,7 @@ function conflictVersion(err: unknown): string | undefined {
 function snapshotOf(disabledTGs: number[], avoidList: AvoidEntry[]): string {
   return JSON.stringify({
     d: [...disabledTGs].sort((a, b) => a - b),
-    a: [...avoidList]
-      .map((e) => [e.talkgroupId, e.expiresAt])
-      .sort((x, y) => x[0] - y[0]),
+    a: [...avoidList].map((e) => [e.talkgroupId, e.expiresAt]).sort((x, y) => x[0] - y[0]),
   });
 }
 
@@ -146,14 +140,7 @@ export function useTGSelectionSync() {
       dispatch(restoreTGSelection(restored));
       restoredRef.current = true;
     }
-  }, [
-    config,
-    configReceived,
-    instanceId,
-    dispatch,
-    isAuthenticated,
-    tgSelectionData,
-  ]);
+  }, [config, configReceived, instanceId, dispatch, isAuthenticated, tgSelectionData]);
 
   // Keep configRef fresh without triggering the persist effect.
   useEffect(() => {
@@ -218,10 +205,7 @@ export function useTGSelectionSync() {
         try {
           const fresh = await refetch().unwrap();
           versionRef.current = fresh.version;
-          lastSavedRef.current = snapshotOf(
-            fresh.disabledTGs,
-            fresh.avoidList ?? [],
-          );
+          lastSavedRef.current = snapshotOf(fresh.disabledTGs, fresh.avoidList ?? []);
           dispatch(restoreFromDisabledTGs(fresh.disabledTGs));
           dispatch(restoreAvoidList(fresh.avoidList ?? []));
         } catch {
@@ -284,12 +268,5 @@ export function useTGSelectionSync() {
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [
-    tgSelection,
-    avoidList,
-    instanceId,
-    isAuthenticated,
-    configReceived,
-    flush,
-  ]);
+  }, [tgSelection, avoidList, instanceId, isAuthenticated, configReceived, flush]);
 }

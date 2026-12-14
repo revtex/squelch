@@ -1,11 +1,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { readStored, writeStored } from "@/shared/utils/storage";
 import { useAppSelector } from "@/app/store";
-import {
-  selectToken,
-  useGetPreferencesQuery,
-  useUpdatePreferencesMutation,
-} from "@/features/auth";
+import { selectToken, useGetPreferencesQuery, useUpdatePreferencesMutation } from "@/features/auth";
 
 const STORAGE_KEY = "squelch-keypad-beeps";
 

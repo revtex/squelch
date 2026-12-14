@@ -73,31 +73,13 @@ export function useScanner() {
     }
     dispatch(toggleLive());
   }, [backgroundAudio, dispatch]);
-  const doHoldSystem = useCallback(
-    (id: number | null) => dispatch(holdSystem(id)),
-    [dispatch],
-  );
-  const doHoldTG = useCallback(
-    (id: number | null) => dispatch(holdTG(id)),
-    [dispatch],
-  );
-  const doAddAvoid = useCallback(
-    (entry: AvoidEntry) => dispatch(addAvoid(entry)),
-    [dispatch],
-  );
-  const doRemoveAvoid = useCallback(
-    (tgId: number) => dispatch(removeAvoid(tgId)),
-    [dispatch],
-  );
+  const doHoldSystem = useCallback((id: number | null) => dispatch(holdSystem(id)), [dispatch]);
+  const doHoldTG = useCallback((id: number | null) => dispatch(holdTG(id)), [dispatch]);
+  const doAddAvoid = useCallback((entry: AvoidEntry) => dispatch(addAvoid(entry)), [dispatch]);
+  const doRemoveAvoid = useCallback((tgId: number) => dispatch(removeAvoid(tgId)), [dispatch]);
   const doClearAvoids = useCallback(() => dispatch(clearAvoids()), [dispatch]);
-  const doToggleTG = useCallback(
-    (id: number) => dispatch(toggleTG(id)),
-    [dispatch],
-  );
-  const doSetAllTGs = useCallback(
-    (enabled: boolean) => dispatch(setAllTGs(enabled)),
-    [dispatch],
-  );
+  const doToggleTG = useCallback((id: number) => dispatch(toggleTG(id)), [dispatch]);
+  const doSetAllTGs = useCallback((enabled: boolean) => dispatch(setAllTGs(enabled)), [dispatch]);
 
   // Runs straight off the button press: opening the stream is subject to
   // autoplay policy, and on iOS the user activation does not survive an
@@ -116,8 +98,7 @@ export function useScanner() {
     // now the stream has already started and the state no longer reads
     // "blocked". Without this the press meant to resume would be taken as
     // a press to switch off.
-    const fromSameGesture =
-      Date.now() - streamPlayer.startedFromGestureAt() < GESTURE_GRACE_MS;
+    const fromSameGesture = Date.now() - streamPlayer.startedFromGestureAt() < GESTURE_GRACE_MS;
     if (backgroundAudio && (streamState === "blocked" || fromSameGesture)) {
       audioPlayer.setSuspended(true);
       streamPlayer.start();

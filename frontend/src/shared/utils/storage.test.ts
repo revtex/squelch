@@ -60,9 +60,7 @@ describe("writeStored", () => {
   });
 
   it("does not throw when storage is blocked", () => {
-    expect(() =>
-      writeStored(makeStorage(true), "squelch-paused", "true"),
-    ).not.toThrow();
+    expect(() => writeStored(makeStorage(true), "squelch-paused", "true")).not.toThrow();
   });
 });
 

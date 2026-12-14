@@ -6,8 +6,7 @@ const mockGetBookmarkCallsQuery = vi.fn();
 const mockToggleBookmarkMutation = vi.fn();
 
 vi.mock("@/app/api", () => ({
-  useGetBookmarkCallsQuery: (...args: unknown[]) =>
-    mockGetBookmarkCallsQuery(...args),
+  useGetBookmarkCallsQuery: (...args: unknown[]) => mockGetBookmarkCallsQuery(...args),
   useToggleBookmarkMutation: () => mockToggleBookmarkMutation(),
 }));
 
@@ -52,9 +51,7 @@ describe("BookmarksPanel", () => {
 
   it("does not show panel content visibly when closed", () => {
     setup();
-    const { container } = render(
-      <BookmarksPanel isOpen={false} onClose={vi.fn()} />,
-    );
+    const { container } = render(<BookmarksPanel isOpen={false} onClose={vi.fn()} />);
     // The panel should have translate-x-full (off-screen) when closed
     const panel = container.firstElementChild as HTMLElement;
     expect(panel.className).toContain("translate-x-full");

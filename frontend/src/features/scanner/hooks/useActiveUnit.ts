@@ -17,9 +17,7 @@ interface ActiveUnit {
  * transmitting unit based on the audio playback position. Updates at
  * ~10 Hz while audio is playing.
  */
-export function useActiveUnit(
-  sourcesJson: string | undefined,
-): ActiveUnit | null {
+export function useActiveUnit(sourcesJson: string | undefined): ActiveUnit | null {
   // Parse sources JSON during render — pure derivation from the prop.
   const entries = useMemo<SourceEntry[]>(() => {
     if (!sourcesJson) return [];

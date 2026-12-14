@@ -159,7 +159,10 @@ export default function ApiKeysPanel() {
         <span className="inline-flex flex-wrap items-center gap-1.5 tabular-nums">
           {k.calls24h.toLocaleString()}
           {k.legacy24h > 0 && (
-            <span className="badge badge-warning" title="Uploads on the deprecated /api/* endpoints">
+            <span
+              className="badge badge-warning"
+              title="Uploads on the deprecated /api/* endpoints"
+            >
               legacy
             </span>
           )}
@@ -269,8 +272,8 @@ export default function ApiKeysPanel() {
         subtitle={
           <>
             Each recorder that uploads calls gets its own key, sent as{" "}
-            <span className="font-mono">Authorization: Bearer</span>. Restrict a key to
-            the systems it should feed.
+            <span className="font-mono">Authorization: Bearer</span>. Restrict a key to the systems
+            it should feed.
           </>
         }
         actions={

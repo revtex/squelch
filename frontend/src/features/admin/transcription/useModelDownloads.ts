@@ -9,7 +9,9 @@ export interface DownloadOutcome {
 }
 
 function isProgress(data: unknown): data is ModelDownload {
-  return typeof data === "object" && data !== null && typeof (data as ModelDownload).model === "string";
+  return (
+    typeof data === "object" && data !== null && typeof (data as ModelDownload).model === "string"
+  );
 }
 
 /**
@@ -17,7 +19,10 @@ function isProgress(data: unknown): data is ModelDownload {
  * seeded from the models query so a page opened mid-download catches up.
  * onEnd fires once per download that finishes, however it finished.
  */
-export function useModelDownloads(initial: ModelDownload[] | undefined, onEnd: (o: DownloadOutcome) => void) {
+export function useModelDownloads(
+  initial: ModelDownload[] | undefined,
+  onEnd: (o: DownloadOutcome) => void,
+) {
   const [live, setLive] = useState<Map<string, ModelDownload>>(() => new Map());
   const [ended, setEnded] = useState<Set<string>>(() => new Set());
 

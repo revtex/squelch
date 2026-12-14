@@ -29,9 +29,7 @@ describe("deviceLabel", () => {
 
   it("names the app and its platform", () => {
     expect(deviceLabel("okhttp/4.12.0", true)).toBe("Squelch app · Android");
-    expect(deviceLabel("Squelch/12 CFNetwork/1568 Darwin/24.0.0", true)).toBe(
-      "Squelch app · iOS",
-    );
+    expect(deviceLabel("Squelch/12 CFNetwork/1568 Darwin/24.0.0", true)).toBe("Squelch app · iOS");
     expect(deviceLabel(null, true)).toBe("Squelch app");
   });
 

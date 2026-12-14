@@ -4,9 +4,6 @@ import { Navigate, useSearchParams } from "react-router-dom";
 
 export default function DashboardsPanel() {
   const [params] = useSearchParams();
-  const to =
-    params.get("dashTab") === "trmqtt"
-      ? "/admin/trunk-recorder"
-      : "/admin/overview";
+  const to = params.get("dashTab") === "trmqtt" ? "/admin/trunk-recorder" : "/admin/overview";
   return <Navigate to={to} replace />;
 }

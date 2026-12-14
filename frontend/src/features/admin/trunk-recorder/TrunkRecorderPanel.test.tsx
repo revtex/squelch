@@ -22,7 +22,13 @@ const lake: TrInstance = {
   createdAt: 0,
   updatedAt: 0,
 };
-const south: TrInstance = { ...lake, id: 2, label: "tr-lake-south", instanceId: "tr-lake-south", status: "error" };
+const south: TrInstance = {
+  ...lake,
+  id: 2,
+  label: "tr-lake-south",
+  instanceId: "tr-lake-south",
+  status: "error",
+};
 
 const api = vi.hoisted(() => ({
   list: vi.fn(),
@@ -37,11 +43,26 @@ const api = vi.hoisted(() => ({
 vi.mock("./trMqttApi", () => ({
   useListTrInstancesQuery: () => api.list(),
   useGetTrSnapshotQuery: (id: number, opts?: { skip?: boolean }) => api.snapshot(id, opts),
-  useCreateTrInstanceMutation: () => [(arg: unknown) => ({ unwrap: () => api.create(arg) }), { isLoading: false }],
-  useUpdateTrInstanceMutation: () => [(arg: unknown) => ({ unwrap: () => api.update(arg) }), { isLoading: false }],
-  useDeleteTrInstanceMutation: () => [(arg: unknown) => ({ unwrap: () => api.remove(arg) }), { isLoading: false }],
-  useTestTrInstanceMutation: () => [(arg: unknown) => ({ unwrap: () => api.test(arg) }), { isLoading: false }],
-  useReconnectTrInstanceMutation: () => [(arg: unknown) => ({ unwrap: () => api.reconnect(arg) }), { isLoading: false }],
+  useCreateTrInstanceMutation: () => [
+    (arg: unknown) => ({ unwrap: () => api.create(arg) }),
+    { isLoading: false },
+  ],
+  useUpdateTrInstanceMutation: () => [
+    (arg: unknown) => ({ unwrap: () => api.update(arg) }),
+    { isLoading: false },
+  ],
+  useDeleteTrInstanceMutation: () => [
+    (arg: unknown) => ({ unwrap: () => api.remove(arg) }),
+    { isLoading: false },
+  ],
+  useTestTrInstanceMutation: () => [
+    (arg: unknown) => ({ unwrap: () => api.test(arg) }),
+    { isLoading: false },
+  ],
+  useReconnectTrInstanceMutation: () => [
+    (arg: unknown) => ({ unwrap: () => api.reconnect(arg) }),
+    { isLoading: false },
+  ],
 }));
 
 function makeStore() {
@@ -54,18 +75,30 @@ function seed(store: ReturnType<typeof makeStore>) {
   const at = SEED_AT;
   const env = (payload: unknown) => ({ instanceId: 1, label: "tr-lake-north", payload });
   store.dispatch(applyTrEvent({ topic: "tr.instance.connected", envelope: env(null), at }));
-  store.dispatch(applyTrEvent({ topic: "tr.pluginStatus", envelope: env({ status: "connected" }), at }));
+  store.dispatch(
+    applyTrEvent({ topic: "tr.pluginStatus", envelope: env({ status: "connected" }), at }),
+  );
   store.dispatch(
     applyTrEvent({
       topic: "tr.rates",
-      envelope: env({ rates: [{ sys_name: "MARCS Lake", decoderate: 22.4, control_channel: 853937500 }, { sys_name: "MARCS Geauga", decoderate: 15.8 }] }),
+      envelope: env({
+        rates: [
+          { sys_name: "MARCS Lake", decoderate: 22.4, control_channel: 853937500 },
+          { sys_name: "MARCS Geauga", decoderate: 15.8 },
+        ],
+      }),
       at,
     }),
   );
   store.dispatch(
     applyTrEvent({
       topic: "tr.rates",
-      envelope: env({ rates: [{ sys_name: "MARCS Lake", decoderate: 25 }, { sys_name: "MARCS Geauga", decoderate: 15 }] }),
+      envelope: env({
+        rates: [
+          { sys_name: "MARCS Lake", decoderate: 25 },
+          { sys_name: "MARCS Geauga", decoderate: 15 },
+        ],
+      }),
       at: at + 1,
     }),
   );
@@ -84,12 +117,42 @@ function seed(store: ReturnType<typeof makeStore>) {
   store.dispatch(
     applyTrEvent({
       topic: "tr.callsActive",
-      envelope: env({ calls: [{ call_num: 41, sys_name: "MARCS Lake", talkgroup: 41011, talkgroup_alpha_tag: "LC FD Disp", encrypted: false }, { call_num: 42, talkgroup: 41025, encrypted: true }] }),
+      envelope: env({
+        calls: [
+          {
+            call_num: 41,
+            sys_name: "MARCS Lake",
+            talkgroup: 41011,
+            talkgroup_alpha_tag: "LC FD Disp",
+            encrypted: false,
+          },
+          { call_num: 42, talkgroup: 41025, encrypted: true },
+        ],
+      }),
       at,
     }),
   );
-  store.dispatch(applyTrEvent({ topic: "tr.systems", envelope: env({ systems: [{ sys_name: "MARCS Lake", type: "p25" }, { sys_name: "MARCS Geauga", type: "p25" }] }), at }));
-  store.dispatch(applyTrEvent({ topic: "tr.message", envelope: env({ message: { sys_name: "MARCS Lake", opcode: "0x03", trunk_msg_type: "GRANT" } }), at }));
+  store.dispatch(
+    applyTrEvent({
+      topic: "tr.systems",
+      envelope: env({
+        systems: [
+          { sys_name: "MARCS Lake", type: "p25" },
+          { sys_name: "MARCS Geauga", type: "p25" },
+        ],
+      }),
+      at,
+    }),
+  );
+  store.dispatch(
+    applyTrEvent({
+      topic: "tr.message",
+      envelope: env({
+        message: { sys_name: "MARCS Lake", opcode: "0x03", trunk_msg_type: "GRANT" },
+      }),
+      at,
+    }),
+  );
 }
 
 function renderPage(store: ReturnType<typeof makeStore>, url = "/admin/trunk-recorder") {
@@ -123,12 +186,18 @@ describe("TrunkRecorderPanel", () => {
     renderPage(store, "/admin/trunk-recorder?instance=1");
     const banner = screen.getByRole("status", { name: "Recorder connection" });
     expect(banner).toHaveTextContent("tr-lake-north");
-    expect(banner).toHaveTextContent("tr-lake-north · broker tcp://mqtt:1883 connected · plugin connected · last frame 5 s ago");
+    expect(banner).toHaveTextContent(
+      "tr-lake-north · broker tcp://mqtt:1883 connected · plugin connected · last frame 5 s ago",
+    );
     expect(screen.getByText("Systems", { selector: "dt" }).nextSibling).toHaveTextContent("2");
-    expect(screen.getByText("Recorders", { selector: "dt" }).nextSibling).toHaveTextContent("1 / 2");
+    expect(screen.getByText("Recorders", { selector: "dt" }).nextSibling).toHaveTextContent(
+      "1 / 2",
+    );
     expect(screen.getByText("Active calls", { selector: "dt" }).nextSibling).toHaveTextContent("2");
     expect(screen.getByText("1 encrypted")).toBeInTheDocument();
-    expect(screen.getByText("Decode rate", { selector: "dt" }).nextSibling).toHaveTextContent("40.0");
+    expect(screen.getByText("Decode rate", { selector: "dt" }).nextSibling).toHaveTextContent(
+      "40.0",
+    );
     expect(screen.getByText(/min 38 · max 40/)).toBeInTheDocument();
     // The dashboard tab lists systems with their rates.
     const table = screen.getByRole("table", { name: "Systems" });
@@ -159,7 +228,12 @@ describe("TrunkRecorderPanel", () => {
     store.dispatch(
       applyTrEvent({
         topic: "tr.instance.disconnected",
-        envelope: { instanceId: 1, label: "tr-lake-north", payload: null, error: "broker went away" },
+        envelope: {
+          instanceId: 1,
+          label: "tr-lake-north",
+          payload: null,
+          error: "broker went away",
+        },
         at: SEED_AT + 3,
       }),
     );
@@ -174,7 +248,9 @@ describe("TrunkRecorderPanel", () => {
     const store = makeStore();
     seed(store);
     renderPage(store, "/admin/trunk-recorder?instance=1");
-    fireEvent.change(screen.getByRole("combobox", { name: "Instance" }), { target: { value: "2" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Instance" }), {
+      target: { value: "2" },
+    });
     const banner = screen.getByRole("status", { name: "Recorder connection" });
     expect(banner).toHaveTextContent("tr-lake-south");
     expect(banner).toHaveTextContent("connection failed");
@@ -185,7 +261,10 @@ describe("TrunkRecorderPanel", () => {
     api.list.mockReturnValue({ data: undefined, isLoading: false, error: { status: 404 } });
     renderPage(makeStore());
     expect(screen.getByRole("alert")).toHaveTextContent("Trunk Recorder MQTT is off");
-    expect(screen.getByRole("link", { name: "Settings → Integrations" })).toHaveAttribute("href", "/admin/settings?q=Trunk%20Recorder#settings-integrations");
+    expect(screen.getByRole("link", { name: "Settings → Integrations" })).toHaveAttribute(
+      "href",
+      "/admin/settings?q=Trunk%20Recorder#settings-integrations",
+    );
     expect(screen.queryByRole("button", { name: /Add instance/ })).not.toBeInTheDocument();
   });
 
@@ -197,9 +276,13 @@ describe("TrunkRecorderPanel", () => {
     renderPage(store, "/admin/trunk-recorder?instance=1");
     fireEvent.click(screen.getByRole("button", { name: /Instance settings/ }));
     const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getByRole("textbox", { name: "Broker URL" })).toHaveValue("tcp://mqtt:1883");
+    expect(within(dialog).getByRole("textbox", { name: "Broker URL" })).toHaveValue(
+      "tcp://mqtt:1883",
+    );
     fireEvent.click(within(dialog).getByRole("button", { name: /Test broker/ }));
-    await waitFor(() => expect(within(dialog).getByRole("status")).toHaveTextContent("connection refused"));
+    await waitFor(() =>
+      expect(within(dialog).getByRole("status")).toHaveTextContent("connection refused"),
+    );
     expect(api.test).toHaveBeenCalledWith(1);
 
     fireEvent.click(within(dialog).getByRole("button", { name: /Remove instance/ }));
@@ -220,13 +303,29 @@ describe("TrunkRecorderPanel", () => {
     expect(within(dialog).getAllByRole("alert").length).toBeGreaterThan(0);
     expect(api.create).not.toHaveBeenCalled();
 
-    fireEvent.change(within(dialog).getByRole("textbox", { name: "Label" }), { target: { value: "tr-geauga" } });
-    fireEvent.change(within(dialog).getByRole("textbox", { name: "Instance ID" }), { target: { value: "tr-geauga" } });
-    fireEvent.change(within(dialog).getByRole("textbox", { name: "Base topic" }), { target: { value: "tr-geauga" } });
-    expect(within(dialog).getByRole("textbox", { name: "Units topic" })).toHaveValue("tr-geauga/units");
+    fireEvent.change(within(dialog).getByRole("textbox", { name: "Label" }), {
+      target: { value: "tr-geauga" },
+    });
+    fireEvent.change(within(dialog).getByRole("textbox", { name: "Instance ID" }), {
+      target: { value: "tr-geauga" },
+    });
+    fireEvent.change(within(dialog).getByRole("textbox", { name: "Base topic" }), {
+      target: { value: "tr-geauga" },
+    });
+    expect(within(dialog).getByRole("textbox", { name: "Units topic" })).toHaveValue(
+      "tr-geauga/units",
+    );
     fireEvent.click(within(dialog).getByRole("button", { name: "Add" }));
     await waitFor(() => expect(api.create).toHaveBeenCalled());
-    expect(api.create.mock.calls[0][0]).toMatchObject({ label: "tr-geauga", instanceId: "tr-geauga", baseTopic: "tr-geauga", unitTopic: "tr-geauga/units", messageTopic: "tr-geauga/messages", qos: 0, enabled: true });
+    expect(api.create.mock.calls[0][0]).toMatchObject({
+      label: "tr-geauga",
+      instanceId: "tr-geauga",
+      baseTopic: "tr-geauga",
+      unitTopic: "tr-geauga/units",
+      messageTopic: "tr-geauga/messages",
+      qos: 0,
+      enabled: true,
+    });
   });
 
   it("lists recorders and calls as tables, and pauses the message feed with a new-count", () => {
@@ -244,19 +343,29 @@ describe("TrunkRecorderPanel", () => {
     expect(within(calls).getByText("encrypted")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("tab", { name: "Messages" }));
-    expect(within(screen.getByRole("table", { name: "Messages by opcode" })).getByText("0x03")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("table", { name: "Messages by opcode" })).getByText("0x03"),
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("radio", { name: /Live/ }));
     fireEvent.click(screen.getByRole("button", { name: "Pause" }));
     act(() => {
       store.dispatch(
         applyTrEvent({
           topic: "tr.message",
-          envelope: { instanceId: 1, label: "tr-lake-north", payload: { message: { sys_name: "MARCS Lake", opcode: "0x05", trunk_msg_type: "GRANT" } } },
+          envelope: {
+            instanceId: 1,
+            label: "tr-lake-north",
+            payload: {
+              message: { sys_name: "MARCS Lake", opcode: "0x05", trunk_msg_type: "GRANT" },
+            },
+          },
           at: Date.now() + 5000,
         }),
       );
     });
-    expect(screen.getAllByRole("status").map((el) => el.textContent)).toContain("Paused · 1 new message waiting");
+    expect(screen.getAllByRole("status").map((el) => el.textContent)).toContain(
+      "Paused · 1 new message waiting",
+    );
     expect(screen.queryByText("0x05")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Resume" }));
     expect(screen.getByText("0x05")).toBeInTheDocument();

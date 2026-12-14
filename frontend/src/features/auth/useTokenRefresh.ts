@@ -1,11 +1,6 @@
 import { useEffect } from "react";
 import { useAppSelector, useAppDispatch } from "@/app/store";
-import {
-  selectToken,
-  setCredentials,
-  clearCredentials,
-  usePostRefreshMutation,
-} from "./authSlice";
+import { selectToken, setCredentials, clearCredentials, usePostRefreshMutation } from "./authSlice";
 
 /**
  * Schedules a silent access token refresh 1 minute before the current

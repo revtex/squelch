@@ -1,5 +1,12 @@
 import { useEffect, useId, useMemo, useState } from "react";
-import { SettingRow, SwitchRow, plural, useNavigationGuard, useToast, useUpdateConfigMutation } from "@/features/admin/_shell";
+import {
+  SettingRow,
+  SwitchRow,
+  plural,
+  useNavigationGuard,
+  useToast,
+  useUpdateConfigMutation,
+} from "@/features/admin/_shell";
 import type { TranscriptionStatus } from "@/types";
 import { LANGUAGES, supportsSpeakerTurns } from "./transcription";
 
@@ -74,7 +81,9 @@ export default function SettingsTab({ status, onTest, testing, onSaved }: Settin
   const { setGuard } = useNavigationGuard();
 
   const draft: Draft = { ...server, ...overrides };
-  const changed = (Object.keys(KEYS) as (keyof Draft)[]).filter((k) => toValue(k, draft) !== toValue(k, server));
+  const changed = (Object.keys(KEYS) as (keyof Draft)[]).filter(
+    (k) => toValue(k, draft) !== toValue(k, server),
+  );
   const dirty = changed.length > 0;
 
   useEffect(() => {
@@ -82,7 +91,8 @@ export default function SettingsTab({ status, onTest, testing, onSaved }: Settin
     return () => setGuard(null);
   }, [dirty, setGuard]);
 
-  const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setOverrides((o) => ({ ...o, [key]: value }));
+  const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
+    setOverrides((o) => ({ ...o, [key]: value }));
 
   const urlOk = /^https?:\/\/\S+$/.test(draft.url.trim());
   const secs = Number(draft.minSeconds);
@@ -142,15 +152,29 @@ export default function SettingsTab({ status, onTest, testing, onSaved }: Settin
                 value={draft.url}
                 onChange={(e) => set("url", e.target.value)}
               />
-              <button type="button" className="btn" disabled={!urlOk || testing} onClick={() => void onTest(draft.url.trim())}>
+              <button
+                type="button"
+                className="btn"
+                disabled={!urlOk || testing}
+                onClick={() => void onTest(draft.url.trim())}
+              >
                 {testing ? "Testing…" : "Test"}
               </button>
             </div>
           </SettingRow>
         </div>
         <div className="px-4 py-3.5">
-          <SettingRow htmlFor={`${id}-lang`} label="Language" hint="Auto-detect costs a little time per call.">
-            <select id={`${id}-lang`} className="select w-full" value={draft.language} onChange={(e) => set("language", e.target.value)}>
+          <SettingRow
+            htmlFor={`${id}-lang`}
+            label="Language"
+            hint="Auto-detect costs a little time per call."
+          >
+            <select
+              id={`${id}-lang`}
+              className="select w-full"
+              value={draft.language}
+              onChange={(e) => set("language", e.target.value)}
+            >
               {LANGUAGES.map((l) => (
                 <option key={l.value} value={l.value}>
                   {l.label}
@@ -207,18 +231,36 @@ export default function SettingsTab({ status, onTest, testing, onSaved }: Settin
           <p className="min-w-0 text-sm">
             {dirty ? (
               <>
-                <span className="font-medium">Changed:</span> {changed.map((k) => LABELS[k]).join(", ")}
-                {errors.length > 0 && <span className="text-error"> · {plural(errors.length, "value needs", "values need")} fixing</span>}
+                <span className="font-medium">Changed:</span>{" "}
+                {changed.map((k) => LABELS[k]).join(", ")}
+                {errors.length > 0 && (
+                  <span className="text-error">
+                    {" "}
+                    · {plural(errors.length, "value needs", "values need")} fixing
+                  </span>
+                )}
               </>
             ) : (
-              <span className="text-base-content-dim">Every change here needs Save, toggles included.</span>
+              <span className="text-base-content-dim">
+                Every change here needs Save, toggles included.
+              </span>
             )}
           </p>
           <div className="flex gap-2">
-            <button type="button" className="btn btn-ghost" disabled={!dirty || saving} onClick={() => setOverrides({})}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              disabled={!dirty || saving}
+              onClick={() => setOverrides({})}
+            >
               Discard
             </button>
-            <button type="button" className="btn btn-primary" disabled={!dirty || saving || errors.length > 0} onClick={() => void save()}>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={!dirty || saving || errors.length > 0}
+              onClick={() => void save()}
+            >
               {saving ? "Saving…" : "Save"}
             </button>
           </div>

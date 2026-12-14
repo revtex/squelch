@@ -50,8 +50,7 @@ function installFakeWebSocket(): void {
     }
   }
   (globalThis as unknown as { WebSocket: unknown }).WebSocket = FakeWS;
-  (globalThis as unknown as { WebSocket: { OPEN: number } }).WebSocket.OPEN =
-    OPEN;
+  (globalThis as unknown as { WebSocket: { OPEN: number } }).WebSocket.OPEN = OPEN;
 }
 
 function makeStore() {
@@ -86,9 +85,7 @@ describe("adminWsClient", () => {
     adminWsClient.connect(store.dispatch, "admin-jwt");
     expect(constructed).toHaveLength(1);
     const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-    expect(constructed[0].url).toBe(
-      `${proto}//${window.location.host}/api/v1/ws/admin`,
-    );
+    expect(constructed[0].url).toBe(`${proto}//${window.location.host}/api/v1/ws/admin`);
   });
 
   it("sends an admin.request JSON object frame on request()", async () => {
@@ -173,11 +170,7 @@ describe("adminWsClient", () => {
       }),
     );
 
-    expect(cb).toHaveBeenCalledWith(
-      "config.updated",
-      { key: "branding" },
-      1700000000,
-    );
+    expect(cb).toHaveBeenCalledWith("config.updated", { key: "branding" }, 1700000000);
     off();
   });
 });

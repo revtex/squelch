@@ -105,10 +105,7 @@ class AudioPlayer {
     this.bootstrapAudio();
     this.bindMediaSessionActions();
     if (typeof document !== "undefined") {
-      document.addEventListener(
-        "visibilitychange",
-        this.handleVisibilityChange,
-      );
+      document.addEventListener("visibilitychange", this.handleVisibilityChange);
     }
   }
 
@@ -121,11 +118,7 @@ class AudioPlayer {
    * where subsequent programmatic play() calls succeed.
    */
   private bootstrapAudio(): void {
-    const events: Array<keyof DocumentEventMap> = [
-      "mousedown",
-      "touchstart",
-      "keydown",
-    ];
+    const events: Array<keyof DocumentEventMap> = ["mousedown", "touchstart", "keydown"];
 
     // Not async, and nothing below is awaited before the unlock calls are
     // issued. WebKit only treats play()/resume() as gesture-initiated while
@@ -490,8 +483,7 @@ class AudioPlayer {
    * WebKit, and individual actions throw when unsupported.
    */
   private updateMediaSession(call: Call | null): void {
-    const session =
-      typeof navigator === "undefined" ? undefined : navigator.mediaSession;
+    const session = typeof navigator === "undefined" ? undefined : navigator.mediaSession;
     if (!session) return;
 
     try {
@@ -504,10 +496,7 @@ class AudioPlayer {
           // Name before label: the label is the terse radio alias
           // ("43-ME PD"), the name is the readable one ("Mentor Police"),
           // and the lock screen has room for the readable one.
-          title:
-            call.talkgroupName ||
-            call.talkgroupLabel ||
-            `Talkgroup ${call.talkgroupId}`,
+          title: call.talkgroupName || call.talkgroupLabel || `Talkgroup ${call.talkgroupId}`,
           artist: call.systemLabel || "Squelch",
           album: call.talkgroupGroup || call.talkgroupTag || "",
           // Without artwork iOS shows a blank grey tile on the lock screen.
@@ -525,8 +514,7 @@ class AudioPlayer {
   }
 
   private bindMediaSessionActions(): void {
-    const session =
-      typeof navigator === "undefined" ? undefined : navigator.mediaSession;
+    const session = typeof navigator === "undefined" ? undefined : navigator.mediaSession;
     if (!session) return;
 
     const bind = (action: MediaSessionAction, fn: () => void) => {
@@ -647,7 +635,7 @@ class AudioPlayer {
     } else if (!this.currentItem && this.queue.length > 0) {
       this.playNext();
     }
-  }
+  };
 
   private stopAudio(): void {
     if (!this.audio) return;

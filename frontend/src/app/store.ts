@@ -16,9 +16,7 @@ export const store = configureStore({
     trMqtt: trMqttReducer,
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware()
-      .prepend(audioListenerMiddleware.middleware)
-      .concat(api.middleware),
+    getDefaultMiddleware().prepend(audioListenerMiddleware.middleware).concat(api.middleware),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

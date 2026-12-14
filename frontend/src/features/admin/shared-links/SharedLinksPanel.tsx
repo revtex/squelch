@@ -80,8 +80,7 @@ export default function SharedLinksPanel() {
   const rows = useMemo(
     () =>
       all.filter(
-        (l) =>
-          (filter === "all" || (filter === "expired") === l.expired) && matches(l, query),
+        (l) => (filter === "all" || (filter === "expired") === l.expired) && matches(l, query),
       ),
     [all, filter, query],
   );
@@ -153,7 +152,9 @@ export default function SharedLinksPanel() {
     try {
       const { revoked } = await revokeExpired().unwrap();
       toast.success(
-        revoked === 0 ? "No expired links to revoke." : `Revoked ${plural(revoked, "expired link")}.`,
+        revoked === 0
+          ? "No expired links to revoke."
+          : `Revoked ${plural(revoked, "expired link")}.`,
       );
     } catch (e) {
       toast.error(message(e, "Could not revoke expired links."));
@@ -345,10 +346,7 @@ export default function SharedLinksPanel() {
       </p>
 
       {p?.kind === "bulk" && (
-        <DetailsPanel
-          title={`${plural(selected.size, "link")} selected`}
-          onClose={panel.close}
-        >
+        <DetailsPanel title={`${plural(selected.size, "link")} selected`} onClose={panel.close}>
           {error && (
             <div role="alert" className="alert alert-error">
               {error}

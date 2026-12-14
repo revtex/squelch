@@ -330,7 +330,11 @@ export function serverValues(settings: AdminSetting[] | undefined): Record<strin
 }
 
 /** The value a row shows: the draft if edited, else the server's, else the fallback. */
-export function currentValue(row: SettingRow, server: Record<string, string>, draft: Record<string, string>): string {
+export function currentValue(
+  row: SettingRow,
+  server: Record<string, string>,
+  draft: Record<string, string>,
+): string {
   return draft[row.key] ?? server[row.key] ?? row.fallback;
 }
 
@@ -343,11 +347,17 @@ export function rowEnabled(
 ): boolean {
   if (row.dependsOn) {
     const parent = ROW_BY_KEY.get(row.dependsOn.key);
-    const value = parent ? currentValue(parent, server, draft) : (draft[row.dependsOn.key] ?? server[row.dependsOn.key] ?? "");
+    const value = parent
+      ? currentValue(parent, server, draft)
+      : (draft[row.dependsOn.key] ?? server[row.dependsOn.key] ?? "");
     if (row.dependsOn.value !== undefined && value !== row.dependsOn.value) return false;
     if (row.dependsOn.not !== undefined && value === row.dependsOn.not) return false;
   }
-  if ((row.key === "audioConversion" || row.key === "audioEncodingPreset") && capabilities && !capabilities.ffmpeg) {
+  if (
+    (row.key === "audioConversion" || row.key === "audioEncodingPreset") &&
+    capabilities &&
+    !capabilities.ffmpeg
+  ) {
     return false;
   }
   return true;
@@ -365,10 +375,12 @@ export function validate(row: SettingRow, value: string): string | null {
       return null;
     }
     case "email":
-      if (v && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v)) return "Enter a plain address such as ops@example.org.";
+      if (v && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v))
+        return "Enter a plain address such as ops@example.org.";
       return null;
     case "text":
-      if (row.max !== undefined && v.length > row.max) return `Must be ${row.max} characters or fewer.`;
+      if (row.max !== undefined && v.length > row.max)
+        return `Must be ${row.max} characters or fewer.`;
       return null;
     default:
       return null;
@@ -383,10 +395,14 @@ export function matchesSearch(row: SettingRow, group: SettingGroup, query: strin
 }
 
 /** The rows that differ from the server, in page order. */
-export function changedRows(server: Record<string, string>, draft: Record<string, string>): SettingRow[] {
+export function changedRows(
+  server: Record<string, string>,
+  draft: Record<string, string>,
+): SettingRow[] {
   return ALL_ROWS.filter((r) => r.key in draft && draft[r.key] !== (server[r.key] ?? r.fallback));
 }
 
 /** Every setting by name and section, for the admin's search box. */
-export const SETTINGS_INDEX: readonly { label: string; section: string }[] =
-  GROUPS.flatMap((g) => g.rows.map((r) => ({ label: r.label, section: g.title })));
+export const SETTINGS_INDEX: readonly { label: string; section: string }[] = GROUPS.flatMap((g) =>
+  g.rows.map((r) => ({ label: r.label, section: g.title })),
+);

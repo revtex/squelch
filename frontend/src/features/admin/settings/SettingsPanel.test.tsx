@@ -68,7 +68,9 @@ describe("SettingsPanel", () => {
     expect(screen.getByRole("switch", { name: /Reject duplicate calls/ })).not.toBeChecked();
     expect(screen.getByLabelText("Duplicate window")).toBeDisabled();
     expect(screen.getByRole("combobox", { name: "Encoding" })).toBeDisabled();
-    expect(screen.getByRole("region", { name: "Unsaved changes" })).toHaveTextContent("No unsaved changes");
+    expect(screen.getByRole("region", { name: "Unsaved changes" })).toHaveTextContent(
+      "No unsaved changes",
+    );
   });
 
   it("lists what changed, discards, and saves only the changed keys", async () => {
@@ -80,7 +82,11 @@ describe("SettingsPanel", () => {
     await user.click(screen.getByRole("switch", { name: /Reject duplicate calls/ }));
     const bar = screen.getByRole("region", { name: "Unsaved changes" });
     expect(bar).toHaveTextContent("Changed: Reject duplicate calls, Delete calls older than");
-    expect(within(screen.getByLabelText("Delete calls older than").closest("div.p-3")!).getByText("Changed")).toBeInTheDocument();
+    expect(
+      within(screen.getByLabelText("Delete calls older than").closest("div.p-3")!).getByText(
+        "Changed",
+      ),
+    ).toBeInTheDocument();
     // Turning duplicate rejection on enables the window beneath it.
     expect(screen.getByLabelText("Duplicate window")).toBeEnabled();
 
@@ -107,16 +113,26 @@ describe("SettingsPanel", () => {
     await user.type(prune, "9999");
     expect(screen.getByRole("alert")).toHaveTextContent("Must be 3650 or less.");
     expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
-    expect(screen.getByRole("region", { name: "Unsaved changes" })).toHaveTextContent("1 value needs fixing");
+    expect(screen.getByRole("region", { name: "Unsaved changes" })).toHaveTextContent(
+      "1 value needs fixing",
+    );
   });
 
   it("applies the log level at once without the save bar", async () => {
     const user = userEvent.setup();
     renderPanel();
-    await user.click(within(screen.getByRole("radiogroup", { name: "Log level" })).getByRole("radio", { name: "Debug" }));
+    await user.click(
+      within(screen.getByRole("radiogroup", { name: "Log level" })).getByRole("radio", {
+        name: "Debug",
+      }),
+    );
     expect(updateConfig).toHaveBeenCalledWith([{ key: "logLevel", value: "debug" }]);
-    expect(await screen.findByRole("status")).toHaveTextContent("The server now logs at debug. This applies at once.");
-    expect(screen.getByRole("region", { name: "Unsaved changes" })).toHaveTextContent("No unsaved changes");
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "The server now logs at debug. This applies at once.",
+    );
+    expect(screen.getByRole("region", { name: "Unsaved changes" })).toHaveTextContent(
+      "No unsaved changes",
+    );
   });
 
   it("marks the section in view in the rail and moves the mark on a click", async () => {

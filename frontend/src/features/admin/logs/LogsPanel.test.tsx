@@ -9,9 +9,24 @@ import type { AdminAuditRow, AdminLog } from "@/types";
 const now = Math.floor(Date.now() / 1000);
 
 const lines: AdminLog[] = [
-  { dateTime: now - 5, level: "error", message: "dirmonitor: parse error", attrs: { id: "2", file: "/rec/x.wav", error: "bad header" } },
-  { dateTime: now - 60, level: "info", message: "request", attrs: { method: "GET", path: "/api/v1/calls", status: "200", latency_ms: "12" } },
-  { dateTime: now - 90, level: "info", message: "call ingested", attrs: { call_id: "44", system_id: "1", talkgroup_id: "5200" } },
+  {
+    dateTime: now - 5,
+    level: "error",
+    message: "dirmonitor: parse error",
+    attrs: { id: "2", file: "/rec/x.wav", error: "bad header" },
+  },
+  {
+    dateTime: now - 60,
+    level: "info",
+    message: "request",
+    attrs: { method: "GET", path: "/api/v1/calls", status: "200", latency_ms: "12" },
+  },
+  {
+    dateTime: now - 90,
+    level: "info",
+    message: "call ingested",
+    attrs: { call_id: "44", system_id: "1", talkgroup_id: "5200" },
+  },
 ];
 const auditRows: AdminAuditRow[] = [
   { id: 9, dateTime: now - 30, level: "info", message: 'admin: webhook "Ops" created by admin' },
@@ -67,14 +82,20 @@ describe("LogsPanel", () => {
     expect(within(levels).getByRole("radio", { name: "Warn" })).toHaveTextContent("48");
     expect(within(levels).getByRole("radio", { name: "All" })).toHaveTextContent("548");
     expect(within(row).getByText(/^\d{2}:\d{2}:\d{2}$/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Following" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Following" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     expect(followingSeen.server).toBe(true);
     expect(followingSeen.audit).toBe(false);
   });
 
   it("points at Settings for the log level", () => {
     renderPanel();
-    expect(screen.getByRole("link", { name: "Settings → Logging" })).toHaveAttribute("href", "/admin/settings#settings-logging");
+    expect(screen.getByRole("link", { name: "Settings → Logging" })).toHaveAttribute(
+      "href",
+      "/admin/settings#settings-logging",
+    );
   });
 
   it("prefills the search from the address and opens the audit tab from it", () => {
@@ -93,11 +114,16 @@ describe("LogsPanel", () => {
     const details = within(screen.getByRole("dialog", { name: "dirmonitor: parse error" }));
     expect(details.getByText("/rec/x.wav")).toBeInTheDocument();
     expect(details.getByText("Line 1 of 3")).toBeInTheDocument();
-    expect(details.getByRole("link", { name: "Open Folder monitors" })).toHaveAttribute("href", "/admin/dirmonitors");
+    expect(details.getByRole("link", { name: "Open Folder monitors" })).toHaveAttribute(
+      "href",
+      "/admin/dirmonitors",
+    );
     expect(followingSeen.paused).toBe(true);
     await user.click(details.getByRole("button", { name: "Older" }));
     expect(screen.getByRole("dialog", { name: "GET /api/v1/calls" })).toBeInTheDocument();
-    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Show similar lines" }));
+    await user.click(
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Show similar lines" }),
+    );
     expect(screen.getByRole("searchbox")).toHaveValue("request");
     expect(screen.queryByRole("dialog")).toBeNull();
   });
@@ -105,8 +131,15 @@ describe("LogsPanel", () => {
   it("opens an audit event with a link to the page it is about", async () => {
     const user = userEvent.setup();
     renderPanel("/admin/logs?tab=audit");
-    await user.click(screen.getByRole("button", { name: "Details for login failed for bob from 10.0.0.9" }));
-    const details = within(screen.getByRole("dialog", { name: "login failed for bob from 10.0.0.9" }));
-    expect(details.getByRole("link", { name: "Open Users" })).toHaveAttribute("href", "/admin/users");
+    await user.click(
+      screen.getByRole("button", { name: "Details for login failed for bob from 10.0.0.9" }),
+    );
+    const details = within(
+      screen.getByRole("dialog", { name: "login failed for bob from 10.0.0.9" }),
+    );
+    expect(details.getByRole("link", { name: "Open Users" })).toHaveAttribute(
+      "href",
+      "/admin/users",
+    );
   });
 });
