@@ -48,7 +48,7 @@ func readCSV(r io.Reader) ([][]string, error) {
 		return nil, errors.New("the file is not valid CSV")
 	}
 	if len(records) == 0 {
-		return nil, errors.New("the file is empty")
+		return nil, ErrEmptyImport
 	}
 	return records, nil
 }
@@ -172,80 +172,6 @@ func PreviewUnitImport(ctx context.Context, q *db.Queries, systemID int64, rows 
 		out.Rows = append(out.Rows, pr)
 	}
 	return out, nil
-}
-
-// UnitsImport applies unit rows from the wizard to a system. Mode "fill"
-// labels only units with no label yet; "overwrite" replaces labels and
-// order with what the file has. New units are always created.
-func (o *Operations) UnitsImport(ctx context.Context, params json.RawMessage, callerID int64) (any, error) {
-	var req struct {
-		SystemID int64           `json:"systemId"`
-		Mode     string          `json:"mode"`
-		Rows     []UnitImportRow `json:"rows"`
-	}
-	if err := json.Unmarshal(params, &req); err != nil {
-		return nil, UserError("invalid request body")
-	}
-	if req.SystemID <= 0 {
-		return nil, UserError("systemId is required")
-	}
-	if req.Mode == "" {
-		req.Mode = "fill"
-	}
-	if req.Mode != "fill" && req.Mode != "overwrite" {
-		return nil, UserError("mode must be fill or overwrite")
-	}
-	if len(req.Rows) == 0 {
-		return nil, UserError("there are no rows to import")
-	}
-	if len(req.Rows) > MaxImportRows {
-		return nil, UserError("too many rows at once")
-	}
-	system, err := o.Queries.GetSystem(ctx, req.SystemID)
-	if err != nil {
-		return nil, UserError("system not found")
-	}
-	overwrite := req.Mode == "overwrite"
-	created, updated, unchanged := 0, 0, 0
-	seen := map[int64]bool{}
-	for _, row := range req.Rows {
-		if seen[row.UnitID] {
-			continue
-		}
-		seen[row.UnitID] = true
-		u, err := o.Queries.GetUnitBySystemAndUnitID(ctx, db.GetUnitBySystemAndUnitIDParams{SystemID: req.SystemID, UnitID: row.UnitID})
-		if err != nil {
-			var order int64
-			if row.Order != nil {
-				order = *row.Order
-			}
-			if _, err := o.Queries.CreateUnit(ctx, db.CreateUnitParams{SystemID: req.SystemID, UnitID: row.UnitID, Label: ptrToNullStr(trimPtr(row.Label)), Order: order}); err != nil {
-				return nil, fmt.Errorf("create unit %d: %w", row.UnitID, err)
-			}
-			created++
-			continue
-		}
-		next := db.UpdateUnitParams{ID: u.ID, UnitID: u.UnitID, Label: u.Label, Order: u.Order}
-		changed := false
-		if label := trimPtr(row.Label); label != nil && (overwrite || strings.TrimSpace(u.Label.String) == "") && u.Label.String != *label {
-			next.Label, changed = ptrToNullStr(label), true
-		}
-		if row.Order != nil && overwrite && u.Order != *row.Order {
-			next.Order, changed = *row.Order, true
-		}
-		if !changed {
-			unchanged++
-			continue
-		}
-		if err := o.Queries.UpdateUnit(ctx, next); err != nil {
-			return nil, fmt.Errorf("update unit %d: %w", row.UnitID, err)
-		}
-		updated++
-	}
-	o.audit(ctx, fmt.Sprintf("admin: units imported into system %q by %s: %d created, %d updated, %d unchanged (%s)",
-		system.Label, o.callerName(ctx, callerID), created, updated, unchanged, req.Mode))
-	o.broadcastAdminEvent("units.updated", nil)
-	return map[string]any{"ok": true, "created": created, "updated": updated, "unchanged": unchanged}, nil
 }
 
 // LabelImportRow is one group or tag label read from a CSV, judged

@@ -10,72 +10,34 @@ import (
 	"github.com/revtex/squelch/internal/db"
 )
 
-// Talkgroup import modes: what happens to a talkgroup the system already has. A talkgroup
-// it doesn't have is always created.
-const (
-	ImportFill      = "fill"      // set only the fields that are empty today
-	ImportOverwrite = "overwrite" // replace every field the file has
-	ImportSkip      = "skip"      // leave it as it is
-)
-
 // TalkgroupImport is parsed rows to apply to one System.
 type TalkgroupImport struct {
-	SystemID int64
-	Mode     string
-	Rows     []ImportRow
-}
-
-// TalkgroupImportResult counts what an import did with each talkgroup.
-type TalkgroupImportResult struct {
-	Created, Updated, Unchanged int
+	ImportTarget
+	Rows []ImportRow
 }
 
 // TalkgroupsImport applies rows from the wizard to a system: mode fill (the default) or
 // overwrite.
 func (o *Operations) TalkgroupsImport(ctx context.Context, params json.RawMessage, callerID int64) (any, error) {
-	imp, err := wizardImport(params)
+	target, rows, err := readWizardRequest[ImportRow](params)
 	if err != nil {
 		return nil, err
 	}
-	res, err := o.ImportTalkgroups(ctx, imp, callerID)
+	res, err := o.ImportTalkgroups(ctx, TalkgroupImport{ImportTarget: target, Rows: rows}, callerID)
 	if err != nil {
 		return nil, err
 	}
-	return map[string]any{"ok": true, "created": res.Created, "updated": res.Updated, "unchanged": res.Unchanged}, nil
-}
-
-func wizardImport(params json.RawMessage) (TalkgroupImport, error) {
-	var req struct {
-		SystemID int64       `json:"systemId"`
-		Mode     string      `json:"mode"`
-		Rows     []ImportRow `json:"rows"`
-	}
-	if err := json.Unmarshal(params, &req); err != nil {
-		return TalkgroupImport{}, UserError("invalid request body")
-	}
-	imp := TalkgroupImport{SystemID: req.SystemID, Mode: req.Mode, Rows: req.Rows}
-	switch {
-	case imp.SystemID <= 0:
-		return imp, UserError("systemId is required")
-	case imp.Mode == "":
-		imp.Mode = ImportFill
-	case imp.Mode != ImportFill && imp.Mode != ImportOverwrite:
-		return imp, UserError("mode must be fill or overwrite")
-	}
-	if len(imp.Rows) == 0 {
-		return imp, UserError("there are no rows to import")
-	}
-	return imp, nil
+	return res.wizardReply(), nil
 }
 
 // ImportTalkgroups applies parsed rows to a System, for the wizard and the HTTP import
 // alike. Group and tag names are matched without regard to case, and created when the file
 // names one that doesn't exist. Of rows for the same talkgroup, the first wins. A finished
 // import is audited, and admin pages and listeners are told.
-func (o *Operations) ImportTalkgroups(ctx context.Context, imp TalkgroupImport, callerID int64) (TalkgroupImportResult, error) {
+func (o *Operations) ImportTalkgroups(ctx context.Context, imp TalkgroupImport, callerID int64) (ImportResult, error) {
 	system, err := o.checkTalkgroupImport(ctx, imp)
 	if err != nil {
-		return TalkgroupImportResult{}, err
+		return ImportResult{}, err
 	}
 	res, err := newTalkgroupImporter(ctx, o.Queries, imp).run()
 	if err != nil {
@@ -91,15 +53,9 @@ func (o *Operations) ImportTalkgroups(ctx context.Context, imp TalkgroupImport, 
 }
 
 func (o *Operations) checkTalkgroupImport(ctx context.Context, imp TalkgroupImport) (db.System, error) {
-	if imp.Mode != ImportFill && imp.Mode != ImportOverwrite && imp.Mode != ImportSkip {
-		return db.System{}, UserError("unknown import mode " + imp.Mode)
-	}
-	if len(imp.Rows) > MaxImportRows {
-		return db.System{}, UserError("too many rows at once")
-	}
-	system, err := o.Queries.GetSystem(ctx, imp.SystemID)
+	system, err := o.checkImportTarget(ctx, imp.ImportTarget, len(imp.Rows))
 	if err != nil {
-		return system, UserError("system not found")
+		return system, err
 	}
 	for i := range imp.Rows {
 		if err := checkLed(imp.Rows[i].Led); err != nil {
@@ -115,7 +71,7 @@ type talkgroupImporter struct {
 	q           *db.Queries
 	imp         TalkgroupImport
 	groups, tag labelIndex
-	res         TalkgroupImportResult
+	res         ImportResult
 }
 
 func newTalkgroupImporter(ctx context.Context, q *db.Queries, imp TalkgroupImport) *talkgroupImporter {
@@ -135,7 +91,7 @@ func newTalkgroupImporter(ctx context.Context, q *db.Queries, imp TalkgroupImpor
 	return ti
 }
 
-func (ti *talkgroupImporter) run() (TalkgroupImportResult, error) {
+func (ti *talkgroupImporter) run() (ImportResult, error) {
 	seen := map[int64]bool{}
 	for _, row := range ti.imp.Rows {
 		if seen[row.TalkgroupID] {

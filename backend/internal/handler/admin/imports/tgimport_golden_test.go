@@ -27,7 +27,7 @@ import (
 	"github.com/revtex/squelch/internal/db"
 )
 
-var updateGolden = flag.Bool("update-golden", false, "rewrite testdata/tgimport_golden.json")
+var updateGolden = flag.Bool("update-golden", false, "rewrite the import golden files in testdata/")
 
 type tgImportScenario struct {
 	name string

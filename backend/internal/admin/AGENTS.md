@@ -15,8 +15,10 @@ The admin's business logic, independent of any transport. Every admin operation 
 - `api_keys.go`: lists API keys with their usage; creates, updates, rotates and deletes them. A rotated key keeps working for `rotationGrace` (24 h).
 - `systems.go`, `talkgroups.go`, `units.go`, `groups.go`, `tags.go`: create, update and delete for the radio data. Systems also have reorder and the auto-populate skip list (`SystemsBlock`, `SystemsUnblock`); talkgroups have `TalkgroupsBulk`. A group or tag that talkgroups use is deleted only when the request says where those talkgroups go.
 - `tgimport.go`: `ParseTalkgroupCSV` (Squelch, rdio-scanner and RadioReference formats, up to `MaxImportRows`; `ErrEmptyImport`) and `PreviewTalkgroupImport`.
-- `tgimport_apply.go`: `ImportTalkgroups`, the one talkgroup import (docs/adr/0018) for the wizard's `TalkgroupsImport` and the HTTP API: modes fill, overwrite and skip, groups and tags matched without regard to case, first row wins, then the audit and the broadcasts.
-- `csvimport.go`: parse, preview and import for unit and label (group and tag) CSVs. The parse and preview functions are also called by `internal/handler/admin/imports`.
+- `import_apply.go`: what the talkgroup and unit imports share: the modes (fill, overwrite, skip), `ImportTarget`, `ImportResult`, reading the wizard's request and checking the System.
+- `tgimport_apply.go`: `ImportTalkgroups`, the one talkgroup import (docs/adr/0018) for the wizard's `TalkgroupsImport` and the HTTP API: groups and tags matched without regard to case, first row wins, then the audit and the broadcasts.
+- `unitimport_apply.go`: `ImportUnits`, the one unit import (docs/adr/0019) for the wizard's `UnitsImport` and the HTTP API: first row wins, blank cells leave a field alone, then the audit and the `units.updated` event.
+- `csvimport.go`: parse and preview for unit CSVs (`ParseUnitCSV`, `PreviewUnitImport`), and parse, preview and import for label (group and tag) CSVs. The parse and preview functions are also called by `internal/handler/admin/imports`.
 - `settings.go`: `ConfigGet`, `ConfigUpdate`, `checkSetting` with its `settingRanges` and `settingChoices`, and `ApplyLoginLimits`.
 - `storage.go`, `storage_unix.go`, `storage_windows.go`: `Storage`, the storage figures on the Settings page. The recordings-folder walk is cached for `storageTTL` and refreshed in the background; `volumeSpace` is per platform.
 - `shared_links.go`: lists, revokes and restores (same token) shared links, and revokes expired ones; the expiry comes from the `sharedLinkExpiry` setting.

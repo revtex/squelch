@@ -1,0 +1,1564 @@
+{
+  "all systems export": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0,
+        "updated": 1
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 900,
+          "Label": "Nine",
+          "Order": 1
+        },
+        {
+          "Unit": 100,
+          "Label": "Exported",
+          "Order": 9
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 1 created, 1 updated, 0 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 1,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 900,
+          "Label": "Nine",
+          "Order": 1
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 1 created, 0 updated, 1 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 1,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 900,
+          "Label": "Nine",
+          "Order": 1
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 1 created, 0 updated, 1 unchanged (fill)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 1
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 900,
+          "Label": "Nine",
+          "Order": 1
+        },
+        {
+          "Unit": 100,
+          "Label": "Exported",
+          "Order": 9
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 1 created, 1 updated, 0 unchanged (overwrite)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    }
+  },
+  "bad rows": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 3,
+        "inserted": 2,
+        "skipped": 0,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 600,
+          "Label": "Fine",
+          "Order": 0
+        },
+        {
+          "Unit": 700,
+          "Label": "Bad order",
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 2 created, 0 updated, 0 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 3,
+        "inserted": 2,
+        "skipped": 0,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 600,
+          "Label": "Fine",
+          "Order": 0
+        },
+        {
+          "Unit": 700,
+          "Label": "Bad order",
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 2 created, 0 updated, 0 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 2,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 600,
+          "Label": "Fine",
+          "Order": 0
+        },
+        {
+          "Unit": 700,
+          "Label": "Bad order",
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 2 created, 0 updated, 0 unchanged (fill)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 2,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 600,
+          "Label": "Fine",
+          "Order": 0
+        },
+        {
+          "Unit": 700,
+          "Label": "Bad order",
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 2 created, 0 updated, 0 unchanged (overwrite)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    }
+  },
+  "blank cells": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "skipped": 1,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "skipped": 1,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 0,
+        "ok": true,
+        "unchanged": 1,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (fill)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 0,
+        "ok": true,
+        "unchanged": 1,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (overwrite)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    }
+  },
+  "empty file": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "message": "file is empty",
+        "skipped": 0,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": null
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "message": "file is empty",
+        "skipped": 0,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": null
+    },
+    "wizard fill": {
+      "Reply": "preview refused: the file is empty",
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": null
+    },
+    "wizard overwrite": {
+      "Reply": "preview refused: the file is empty",
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": null
+    }
+  },
+  "label in other case": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "skipped": 0,
+        "updated": 1
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 0 created, 1 updated, 0 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "skipped": 1,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 0,
+        "ok": true,
+        "unchanged": 1,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (fill)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 0,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 1
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 0 created, 1 updated, 0 unchanged (overwrite)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    }
+  },
+  "new and existing units": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 2,
+        "skipped": 0,
+        "updated": 2
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": "Two",
+          "Order": 0
+        },
+        {
+          "Unit": 400,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 300,
+          "Label": "Three",
+          "Order": 1
+        },
+        {
+          "Unit": 100,
+          "Label": "New label",
+          "Order": 5
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 2 created, 2 updated, 0 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 2,
+        "skipped": 2,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 400,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 300,
+          "Label": "Three",
+          "Order": 1
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 2 created, 0 updated, 2 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 2,
+        "ok": true,
+        "unchanged": 1,
+        "updated": 1
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": "Two",
+          "Order": 0
+        },
+        {
+          "Unit": 400,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 300,
+          "Label": "Three",
+          "Order": 1
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 2 created, 1 updated, 1 unchanged (fill)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 2,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 2
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": "Two",
+          "Order": 0
+        },
+        {
+          "Unit": 400,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 300,
+          "Label": "Three",
+          "Order": 1
+        },
+        {
+          "Unit": 100,
+          "Label": "New label",
+          "Order": 5
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 2 created, 2 updated, 0 unchanged (overwrite)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    }
+  },
+  "no header": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 500,
+          "Label": "Five",
+          "Order": 2
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 500,
+          "Label": "Five",
+          "Order": 2
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 500,
+          "Label": "Five",
+          "Order": 2
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (fill)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 500,
+          "Label": "Five",
+          "Order": 2
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (overwrite)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    }
+  },
+  "no unit id column": {
+    "http overwrite": {
+      "Status": 400,
+      "Reply": {
+        "error": {
+          "code": "validation_failed",
+          "message": "no unit id column was found (unit_id, radio_id or dec)"
+        }
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": null
+    },
+    "http skip": {
+      "Status": 400,
+      "Reply": {
+        "error": {
+          "code": "validation_failed",
+          "message": "no unit id column was found (unit_id, radio_id or dec)"
+        }
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": null
+    },
+    "wizard fill": {
+      "Reply": "preview refused: no unit id column was found (unit_id, radio_id or dec)",
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": null
+    },
+    "wizard overwrite": {
+      "Reply": "preview refused: no unit id column was found (unit_id, radio_id or dec)",
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": null
+    }
+  },
+  "other header names": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "skipped": 0,
+        "updated": 1
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Other",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 0 created, 1 updated, 0 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "skipped": 1,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 0,
+        "ok": true,
+        "unchanged": 1,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (fill)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 0,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 1
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Other",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 0 created, 1 updated, 0 unchanged (overwrite)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    }
+  },
+  "same values as stored": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "skipped": 1,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "skipped": 1,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 0,
+        "ok": true,
+        "unchanged": 1,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (fill)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 0,
+        "ok": true,
+        "unchanged": 1,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (overwrite)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    }
+  },
+  "sdrtrunk-style header": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0,
+        "updated": 1
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 800,
+          "Label": "Eight",
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Alias",
+          "Order": 4
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 1 created, 1 updated, 0 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 1,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 800,
+          "Label": "Eight",
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 1 created, 0 updated, 1 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 1,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 800,
+          "Label": "Eight",
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 1 created, 0 updated, 1 unchanged (fill)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 1
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 800,
+          "Label": "Eight",
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Alias",
+          "Order": 4
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 1 created, 1 updated, 0 unchanged (overwrite)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    }
+  },
+  "spaces around cells": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        },
+        {
+          "Unit": 510,
+          "Label": "Spaced",
+          "Order": 4
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        },
+        {
+          "Unit": 510,
+          "Label": "Spaced",
+          "Order": 4
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        },
+        {
+          "Unit": 510,
+          "Label": "Spaced",
+          "Order": 4
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (fill)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        },
+        {
+          "Unit": 510,
+          "Label": "Spaced",
+          "Order": 4
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (overwrite)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    }
+  },
+  "unit repeated": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 300,
+          "Label": "First",
+          "Order": 1
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 300,
+          "Label": "First",
+          "Order": 1
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 300,
+          "Label": "First",
+          "Order": 1
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (fill)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 300,
+          "Label": "First",
+          "Order": 1
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 1 created, 0 updated, 0 unchanged (overwrite)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    }
+  },
+  "unterminated quote": {
+    "http overwrite": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "skipped": 0,
+        "updated": 1
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "open quote,",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 0 created, 1 updated, 0 unchanged (overwrite)"
+      ]
+    },
+    "http skip": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "skipped": 1,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (skip)"
+      ]
+    },
+    "wizard fill": {
+      "Reply": {
+        "created": 0,
+        "ok": true,
+        "unchanged": 1,
+        "updated": 0
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "Old",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 0 created, 0 updated, 1 unchanged (fill)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    },
+    "wizard overwrite": {
+      "Reply": {
+        "created": 0,
+        "ok": true,
+        "unchanged": 0,
+        "updated": 1
+      },
+      "Units": [
+        {
+          "Unit": 200,
+          "Label": null,
+          "Order": 0
+        },
+        {
+          "Unit": 100,
+          "Label": "open quote,",
+          "Order": 3
+        }
+      ],
+      "Audit": [
+        "admin: units imported into system \"County\" by admin: 0 created, 1 updated, 0 unchanged (overwrite)"
+      ],
+      "Events": [
+        "units.updated"
+      ]
+    }
+  }
+}

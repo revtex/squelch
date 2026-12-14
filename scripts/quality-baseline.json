@@ -1,17 +1,17 @@
 {
   "recorded": "2026-12-14",
   "measures": {
-    "loc>60": 44.5,
-    "loc>30": 60.3,
-    "loc>15": 79.7,
-    "cc>25": 24.7,
-    "cc>10": 45.3,
-    "cc>5": 64.9,
-    "params>2": 17.4,
-    "duplication": 7.4
+    "loc>60": 44.1,
+    "loc>30": 59.9,
+    "loc>15": 79.4,
+    "cc>25": 24.4,
+    "cc>10": 44.9,
+    "cc>5": 64.6,
+    "params>2": 17.3,
+    "duplication": 7.3
   },
   "long_files": {
-    "backend/docs/docs.go": 5661,
+    "backend/docs/docs.go": 5667,
     "backend/internal/admin/backup.go": 648,
     "backend/internal/admin/transcription_test.go": 455,
     "backend/internal/admin/operations.go": 514,

@@ -17,6 +17,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The unit import API now imports a file exactly as the import wizard
+  does.** `POST /api/v1/admin/import/units` (and the deprecated
+  `/api/admin/import/units`) never changed a unit's order in overwrite mode,
+  saved negative unit IDs, and for a unit listed twice took the last row's
+  label with the first row's order. It now sets the order too, counts negative
+  IDs as failed rows, keeps the first row for a repeated unit, reads the same
+  header names as the wizard (`id`, `alpha tag`), writes an audit line and
+  updates open admin pages. An unchanged unit counts as skipped. The modes and
+  the reply are the same.
 - **The talkgroup import API now imports a file exactly as the import wizard
   does.** `POST /api/v1/admin/import/talkgroups` (and the deprecated
   `/api/admin/import/talkgroups`) read a RadioReference frequency in MHz as
