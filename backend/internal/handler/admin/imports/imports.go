@@ -17,6 +17,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/revtex/squelch/internal/db"
 	"github.com/revtex/squelch/internal/handler/shared"
+	"github.com/revtex/squelch/internal/ingest"
 )
 
 // AdminBroadcaster is the subset of ws.Hub used to broadcast admin events.
@@ -239,23 +240,22 @@ func (h *Handler) ImportTalkgroups(c *gin.Context) {
 				if _, gerr := h.queries.GetTag(ctx, id); gerr == nil {
 					params.TagID = sql.NullInt64{Int64: id, Valid: true}
 				} else if name := col(record, columns.tagName); name != "" {
-					params.TagID = shared.ResolveTagID(ctx, h.queries, name)
+					params.TagID = ingest.ResolveTagID(ctx, h.queries, name)
 				}
 			}
 		} else if v := col(record, columns.tagName); v != "" {
-			params.TagID = shared.ResolveTagID(ctx, h.queries, v)
+			params.TagID = ingest.ResolveTagID(ctx, h.queries, v)
 		}
-
 		if v := col(record, columns.groupID); v != "" {
 			if id, err := strconv.ParseInt(v, 10, 64); err == nil {
 				if _, gerr := h.queries.GetGroup(ctx, id); gerr == nil {
 					params.GroupID = sql.NullInt64{Int64: id, Valid: true}
 				} else if name := col(record, columns.groupName); name != "" {
-					params.GroupID = shared.ResolveGroupID(ctx, h.queries, name)
+					params.GroupID = ingest.ResolveGroupID(ctx, h.queries, name)
 				}
 			}
 		} else if v := col(record, columns.groupName); v != "" {
-			params.GroupID = shared.ResolveGroupID(ctx, h.queries, v)
+			params.GroupID = ingest.ResolveGroupID(ctx, h.queries, v)
 		}
 
 		if v := col(record, columns.frequency); v != "" {

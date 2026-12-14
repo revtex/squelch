@@ -49,7 +49,8 @@ func (s *server) startTranscriptionRecovery(ctx context.Context) {
 
 // startDirMonitor starts the folder watchers that ingest recordings written there.
 func (s *server) startDirMonitor(ctx context.Context) {
-	dwService := dirmonitor.NewService(s.deps.Queries, s.deps.Processor, s.deps.Hub, s.deps.DownstreamNotifier, s.transcriber)
+	dwService := dirmonitor.NewService(dirmonitor.Deps{Queries: s.deps.Queries, Processor: s.deps.Processor,
+		Hub: s.deps.Hub, Notifier: s.deps.DownstreamNotifier, Transcriber: s.transcriber})
 	dwService.Start(ctx)
 	s.deps.Hub.SetDirMonitorReloader(dwService)
 	s.deps.Hub.SetDirMonitorStatus(dwService)

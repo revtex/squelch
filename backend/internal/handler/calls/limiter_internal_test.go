@@ -6,7 +6,6 @@ import (
 
 	"github.com/revtex/squelch/internal/audio"
 	"github.com/revtex/squelch/internal/db"
-	"github.com/revtex/squelch/internal/ws"
 )
 
 // TestCallHandler_Limiter_CleansUpStaleEntries verifies that getLimiter
@@ -18,7 +17,7 @@ import (
 // triggers the sweep, which should purge every stale entry except the
 // freshly-inserted one.
 func TestCallHandler_Limiter_CleansUpStaleEntries(t *testing.T) {
-	h := New(&db.Queries{}, (*audio.Processor)(nil), (*ws.Hub)(nil), nil, nil)
+	h := New(&db.Queries{}, (*audio.Processor)(nil), nil)
 
 	// Seed 101 entries with a stale windowStart (> 2*rateWindowDuration ago).
 	staleStart := time.Now().Add(-3 * rateWindowDuration)
@@ -50,7 +49,7 @@ func TestCallHandler_Limiter_CleansUpStaleEntries(t *testing.T) {
 }
 
 func TestCallHandler_Limiter_KeepsFreshEntriesDuringSweep(t *testing.T) {
-	h := New(&db.Queries{}, (*audio.Processor)(nil), (*ws.Hub)(nil), nil, nil)
+	h := New(&db.Queries{}, (*audio.Processor)(nil), nil)
 
 	now := time.Now()
 	// 90 stale + 15 fresh = 105 total → > 100 triggers sweep.

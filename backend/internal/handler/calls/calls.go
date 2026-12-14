@@ -8,8 +8,7 @@ import (
 
 	"github.com/revtex/squelch/internal/audio"
 	"github.com/revtex/squelch/internal/db"
-	"github.com/revtex/squelch/internal/downstream"
-	"github.com/revtex/squelch/internal/ws"
+	"github.com/revtex/squelch/internal/ingest"
 )
 
 const (
@@ -19,9 +18,7 @@ const (
 )
 
 // DownstreamNotifier sends call events to downstream pushers.
-type DownstreamNotifier interface {
-	Notify(event downstream.CallEvent)
-}
+type DownstreamNotifier = ingest.Notifier
 
 // apiKeyLimiter is a per-API-key sliding-window rate limiter.
 type apiKeyLimiter struct {
@@ -48,25 +45,21 @@ func (l *apiKeyLimiter) allow() bool {
 
 // Handler handles call upload and archive endpoints.
 type Handler struct {
-	queries     *db.Queries
-	processor   *audio.Processor
-	hub         *ws.Hub
-	dsNotifier  DownstreamNotifier
-	transcriber audio.Transcriber // nil when transcription is disabled
+	queries   *db.Queries
+	processor *audio.Processor
+	ingest    *ingest.Service
 
 	mu       sync.Mutex
 	limiters map[int64]*apiKeyLimiter
 }
 
 // New creates a call Handler.
-func New(queries *db.Queries, processor *audio.Processor, hub *ws.Hub, dsNotifier DownstreamNotifier, transcriber audio.Transcriber) *Handler {
+func New(queries *db.Queries, processor *audio.Processor, ingester *ingest.Service) *Handler {
 	return &Handler{
-		queries:     queries,
-		processor:   processor,
-		hub:         hub,
-		dsNotifier:  dsNotifier,
-		transcriber: transcriber,
-		limiters:    make(map[int64]*apiKeyLimiter),
+		queries:   queries,
+		processor: processor,
+		ingest:    ingester,
+		limiters:  make(map[int64]*apiKeyLimiter),
 	}
 }
 

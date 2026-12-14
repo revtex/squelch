@@ -1,0 +1,2296 @@
+{
+  "legacy: blacklisted talkgroup": {
+    "Responses": [
+      {
+        "body": {
+          "message": "blacklisted"
+        },
+        "status": 200
+      }
+    ],
+    "Calls": null,
+    "Systems": [
+      {
+        "id": 1,
+        "system_id": 11,
+        "label": "Seeded",
+        "auto_populate_talkgroups": 1,
+        "blacklists_json": {
+          "String": "[2200, 2201]",
+          "Valid": true
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Talkgroups": [],
+    "Groups": [],
+    "Tags": [],
+    "Units": null,
+    "Downstream": null
+  },
+  "legacy: duplicate within the window": {
+    "Responses": [
+      {
+        "body": {
+          "id": 1,
+          "message": "Call imported successfully."
+        },
+        "status": 200
+      },
+      {
+        "body": {
+          "message": "duplicate call rejected"
+        },
+        "status": 200
+      }
+    ],
+    "Calls": [
+      {
+        "id": 1,
+        "audio_path": "YYYY/MM/DD/call.wav",
+        "audio_name": "call.wav",
+        "audio_type": "audio/wav",
+        "date_time": 1772600767,
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "duration": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "source": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "sources_json": {
+          "String": "",
+          "Valid": false
+        },
+        "frequencies_json": {
+          "String": "",
+          "Valid": false
+        },
+        "patches_json": {
+          "String": "",
+          "Valid": false
+        },
+        "system_id": 1,
+        "talkgroup_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "site": {
+          "String": "",
+          "Valid": false
+        },
+        "channel": {
+          "String": "",
+          "Valid": false
+        },
+        "decoder": {
+          "String": "",
+          "Valid": false
+        },
+        "error_count": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "spike_count": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "talker_alias": {
+          "String": "",
+          "Valid": false
+        },
+        "api_key_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "system_label": {
+          "String": "11",
+          "Valid": true
+        },
+        "talkgroup_label": {
+          "String": "",
+          "Valid": false
+        },
+        "talkgroup_name": {
+          "String": "",
+          "Valid": false
+        }
+      }
+    ],
+    "Systems": [
+      {
+        "id": 1,
+        "system_id": 11,
+        "label": "11",
+        "auto_populate_talkgroups": 1,
+        "blacklists_json": {
+          "String": "",
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Talkgroups": [
+      {
+        "id": 1,
+        "system_id": 1,
+        "talkgroup_id": 2201,
+        "label": {
+          "String": "",
+          "Valid": false
+        },
+        "name": {
+          "String": "",
+          "Valid": false
+        },
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "group_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "tag_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Groups": [],
+    "Tags": [],
+    "Units": null,
+    "Downstream": [
+      {
+        "CallID": 1,
+        "AudioPath": "YYYY/MM/DD/call.wav",
+        "AudioName": "call.wav",
+        "AudioType": "audio/wav",
+        "DateTime": 1772600767,
+        "SystemID": 11,
+        "System": 1,
+        "TalkgroupID": 2201,
+        "Talkgroup": 1,
+        "Frequency": 0,
+        "Duration": 0,
+        "Source": 0,
+        "Sources": "",
+        "Frequencies": "",
+        "Patches": "",
+        "SystemLabel": "11",
+        "TalkgroupLabel": "",
+        "TalkgroupName": "",
+        "TalkgroupGroup": "",
+        "TalkgroupTag": "",
+        "TalkerAlias": ""
+      }
+    ]
+  },
+  "legacy: existing talkgroup backfilled": {
+    "Responses": [
+      {
+        "body": {
+          "id": 1,
+          "message": "Call imported successfully."
+        },
+        "status": 200
+      }
+    ],
+    "Calls": [
+      {
+        "id": 1,
+        "audio_path": "YYYY/MM/DD/call.wav",
+        "audio_name": "call.wav",
+        "audio_type": "audio/wav",
+        "date_time": 1772600767,
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "duration": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "source": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "sources_json": {
+          "String": "",
+          "Valid": false
+        },
+        "frequencies_json": {
+          "String": "",
+          "Valid": false
+        },
+        "patches_json": {
+          "String": "",
+          "Valid": false
+        },
+        "system_id": 1,
+        "talkgroup_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "site": {
+          "String": "",
+          "Valid": false
+        },
+        "channel": {
+          "String": "",
+          "Valid": false
+        },
+        "decoder": {
+          "String": "",
+          "Valid": false
+        },
+        "error_count": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "spike_count": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "talker_alias": {
+          "String": "",
+          "Valid": false
+        },
+        "api_key_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "system_label": {
+          "String": "Seeded",
+          "Valid": true
+        },
+        "talkgroup_label": {
+          "String": "PD Main",
+          "Valid": true
+        },
+        "talkgroup_name": {
+          "String": "Police Dispatch",
+          "Valid": true
+        }
+      }
+    ],
+    "Systems": [
+      {
+        "id": 1,
+        "system_id": 11,
+        "label": "Seeded",
+        "auto_populate_talkgroups": 1,
+        "blacklists_json": {
+          "String": "",
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Talkgroups": [
+      {
+        "id": 1,
+        "system_id": 1,
+        "talkgroup_id": 2201,
+        "label": {
+          "String": "PD Main",
+          "Valid": true
+        },
+        "name": {
+          "String": "Police Dispatch",
+          "Valid": true
+        },
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "group_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "tag_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "order": 0
+      }
+    ],
+    "Groups": [
+      {
+        "id": 1,
+        "label": "Police"
+      }
+    ],
+    "Tags": [
+      {
+        "id": 1,
+        "label": "Law Dispatch"
+      }
+    ],
+    "Units": null,
+    "Downstream": [
+      {
+        "CallID": 1,
+        "AudioPath": "YYYY/MM/DD/call.wav",
+        "AudioName": "call.wav",
+        "AudioType": "audio/wav",
+        "DateTime": 1772600767,
+        "SystemID": 11,
+        "System": 1,
+        "TalkgroupID": 2201,
+        "Talkgroup": 1,
+        "Frequency": 0,
+        "Duration": 0,
+        "Source": 0,
+        "Sources": "",
+        "Frequencies": "",
+        "Patches": "",
+        "SystemLabel": "Seeded",
+        "TalkgroupLabel": "PD Main",
+        "TalkgroupName": "Police Dispatch",
+        "TalkgroupGroup": "Police",
+        "TalkgroupTag": "Law Dispatch",
+        "TalkerAlias": ""
+      }
+    ]
+  },
+  "legacy: existing talkgroup labels kept": {
+    "Responses": [
+      {
+        "body": {
+          "id": 1,
+          "message": "Call imported successfully."
+        },
+        "status": 200
+      }
+    ],
+    "Calls": [
+      {
+        "id": 1,
+        "audio_path": "YYYY/MM/DD/call.wav",
+        "audio_name": "call.wav",
+        "audio_type": "audio/wav",
+        "date_time": 1772600767,
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "duration": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "source": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "sources_json": {
+          "String": "",
+          "Valid": false
+        },
+        "frequencies_json": {
+          "String": "",
+          "Valid": false
+        },
+        "patches_json": {
+          "String": "",
+          "Valid": false
+        },
+        "system_id": 1,
+        "talkgroup_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "site": {
+          "String": "",
+          "Valid": false
+        },
+        "channel": {
+          "String": "",
+          "Valid": false
+        },
+        "decoder": {
+          "String": "",
+          "Valid": false
+        },
+        "error_count": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "spike_count": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "talker_alias": {
+          "String": "",
+          "Valid": false
+        },
+        "api_key_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "system_label": {
+          "String": "Seeded",
+          "Valid": true
+        },
+        "talkgroup_label": {
+          "String": "Kept",
+          "Valid": true
+        },
+        "talkgroup_name": {
+          "String": "Kept name",
+          "Valid": true
+        }
+      }
+    ],
+    "Systems": [
+      {
+        "id": 1,
+        "system_id": 11,
+        "label": "Seeded",
+        "auto_populate_talkgroups": 1,
+        "blacklists_json": {
+          "String": "",
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Talkgroups": [
+      {
+        "id": 1,
+        "system_id": 1,
+        "talkgroup_id": 2201,
+        "label": {
+          "String": "Kept",
+          "Valid": true
+        },
+        "name": {
+          "String": "Kept name",
+          "Valid": true
+        },
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "group_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "tag_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Groups": [],
+    "Tags": [],
+    "Units": null,
+    "Downstream": [
+      {
+        "CallID": 1,
+        "AudioPath": "YYYY/MM/DD/call.wav",
+        "AudioName": "call.wav",
+        "AudioType": "audio/wav",
+        "DateTime": 1772600767,
+        "SystemID": 11,
+        "System": 1,
+        "TalkgroupID": 2201,
+        "Talkgroup": 1,
+        "Frequency": 0,
+        "Duration": 0,
+        "Source": 0,
+        "Sources": "",
+        "Frequencies": "",
+        "Patches": "",
+        "SystemLabel": "Seeded",
+        "TalkgroupLabel": "Kept",
+        "TalkgroupName": "Kept name",
+        "TalkgroupGroup": "",
+        "TalkgroupTag": "",
+        "TalkerAlias": ""
+      }
+    ]
+  },
+  "legacy: explicit source, alias and counts win": {
+    "Responses": [
+      {
+        "body": {
+          "id": 1,
+          "message": "Call imported successfully."
+        },
+        "status": 200
+      }
+    ],
+    "Calls": [
+      {
+        "id": 1,
+        "audio_path": "YYYY/MM/DD/call.wav",
+        "audio_name": "call.wav",
+        "audio_type": "audio/mpeg",
+        "date_time": 1772600767,
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "duration": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "source": {
+          "Int64": 5001,
+          "Valid": true
+        },
+        "sources_json": {
+          "String": "[{\"pos\":0,\"src\":4001,\"tag\":\"Unit 4001\"}]",
+          "Valid": true
+        },
+        "frequencies_json": {
+          "String": "[{\"error_count\":2,\"spike_count\":1}]",
+          "Valid": true
+        },
+        "patches_json": {
+          "String": "",
+          "Valid": false
+        },
+        "system_id": 1,
+        "talkgroup_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "site": {
+          "String": "",
+          "Valid": false
+        },
+        "channel": {
+          "String": "",
+          "Valid": false
+        },
+        "decoder": {
+          "String": "",
+          "Valid": false
+        },
+        "error_count": {
+          "Int64": 9,
+          "Valid": true
+        },
+        "spike_count": {
+          "Int64": 8,
+          "Valid": true
+        },
+        "talker_alias": {
+          "String": "CAR 12",
+          "Valid": true
+        },
+        "api_key_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "system_label": {
+          "String": "11",
+          "Valid": true
+        },
+        "talkgroup_label": {
+          "String": "",
+          "Valid": false
+        },
+        "talkgroup_name": {
+          "String": "",
+          "Valid": false
+        }
+      }
+    ],
+    "Systems": [
+      {
+        "id": 1,
+        "system_id": 11,
+        "label": "11",
+        "auto_populate_talkgroups": 1,
+        "blacklists_json": {
+          "String": "",
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Talkgroups": [
+      {
+        "id": 1,
+        "system_id": 1,
+        "talkgroup_id": 2201,
+        "label": {
+          "String": "",
+          "Valid": false
+        },
+        "name": {
+          "String": "",
+          "Valid": false
+        },
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "group_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "tag_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Groups": [],
+    "Tags": [],
+    "Units": [
+      {
+        "id": 1,
+        "system_id": 1,
+        "unit_id": 4001,
+        "label": {
+          "String": "Unit 4001",
+          "Valid": true
+        },
+        "order": 0
+      },
+      {
+        "id": 2,
+        "system_id": 1,
+        "unit_id": 5001,
+        "label": {
+          "String": "CAR 12",
+          "Valid": true
+        },
+        "order": 0
+      }
+    ],
+    "Downstream": [
+      {
+        "CallID": 1,
+        "AudioPath": "YYYY/MM/DD/call.wav",
+        "AudioName": "call.wav",
+        "AudioType": "audio/mpeg",
+        "DateTime": 1772600767,
+        "SystemID": 11,
+        "System": 1,
+        "TalkgroupID": 2201,
+        "Talkgroup": 1,
+        "Frequency": 0,
+        "Duration": 0,
+        "Source": 5001,
+        "Sources": "[{\"pos\":0,\"src\":4001,\"tag\":\"Unit 4001\"}]",
+        "Frequencies": "[{\"error_count\":2,\"spike_count\":1}]",
+        "Patches": "",
+        "SystemLabel": "11",
+        "TalkgroupLabel": "",
+        "TalkgroupName": "",
+        "TalkgroupGroup": "",
+        "TalkgroupTag": "",
+        "TalkerAlias": "CAR 12"
+      }
+    ]
+  },
+  "legacy: full metadata, everything auto-created": {
+    "Responses": [
+      {
+        "body": {
+          "id": 1,
+          "message": "Call imported successfully."
+        },
+        "status": 200
+      }
+    ],
+    "Calls": [
+      {
+        "id": 1,
+        "audio_path": "YYYY/MM/DD/call.wav",
+        "audio_name": "call.wav",
+        "audio_type": "audio/wav",
+        "date_time": 1772600767,
+        "frequency": {
+          "Int64": 851012500,
+          "Valid": true
+        },
+        "duration": {
+          "Int64": 4200,
+          "Valid": true
+        },
+        "source": {
+          "Int64": 4001,
+          "Valid": true
+        },
+        "sources_json": {
+          "String": "[{\"pos\":0,\"src\":4001,\"tag\":\"Unit 4001\"},{\"pos\":1.5,\"src\":4002,\"tag\":\"\"}]",
+          "Valid": true
+        },
+        "frequencies_json": {
+          "String": "[{\"freq\":851012500,\"error_count\":2,\"spike_count\":1},{\"errorCount\":1,\"spikeCount\":3}]",
+          "Valid": true
+        },
+        "patches_json": {
+          "String": "[2202,2203]",
+          "Valid": true
+        },
+        "system_id": 1,
+        "talkgroup_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "site": {
+          "String": "North",
+          "Valid": true
+        },
+        "channel": {
+          "String": "7",
+          "Valid": true
+        },
+        "decoder": {
+          "String": "P25 Phase 1",
+          "Valid": true
+        },
+        "error_count": {
+          "Int64": 3,
+          "Valid": true
+        },
+        "spike_count": {
+          "Int64": 4,
+          "Valid": true
+        },
+        "talker_alias": {
+          "String": "Unit 4001",
+          "Valid": true
+        },
+        "api_key_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "system_label": {
+          "String": "County P25",
+          "Valid": true
+        },
+        "talkgroup_label": {
+          "String": "PD Main",
+          "Valid": true
+        },
+        "talkgroup_name": {
+          "String": "Police Dispatch",
+          "Valid": true
+        }
+      }
+    ],
+    "Systems": [
+      {
+        "id": 1,
+        "system_id": 11,
+        "label": "County P25",
+        "auto_populate_talkgroups": 1,
+        "blacklists_json": {
+          "String": "",
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Talkgroups": [
+      {
+        "id": 1,
+        "system_id": 1,
+        "talkgroup_id": 2201,
+        "label": {
+          "String": "PD Main",
+          "Valid": true
+        },
+        "name": {
+          "String": "Police Dispatch",
+          "Valid": true
+        },
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "group_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "tag_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "order": 0
+      }
+    ],
+    "Groups": [
+      {
+        "id": 1,
+        "label": "Police"
+      }
+    ],
+    "Tags": [
+      {
+        "id": 1,
+        "label": "Law Dispatch"
+      }
+    ],
+    "Units": [
+      {
+        "id": 1,
+        "system_id": 1,
+        "unit_id": 4001,
+        "label": {
+          "String": "Unit 4001",
+          "Valid": true
+        },
+        "order": 0
+      }
+    ],
+    "Downstream": [
+      {
+        "CallID": 1,
+        "AudioPath": "YYYY/MM/DD/call.wav",
+        "AudioName": "call.wav",
+        "AudioType": "audio/wav",
+        "DateTime": 1772600767,
+        "SystemID": 11,
+        "System": 1,
+        "TalkgroupID": 2201,
+        "Talkgroup": 1,
+        "Frequency": 851012500,
+        "Duration": 4200,
+        "Source": 4001,
+        "Sources": "[{\"pos\":0,\"src\":4001,\"tag\":\"Unit 4001\"},{\"pos\":1.5,\"src\":4002,\"tag\":\"\"}]",
+        "Frequencies": "[{\"freq\":851012500,\"error_count\":2,\"spike_count\":1},{\"errorCount\":1,\"spikeCount\":3}]",
+        "Patches": "[2202,2203]",
+        "SystemLabel": "County P25",
+        "TalkgroupLabel": "PD Main",
+        "TalkgroupName": "Police Dispatch",
+        "TalkgroupGroup": "Police",
+        "TalkgroupTag": "Law Dispatch",
+        "TalkerAlias": "Unit 4001"
+      }
+    ]
+  },
+  "legacy: unknown content type stored as octet-stream": {
+    "Responses": [
+      {
+        "body": {
+          "id": 1,
+          "message": "Call imported successfully."
+        },
+        "status": 200
+      }
+    ],
+    "Calls": [
+      {
+        "id": 1,
+        "audio_path": "YYYY/MM/DD/call.wav",
+        "audio_name": "call.wav",
+        "audio_type": "application/octet-stream",
+        "date_time": 1772600767,
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "duration": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "source": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "sources_json": {
+          "String": "",
+          "Valid": false
+        },
+        "frequencies_json": {
+          "String": "",
+          "Valid": false
+        },
+        "patches_json": {
+          "String": "",
+          "Valid": false
+        },
+        "system_id": 1,
+        "talkgroup_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "site": {
+          "String": "",
+          "Valid": false
+        },
+        "channel": {
+          "String": "",
+          "Valid": false
+        },
+        "decoder": {
+          "String": "",
+          "Valid": false
+        },
+        "error_count": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "spike_count": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "talker_alias": {
+          "String": "",
+          "Valid": false
+        },
+        "api_key_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "system_label": {
+          "String": "11",
+          "Valid": true
+        },
+        "talkgroup_label": {
+          "String": "",
+          "Valid": false
+        },
+        "talkgroup_name": {
+          "String": "",
+          "Valid": false
+        }
+      }
+    ],
+    "Systems": [
+      {
+        "id": 1,
+        "system_id": 11,
+        "label": "11",
+        "auto_populate_talkgroups": 1,
+        "blacklists_json": {
+          "String": "",
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Talkgroups": [
+      {
+        "id": 1,
+        "system_id": 1,
+        "talkgroup_id": 2201,
+        "label": {
+          "String": "",
+          "Valid": false
+        },
+        "name": {
+          "String": "",
+          "Valid": false
+        },
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "group_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "tag_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Groups": [],
+    "Tags": [],
+    "Units": null,
+    "Downstream": [
+      {
+        "CallID": 1,
+        "AudioPath": "YYYY/MM/DD/call.wav",
+        "AudioName": "call.wav",
+        "AudioType": "application/octet-stream",
+        "DateTime": 1772600767,
+        "SystemID": 11,
+        "System": 1,
+        "TalkgroupID": 2201,
+        "Talkgroup": 1,
+        "Frequency": 0,
+        "Duration": 0,
+        "Source": 0,
+        "Sources": "",
+        "Frequencies": "",
+        "Patches": "",
+        "SystemLabel": "11",
+        "TalkgroupLabel": "",
+        "TalkgroupName": "",
+        "TalkgroupGroup": "",
+        "TalkgroupTag": "",
+        "TalkerAlias": ""
+      }
+    ]
+  },
+  "legacy: unknown system with auto-populate off": {
+    "Responses": [
+      {
+        "body": {
+          "error": "system not found"
+        },
+        "status": 400
+      }
+    ],
+    "Calls": null,
+    "Systems": [],
+    "Talkgroups": [],
+    "Groups": [],
+    "Tags": [],
+    "Units": null,
+    "Downstream": null
+  },
+  "legacy: unknown talkgroup on a system that does not auto-populate": {
+    "Responses": [
+      {
+        "body": {
+          "error": "talkgroup not found"
+        },
+        "status": 400
+      }
+    ],
+    "Calls": null,
+    "Systems": [
+      {
+        "id": 1,
+        "system_id": 11,
+        "label": "Seeded",
+        "auto_populate_talkgroups": 0,
+        "blacklists_json": {
+          "String": "",
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Talkgroups": [],
+    "Groups": [],
+    "Tags": [],
+    "Units": null,
+    "Downstream": null
+  },
+  "v1: blacklisted talkgroup": {
+    "Responses": [
+      {
+        "body": {
+          "status": "blacklisted"
+        },
+        "status": 200
+      }
+    ],
+    "Calls": null,
+    "Systems": [
+      {
+        "id": 1,
+        "system_id": 11,
+        "label": "Seeded",
+        "auto_populate_talkgroups": 1,
+        "blacklists_json": {
+          "String": "[2200, 2201]",
+          "Valid": true
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Talkgroups": [],
+    "Groups": [],
+    "Tags": [],
+    "Units": null,
+    "Downstream": null
+  },
+  "v1: duplicate within the window": {
+    "Responses": [
+      {
+        "body": {
+          "id": 1,
+          "message": "Call imported successfully."
+        },
+        "status": 200
+      },
+      {
+        "body": {
+          "error": {
+            "code": "duplicate_call",
+            "details": {
+              "systemId": 11,
+              "talkgroupId": 2201
+            },
+            "message": "a call with the same system, talkgroup, and startedAt already exists"
+          }
+        },
+        "status": 409
+      }
+    ],
+    "Calls": [
+      {
+        "id": 1,
+        "audio_path": "YYYY/MM/DD/call.wav",
+        "audio_name": "call.wav",
+        "audio_type": "audio/wav",
+        "date_time": 1772600767,
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "duration": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "source": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "sources_json": {
+          "String": "",
+          "Valid": false
+        },
+        "frequencies_json": {
+          "String": "",
+          "Valid": false
+        },
+        "patches_json": {
+          "String": "",
+          "Valid": false
+        },
+        "system_id": 1,
+        "talkgroup_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "site": {
+          "String": "",
+          "Valid": false
+        },
+        "channel": {
+          "String": "",
+          "Valid": false
+        },
+        "decoder": {
+          "String": "",
+          "Valid": false
+        },
+        "error_count": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "spike_count": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "talker_alias": {
+          "String": "",
+          "Valid": false
+        },
+        "api_key_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "system_label": {
+          "String": "11",
+          "Valid": true
+        },
+        "talkgroup_label": {
+          "String": "",
+          "Valid": false
+        },
+        "talkgroup_name": {
+          "String": "",
+          "Valid": false
+        }
+      }
+    ],
+    "Systems": [
+      {
+        "id": 1,
+        "system_id": 11,
+        "label": "11",
+        "auto_populate_talkgroups": 1,
+        "blacklists_json": {
+          "String": "",
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Talkgroups": [
+      {
+        "id": 1,
+        "system_id": 1,
+        "talkgroup_id": 2201,
+        "label": {
+          "String": "",
+          "Valid": false
+        },
+        "name": {
+          "String": "",
+          "Valid": false
+        },
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "group_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "tag_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Groups": [],
+    "Tags": [],
+    "Units": null,
+    "Downstream": [
+      {
+        "CallID": 1,
+        "AudioPath": "YYYY/MM/DD/call.wav",
+        "AudioName": "call.wav",
+        "AudioType": "audio/wav",
+        "DateTime": 1772600767,
+        "SystemID": 11,
+        "System": 1,
+        "TalkgroupID": 2201,
+        "Talkgroup": 1,
+        "Frequency": 0,
+        "Duration": 0,
+        "Source": 0,
+        "Sources": "",
+        "Frequencies": "",
+        "Patches": "",
+        "SystemLabel": "11",
+        "TalkgroupLabel": "",
+        "TalkgroupName": "",
+        "TalkgroupGroup": "",
+        "TalkgroupTag": "",
+        "TalkerAlias": ""
+      }
+    ]
+  },
+  "v1: existing talkgroup backfilled": {
+    "Responses": [
+      {
+        "body": {
+          "id": 1,
+          "message": "Call imported successfully."
+        },
+        "status": 200
+      }
+    ],
+    "Calls": [
+      {
+        "id": 1,
+        "audio_path": "YYYY/MM/DD/call.wav",
+        "audio_name": "call.wav",
+        "audio_type": "audio/wav",
+        "date_time": 1772600767,
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "duration": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "source": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "sources_json": {
+          "String": "",
+          "Valid": false
+        },
+        "frequencies_json": {
+          "String": "",
+          "Valid": false
+        },
+        "patches_json": {
+          "String": "",
+          "Valid": false
+        },
+        "system_id": 1,
+        "talkgroup_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "site": {
+          "String": "",
+          "Valid": false
+        },
+        "channel": {
+          "String": "",
+          "Valid": false
+        },
+        "decoder": {
+          "String": "",
+          "Valid": false
+        },
+        "error_count": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "spike_count": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "talker_alias": {
+          "String": "",
+          "Valid": false
+        },
+        "api_key_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "system_label": {
+          "String": "Seeded",
+          "Valid": true
+        },
+        "talkgroup_label": {
+          "String": "PD Main",
+          "Valid": true
+        },
+        "talkgroup_name": {
+          "String": "Police Dispatch",
+          "Valid": true
+        }
+      }
+    ],
+    "Systems": [
+      {
+        "id": 1,
+        "system_id": 11,
+        "label": "Seeded",
+        "auto_populate_talkgroups": 1,
+        "blacklists_json": {
+          "String": "",
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Talkgroups": [
+      {
+        "id": 1,
+        "system_id": 1,
+        "talkgroup_id": 2201,
+        "label": {
+          "String": "PD Main",
+          "Valid": true
+        },
+        "name": {
+          "String": "Police Dispatch",
+          "Valid": true
+        },
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "group_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "tag_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "order": 0
+      }
+    ],
+    "Groups": [
+      {
+        "id": 1,
+        "label": "Police"
+      }
+    ],
+    "Tags": [
+      {
+        "id": 1,
+        "label": "Law Dispatch"
+      }
+    ],
+    "Units": null,
+    "Downstream": [
+      {
+        "CallID": 1,
+        "AudioPath": "YYYY/MM/DD/call.wav",
+        "AudioName": "call.wav",
+        "AudioType": "audio/wav",
+        "DateTime": 1772600767,
+        "SystemID": 11,
+        "System": 1,
+        "TalkgroupID": 2201,
+        "Talkgroup": 1,
+        "Frequency": 0,
+        "Duration": 0,
+        "Source": 0,
+        "Sources": "",
+        "Frequencies": "",
+        "Patches": "",
+        "SystemLabel": "Seeded",
+        "TalkgroupLabel": "PD Main",
+        "TalkgroupName": "Police Dispatch",
+        "TalkgroupGroup": "Police",
+        "TalkgroupTag": "Law Dispatch",
+        "TalkerAlias": ""
+      }
+    ]
+  },
+  "v1: existing talkgroup labels kept": {
+    "Responses": [
+      {
+        "body": {
+          "id": 1,
+          "message": "Call imported successfully."
+        },
+        "status": 200
+      }
+    ],
+    "Calls": [
+      {
+        "id": 1,
+        "audio_path": "YYYY/MM/DD/call.wav",
+        "audio_name": "call.wav",
+        "audio_type": "audio/wav",
+        "date_time": 1772600767,
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "duration": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "source": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "sources_json": {
+          "String": "",
+          "Valid": false
+        },
+        "frequencies_json": {
+          "String": "",
+          "Valid": false
+        },
+        "patches_json": {
+          "String": "",
+          "Valid": false
+        },
+        "system_id": 1,
+        "talkgroup_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "site": {
+          "String": "",
+          "Valid": false
+        },
+        "channel": {
+          "String": "",
+          "Valid": false
+        },
+        "decoder": {
+          "String": "",
+          "Valid": false
+        },
+        "error_count": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "spike_count": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "talker_alias": {
+          "String": "",
+          "Valid": false
+        },
+        "api_key_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "system_label": {
+          "String": "Seeded",
+          "Valid": true
+        },
+        "talkgroup_label": {
+          "String": "Kept",
+          "Valid": true
+        },
+        "talkgroup_name": {
+          "String": "Kept name",
+          "Valid": true
+        }
+      }
+    ],
+    "Systems": [
+      {
+        "id": 1,
+        "system_id": 11,
+        "label": "Seeded",
+        "auto_populate_talkgroups": 1,
+        "blacklists_json": {
+          "String": "",
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Talkgroups": [
+      {
+        "id": 1,
+        "system_id": 1,
+        "talkgroup_id": 2201,
+        "label": {
+          "String": "Kept",
+          "Valid": true
+        },
+        "name": {
+          "String": "Kept name",
+          "Valid": true
+        },
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "group_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "tag_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Groups": [],
+    "Tags": [],
+    "Units": null,
+    "Downstream": [
+      {
+        "CallID": 1,
+        "AudioPath": "YYYY/MM/DD/call.wav",
+        "AudioName": "call.wav",
+        "AudioType": "audio/wav",
+        "DateTime": 1772600767,
+        "SystemID": 11,
+        "System": 1,
+        "TalkgroupID": 2201,
+        "Talkgroup": 1,
+        "Frequency": 0,
+        "Duration": 0,
+        "Source": 0,
+        "Sources": "",
+        "Frequencies": "",
+        "Patches": "",
+        "SystemLabel": "Seeded",
+        "TalkgroupLabel": "Kept",
+        "TalkgroupName": "Kept name",
+        "TalkgroupGroup": "",
+        "TalkgroupTag": "",
+        "TalkerAlias": ""
+      }
+    ]
+  },
+  "v1: explicit source, alias and counts win": {
+    "Responses": [
+      {
+        "body": {
+          "id": 1,
+          "message": "Call imported successfully."
+        },
+        "status": 200
+      }
+    ],
+    "Calls": [
+      {
+        "id": 1,
+        "audio_path": "YYYY/MM/DD/call.wav",
+        "audio_name": "call.wav",
+        "audio_type": "audio/mpeg",
+        "date_time": 1772600767,
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "duration": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "source": {
+          "Int64": 5001,
+          "Valid": true
+        },
+        "sources_json": {
+          "String": "[{\"pos\":0,\"src\":4001,\"tag\":\"Unit 4001\"}]",
+          "Valid": true
+        },
+        "frequencies_json": {
+          "String": "[{\"error_count\":2,\"spike_count\":1}]",
+          "Valid": true
+        },
+        "patches_json": {
+          "String": "",
+          "Valid": false
+        },
+        "system_id": 1,
+        "talkgroup_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "site": {
+          "String": "",
+          "Valid": false
+        },
+        "channel": {
+          "String": "",
+          "Valid": false
+        },
+        "decoder": {
+          "String": "",
+          "Valid": false
+        },
+        "error_count": {
+          "Int64": 9,
+          "Valid": true
+        },
+        "spike_count": {
+          "Int64": 8,
+          "Valid": true
+        },
+        "talker_alias": {
+          "String": "CAR 12",
+          "Valid": true
+        },
+        "api_key_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "system_label": {
+          "String": "11",
+          "Valid": true
+        },
+        "talkgroup_label": {
+          "String": "",
+          "Valid": false
+        },
+        "talkgroup_name": {
+          "String": "",
+          "Valid": false
+        }
+      }
+    ],
+    "Systems": [
+      {
+        "id": 1,
+        "system_id": 11,
+        "label": "11",
+        "auto_populate_talkgroups": 1,
+        "blacklists_json": {
+          "String": "",
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Talkgroups": [
+      {
+        "id": 1,
+        "system_id": 1,
+        "talkgroup_id": 2201,
+        "label": {
+          "String": "",
+          "Valid": false
+        },
+        "name": {
+          "String": "",
+          "Valid": false
+        },
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "group_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "tag_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Groups": [],
+    "Tags": [],
+    "Units": [
+      {
+        "id": 1,
+        "system_id": 1,
+        "unit_id": 4001,
+        "label": {
+          "String": "Unit 4001",
+          "Valid": true
+        },
+        "order": 0
+      },
+      {
+        "id": 2,
+        "system_id": 1,
+        "unit_id": 5001,
+        "label": {
+          "String": "CAR 12",
+          "Valid": true
+        },
+        "order": 0
+      }
+    ],
+    "Downstream": [
+      {
+        "CallID": 1,
+        "AudioPath": "YYYY/MM/DD/call.wav",
+        "AudioName": "call.wav",
+        "AudioType": "audio/mpeg",
+        "DateTime": 1772600767,
+        "SystemID": 11,
+        "System": 1,
+        "TalkgroupID": 2201,
+        "Talkgroup": 1,
+        "Frequency": 0,
+        "Duration": 0,
+        "Source": 5001,
+        "Sources": "[{\"pos\":0,\"src\":4001,\"tag\":\"Unit 4001\"}]",
+        "Frequencies": "[{\"error_count\":2,\"spike_count\":1}]",
+        "Patches": "",
+        "SystemLabel": "11",
+        "TalkgroupLabel": "",
+        "TalkgroupName": "",
+        "TalkgroupGroup": "",
+        "TalkgroupTag": "",
+        "TalkerAlias": "CAR 12"
+      }
+    ]
+  },
+  "v1: full metadata, everything auto-created": {
+    "Responses": [
+      {
+        "body": {
+          "id": 1,
+          "message": "Call imported successfully."
+        },
+        "status": 200
+      }
+    ],
+    "Calls": [
+      {
+        "id": 1,
+        "audio_path": "YYYY/MM/DD/call.wav",
+        "audio_name": "call.wav",
+        "audio_type": "audio/wav",
+        "date_time": 1772600767,
+        "frequency": {
+          "Int64": 851012500,
+          "Valid": true
+        },
+        "duration": {
+          "Int64": 4200,
+          "Valid": true
+        },
+        "source": {
+          "Int64": 4001,
+          "Valid": true
+        },
+        "sources_json": {
+          "String": "[{\"pos\":0,\"src\":4001,\"tag\":\"Unit 4001\"},{\"pos\":1.5,\"src\":4002,\"tag\":\"\"}]",
+          "Valid": true
+        },
+        "frequencies_json": {
+          "String": "[{\"freq\":851012500,\"error_count\":2,\"spike_count\":1},{\"errorCount\":1,\"spikeCount\":3}]",
+          "Valid": true
+        },
+        "patches_json": {
+          "String": "[2202,2203]",
+          "Valid": true
+        },
+        "system_id": 1,
+        "talkgroup_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "site": {
+          "String": "North",
+          "Valid": true
+        },
+        "channel": {
+          "String": "7",
+          "Valid": true
+        },
+        "decoder": {
+          "String": "P25 Phase 1",
+          "Valid": true
+        },
+        "error_count": {
+          "Int64": 3,
+          "Valid": true
+        },
+        "spike_count": {
+          "Int64": 4,
+          "Valid": true
+        },
+        "talker_alias": {
+          "String": "Unit 4001",
+          "Valid": true
+        },
+        "api_key_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "system_label": {
+          "String": "County P25",
+          "Valid": true
+        },
+        "talkgroup_label": {
+          "String": "PD Main",
+          "Valid": true
+        },
+        "talkgroup_name": {
+          "String": "Police Dispatch",
+          "Valid": true
+        }
+      }
+    ],
+    "Systems": [
+      {
+        "id": 1,
+        "system_id": 11,
+        "label": "County P25",
+        "auto_populate_talkgroups": 1,
+        "blacklists_json": {
+          "String": "",
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Talkgroups": [
+      {
+        "id": 1,
+        "system_id": 1,
+        "talkgroup_id": 2201,
+        "label": {
+          "String": "PD Main",
+          "Valid": true
+        },
+        "name": {
+          "String": "Police Dispatch",
+          "Valid": true
+        },
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "group_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "tag_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "order": 0
+      }
+    ],
+    "Groups": [
+      {
+        "id": 1,
+        "label": "Police"
+      }
+    ],
+    "Tags": [
+      {
+        "id": 1,
+        "label": "Law Dispatch"
+      }
+    ],
+    "Units": [
+      {
+        "id": 1,
+        "system_id": 1,
+        "unit_id": 4001,
+        "label": {
+          "String": "Unit 4001",
+          "Valid": true
+        },
+        "order": 0
+      }
+    ],
+    "Downstream": [
+      {
+        "CallID": 1,
+        "AudioPath": "YYYY/MM/DD/call.wav",
+        "AudioName": "call.wav",
+        "AudioType": "audio/wav",
+        "DateTime": 1772600767,
+        "SystemID": 11,
+        "System": 1,
+        "TalkgroupID": 2201,
+        "Talkgroup": 1,
+        "Frequency": 851012500,
+        "Duration": 4200,
+        "Source": 4001,
+        "Sources": "[{\"pos\":0,\"src\":4001,\"tag\":\"Unit 4001\"},{\"pos\":1.5,\"src\":4002,\"tag\":\"\"}]",
+        "Frequencies": "[{\"freq\":851012500,\"error_count\":2,\"spike_count\":1},{\"errorCount\":1,\"spikeCount\":3}]",
+        "Patches": "[2202,2203]",
+        "SystemLabel": "County P25",
+        "TalkgroupLabel": "PD Main",
+        "TalkgroupName": "Police Dispatch",
+        "TalkgroupGroup": "Police",
+        "TalkgroupTag": "Law Dispatch",
+        "TalkerAlias": "Unit 4001"
+      }
+    ]
+  },
+  "v1: unknown content type stored as octet-stream": {
+    "Responses": [
+      {
+        "body": {
+          "id": 1,
+          "message": "Call imported successfully."
+        },
+        "status": 200
+      }
+    ],
+    "Calls": [
+      {
+        "id": 1,
+        "audio_path": "YYYY/MM/DD/call.wav",
+        "audio_name": "call.wav",
+        "audio_type": "application/octet-stream",
+        "date_time": 1772600767,
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "duration": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "source": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "sources_json": {
+          "String": "",
+          "Valid": false
+        },
+        "frequencies_json": {
+          "String": "",
+          "Valid": false
+        },
+        "patches_json": {
+          "String": "",
+          "Valid": false
+        },
+        "system_id": 1,
+        "talkgroup_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "site": {
+          "String": "",
+          "Valid": false
+        },
+        "channel": {
+          "String": "",
+          "Valid": false
+        },
+        "decoder": {
+          "String": "",
+          "Valid": false
+        },
+        "error_count": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "spike_count": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "talker_alias": {
+          "String": "",
+          "Valid": false
+        },
+        "api_key_id": {
+          "Int64": 1,
+          "Valid": true
+        },
+        "system_label": {
+          "String": "11",
+          "Valid": true
+        },
+        "talkgroup_label": {
+          "String": "",
+          "Valid": false
+        },
+        "talkgroup_name": {
+          "String": "",
+          "Valid": false
+        }
+      }
+    ],
+    "Systems": [
+      {
+        "id": 1,
+        "system_id": 11,
+        "label": "11",
+        "auto_populate_talkgroups": 1,
+        "blacklists_json": {
+          "String": "",
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Talkgroups": [
+      {
+        "id": 1,
+        "system_id": 1,
+        "talkgroup_id": 2201,
+        "label": {
+          "String": "",
+          "Valid": false
+        },
+        "name": {
+          "String": "",
+          "Valid": false
+        },
+        "frequency": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "group_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "tag_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Groups": [],
+    "Tags": [],
+    "Units": null,
+    "Downstream": [
+      {
+        "CallID": 1,
+        "AudioPath": "YYYY/MM/DD/call.wav",
+        "AudioName": "call.wav",
+        "AudioType": "application/octet-stream",
+        "DateTime": 1772600767,
+        "SystemID": 11,
+        "System": 1,
+        "TalkgroupID": 2201,
+        "Talkgroup": 1,
+        "Frequency": 0,
+        "Duration": 0,
+        "Source": 0,
+        "Sources": "",
+        "Frequencies": "",
+        "Patches": "",
+        "SystemLabel": "11",
+        "TalkgroupLabel": "",
+        "TalkgroupName": "",
+        "TalkgroupGroup": "",
+        "TalkgroupTag": "",
+        "TalkerAlias": ""
+      }
+    ]
+  },
+  "v1: unknown system with auto-populate off": {
+    "Responses": [
+      {
+        "body": {
+          "error": {
+            "code": "system_not_found",
+            "details": {
+              "systemId": 11
+            },
+            "message": "system is not configured and autoPopulateSystems is disabled"
+          }
+        },
+        "status": 422
+      }
+    ],
+    "Calls": null,
+    "Systems": [],
+    "Talkgroups": [],
+    "Groups": [],
+    "Tags": [],
+    "Units": null,
+    "Downstream": null
+  },
+  "v1: unknown talkgroup on a system that does not auto-populate": {
+    "Responses": [
+      {
+        "body": {
+          "error": {
+            "code": "talkgroup_not_found",
+            "details": {
+              "systemId": 11,
+              "talkgroupId": 2201
+            },
+            "message": "talkgroup is not configured for this system"
+          }
+        },
+        "status": 422
+      }
+    ],
+    "Calls": null,
+    "Systems": [
+      {
+        "id": 1,
+        "system_id": 11,
+        "label": "Seeded",
+        "auto_populate_talkgroups": 0,
+        "blacklists_json": {
+          "String": "",
+          "Valid": false
+        },
+        "led": {
+          "String": "",
+          "Valid": false
+        },
+        "order": 0
+      }
+    ],
+    "Talkgroups": [],
+    "Groups": [],
+    "Tags": [],
+    "Units": null,
+    "Downstream": null
+  }
+}

@@ -46,7 +46,7 @@ backend/
     connections/           registry of live connections (sockets + streams) for the admin
     db/                    sqlc-generated code + DB connection
     delivery/              per-target delivery tracker shared by downstream and webhook
-    dirmonitor/            filesystem watchers for recorder ingest
+    dirmonitor/            filesystem watchers: parse recorder files, then hand them to ingest
       status/              per-monitor runtime state the admin reads (leaf package)
     downstream/            forwarding to other rdio-scanner / squelch instances
     handler/               HTTP handlers (Gin) — feature-scoped
@@ -66,6 +66,7 @@ backend/
         trmqtt/
       routes/              wiring: RegisterRoutes instantiates handlers and registers
                            every route with its middleware
+    ingest/                a recording to a Call: System/Talkgroup, blacklist, duplicates, store, insert, broadcast, forward, transcribe (docs/adr/0017)
     geoip/                 country lookup from an operator-supplied MMDB file (geoiptest/: test databases)
     ipblock/               address blocks and the never-blocked trusted list
     logging/               slog setup

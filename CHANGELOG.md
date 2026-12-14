@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Log lines for receiving a call read the same for every way in**: the
+  ingest steps now log `ingest: ...` with a `via` field (`legacy`, `v1` or
+  `folder`) instead of three differently worded sets.
 - **The Docker image now runs as the `appuser` account (UID and GID 1001)
   from the start**, instead of starting as root, giving the data folders to
   that account, then dropping to it. A folder an earlier image already started
@@ -33,6 +36,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Folder-monitor calls carry the same details as uploaded ones.** From a
+  Trunk Recorder sidecar, a call now gets the talker alias (the first tag in
+  its sources list), error and spike counts (summed over its frequencies) and,
+  when the sidecar has no `source_num`, the unit from its sources list, as an
+  upload of the same call always did.
 - **Stopping Squelch now shuts it down cleanly.** On Ctrl-C, `systemctl stop`
   or `docker stop`, the process used to end at once: requests in progress were
   cut off, the database was not closed, and Downstream and Trunk Recorder MQTT

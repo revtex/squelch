@@ -52,7 +52,7 @@ func TestNewService_ReturnsNonNil(t *testing.T) {
 	_, queries := newWatcherTestDB(t)
 	processor, _ := newWatcherProcessor(t)
 
-	svc := NewService(queries, processor, nil, nil, nil)
+	svc := NewService(Deps{Queries: queries, Processor: processor})
 	if svc == nil {
 		t.Fatal("NewService returned nil")
 	}
@@ -65,7 +65,7 @@ func TestService_Start_NoDirMonitors_NoPanic(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	svc := NewService(queries, processor, nil, nil, nil)
+	svc := NewService(Deps{Queries: queries, Processor: processor})
 	// Fresh DB has no active dirmonitors → no goroutines should be spawned.
 	svc.Start(ctx)
 
@@ -80,7 +80,7 @@ func TestService_Reload_NoPanic(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	svc := NewService(queries, processor, nil, nil, nil)
+	svc := NewService(Deps{Queries: queries, Processor: processor})
 	svc.Start(ctx)
 
 	// Reload should stop existing watchers and restart from DB — no panic even
@@ -93,7 +93,7 @@ func TestService_StopBeforeStart_NoPanic(t *testing.T) {
 	_, queries := newWatcherTestDB(t)
 	processor, _ := newWatcherProcessor(t)
 
-	svc := NewService(queries, processor, nil, nil, nil)
+	svc := NewService(Deps{Queries: queries, Processor: processor})
 	// Calling stop() before Start() should be a no-op.
 	svc.stop()
 }
@@ -105,7 +105,7 @@ func TestService_MultipleReloads_NoPanic(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	svc := NewService(queries, processor, nil, nil, nil)
+	svc := NewService(Deps{Queries: queries, Processor: processor})
 	svc.Start(ctx)
 
 	for i := 0; i < 3; i++ {
@@ -301,11 +301,7 @@ func TestHandleFile_Integration_TrunkRecorder(t *testing.T) {
 		Type:      "trunk-recorder",
 	}
 
-	svc := &Service{
-		queries:   queries,
-		processor: processor,
-		hub:       nil, // nil hub is handled gracefully in ingestCall
-	}
+	svc := NewService(Deps{Queries: queries, Processor: processor})
 
 	// Before: no calls in DB.
 	beforeCount, err := queries.CountCalls(ctx)
@@ -359,7 +355,7 @@ func TestHandleFile_Integration_MissingSystemID_Rejected(t *testing.T) {
 	os.WriteFile(audioPath, fakeAudioData(), 0644)
 
 	dw := db.Dirmonitor{ID: 1, Directory: watchDir, Type: "trunk-recorder"}
-	svc := &Service{queries: queries, processor: processor, hub: nil}
+	svc := NewService(Deps{Queries: queries, Processor: processor})
 
 	// handleFile should call ingestCall, which returns an error for SystemID=0.
 	// The error is logged but handleFile does not propagate it — so no panic.
@@ -407,7 +403,7 @@ func TestIngestCall_SDRTrunk_SystemLabelResolvesSystem(t *testing.T) {
 		t.Fatalf("write audio: %v", err)
 	}
 
-	svc := &Service{queries: queries, processor: processor, hub: nil}
+	svc := NewService(Deps{Queries: queries, Processor: processor})
 
 	_, err = svc.ingestCall(ctx, db.Dirmonitor{ID: 2, Directory: watchDir, Type: "sdr-trunk"}, &ParsedCall{
 		AudioFilePath: audioPath,
@@ -480,7 +476,7 @@ func TestHandleFile_Integration_AutoPopulate(t *testing.T) {
 		os.WriteFile(audioPath, fakeAudioData(), 0644)
 
 		dw := db.Dirmonitor{ID: int64(i + 1), Directory: watchDir, Type: "trunk-recorder"}
-		svc := &Service{queries: queries, processor: processor, hub: nil}
+		svc := NewService(Deps{Queries: queries, Processor: processor})
 		svc.handleFile(ctx, dw, audioPath)
 	}
 
@@ -559,7 +555,7 @@ func TestService_Reload_UsesAppContext(t *testing.T) {
 	appCtx, appCancel := context.WithCancel(context.Background())
 	defer appCancel()
 
-	svc := NewService(queries, processor, nil, nil, nil)
+	svc := NewService(Deps{Queries: queries, Processor: processor})
 	svc.Start(appCtx)
 
 	// Reload no longer accepts a context; it reuses the app context from Start.
@@ -588,7 +584,7 @@ func TestService_Reload_BeforeStart_NoPanic(t *testing.T) {
 	_, queries := newWatcherTestDB(t)
 	processor, _ := newWatcherProcessor(t)
 
-	svc := NewService(queries, processor, nil, nil, nil)
+	svc := NewService(Deps{Queries: queries, Processor: processor})
 	// Reload before Start — appCtx is nil, should be a no-op.
 	svc.Reload()
 }

@@ -27,7 +27,7 @@ func trIngestFixture(t *testing.T) (*Service, *db.Queries, db.Dirmonitor, string
 	processor, _ := newWatcherProcessor(t)
 	watchDir := t.TempDir()
 	outside := t.TempDir()
-	svc := &Service{queries: queries, processor: processor}
+	svc := NewService(Deps{Queries: queries, Processor: processor})
 	dw := db.Dirmonitor{ID: 1, Directory: watchDir, Type: "trunk-recorder"}
 	return svc, queries, dw, watchDir, outside
 }

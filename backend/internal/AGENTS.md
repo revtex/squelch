@@ -64,3 +64,4 @@ Every package the three programs use; nothing outside the module can import them
 | [middleware/AGENTS.md](middleware/AGENTS.md) | Gin middleware: authentication, rate limits, IP blocks, deprecation, the v1 error envelope |
 | [ws/AGENTS.md](ws/AGENTS.md) | The WebSocket hub and both channels' protocols |
 | [dirmonitor/AGENTS.md](dirmonitor/AGENTS.md) | Dirmonitors and their status leaf package (`dirmonitor/status/`) |
+| [ingest/AGENTS.md](ingest/AGENTS.md) | Turning a recording into a Call, shared by the upload endpoints and the dirmonitors |

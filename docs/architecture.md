@@ -24,8 +24,9 @@ Each component owns the paths listed (folders or files) and may use only the com
 | `middleware` | `backend/internal/middleware` | authentication, rate limits, IP blocks, deprecation headers, the v1 error envelope | `auth`, `db`, `http-shared`, `ipblock` |
 | `admin` | `backend/internal/admin` | admin business logic, shared by the HTTP and WebSocket transports | `audio`, `auth`, `connections`, `db`, `forwarding`, `ipblock`, `middleware`, `support` |
 | `ws` | `backend/internal/ws` | the WebSocket hub and both channels' protocols | `admin`, `auth`, `connections`, `db`, `support` |
-| `dirmonitor` | `backend/internal/dirmonitor` | watching folders and ingesting the recordings written there | `audio`, `db`, `forwarding`, `support`, `ws` |
-| `http` | `backend/internal/handler` | the HTTP handlers of both API surfaces and the routes that wire them | `admin`, `audio`, `auth`, `connections`, `db`, `forwarding`, `http-shared`, `ipblock`, `middleware`, `stream`, `support`, `trmqtt`, `ws` |
+| `ingest` | `backend/internal/ingest` | turning a recording into a Call: System and Talkgroup, blacklist, duplicate check, storing, inserting, and telling listeners, forwarding and transcription | `audio`, `db`, `forwarding`, `ws` |
+| `dirmonitor` | `backend/internal/dirmonitor` | watching folders and reading the recordings written there | `audio`, `db`, `ingest`, `support`, `ws` |
+| `http` | `backend/internal/handler` | the HTTP handlers of both API surfaces and the routes that wire them | `admin`, `audio`, `auth`, `connections`, `db`, `forwarding`, `http-shared`, `ingest`, `ipblock`, `middleware`, `stream`, `support`, `trmqtt`, `ws` |
 | `web` | `frontend/src` | the React single-page app (scanner, admin, sign-in, setup, shared calls) | nothing |
 
 ## Main flows
@@ -69,3 +70,7 @@ also lists the ones still to be written. Known debt against this table:
 - **No per-user install** ([ADR 0016](adr/0016-installs-are-system-wide.md)). The standard's
   no-admin install rule doesn't apply: Squelch installs system-wide, as the container or with
   `squelch setup`.
+- **One ingest path** ([ADR 0017](adr/0017-one-ingest-path.md)). The upload endpoints and the
+  folder monitors read their input into an `ingest.Call`; `ingest` alone resolves the System
+  and Talkgroup, applies the blacklist and duplicate check, stores and inserts the Call, and
+  tells listeners, Downstreams, Webhooks and transcription.

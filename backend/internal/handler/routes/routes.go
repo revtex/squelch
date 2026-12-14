@@ -35,6 +35,7 @@ import (
 	"github.com/revtex/squelch/internal/handler/setup"
 	"github.com/revtex/squelch/internal/handler/share"
 	streamhandler "github.com/revtex/squelch/internal/handler/stream"
+	"github.com/revtex/squelch/internal/ingest"
 	"github.com/revtex/squelch/internal/ipblock"
 	"github.com/revtex/squelch/internal/middleware"
 	"github.com/revtex/squelch/internal/static"
@@ -83,6 +84,12 @@ type Deps struct {
 	IPBlocks *ipblock.Matcher
 }
 
+// newIngester is the ingest service the upload endpoints share.
+func newIngester(deps Deps) *ingest.Service {
+	return ingest.New(ingest.Deps{Queries: deps.Queries, Processor: deps.Processor, Hub: deps.Hub,
+		Notifier: deps.DownstreamNotifier, Transcriber: deps.Transcriber})
+}
+
 // RegisterRoutes wires all API routes onto the Gin engine.
 func RegisterRoutes(r *gin.Engine, deps Deps) {
 	// The @version annotation in main.go is a build-time literal that goes
@@ -103,7 +110,7 @@ func RegisterRoutes(r *gin.Engine, deps Deps) {
 		disconnecter = deps.Hub
 	}
 	authH := authhandler.New(deps.Queries, deps.RateLimiter, disconnecter)
-	callHandler := calls.New(deps.Queries, deps.Processor, deps.Hub, deps.DownstreamNotifier, deps.Transcriber)
+	callHandler := calls.New(deps.Queries, deps.Processor, newIngester(deps))
 	shareHandler := share.New(deps.Queries, deps.Processor)
 	bookmarkHandler := bookmarks.New(deps.Queries)
 	importsHandler := imports.New(deps.Queries, deps.Hub)
