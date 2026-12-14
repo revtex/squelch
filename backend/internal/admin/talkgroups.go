@@ -243,41 +243,15 @@ func talkgroupChanges(a, b db.Talkgroup) []string {
 
 // TalkgroupsDelete deletes one talkgroup, or several with ids.
 func (o *Operations) TalkgroupsDelete(ctx context.Context, params json.RawMessage, callerID int64) (any, error) {
-	var req struct {
-		ID  int64   `json:"id"`
-		IDs []int64 `json:"ids"`
+	ids, err := talkgroupDeleteIDs(params)
+	if err != nil {
+		return nil, err
 	}
-	if err := json.Unmarshal(params, &req); err != nil {
-		return nil, UserError("invalid request body")
-	}
-	ids := req.IDs
-	if req.ID > 0 {
-		ids = append(ids, req.ID)
-	}
-	if len(ids) == 0 {
-		return nil, UserError("id is required")
-	}
-	if len(ids) > 10_000 {
-		return nil, UserError("too many talkgroups at once")
-	}
-
-	deleted := 0
-	var names []string
-	for _, id := range ids {
-		tg, err := o.Queries.GetTalkgroup(ctx, id)
-		if err != nil {
-			if len(ids) == 1 {
-				return nil, UserError("talkgroup not found")
-			}
-			continue
-		}
-		if err := o.Queries.DeleteTalkgroup(ctx, id); err != nil {
-			return nil, fmt.Errorf("failed to delete talkgroup: %w", err)
-		}
-		deleted++
-		if len(names) < 5 {
-			names = append(names, talkgroupName(tg))
-		}
+	linked := o.linkedMonitors(ctx, 0, ids)
+	deleted, names, err := o.deleteTalkgroups(ctx, ids)
+	o.reloadUnlinkedMonitors(linked)
+	if err != nil {
+		return nil, err
 	}
 	slog.Info("admin: talkgroups deleted", "count", deleted, "by", callerID)
 	summary := strings.Join(names, ", ")
@@ -401,4 +375,59 @@ func (o *Operations) TalkgroupsBulk(ctx context.Context, params json.RawMessage,
 	o.broadcastAdminEvent("talkgroups.updated", nil)
 	o.broadcastCFG(ctx)
 	return map[string]any{"ok": true, "updated": updated}, nil
+}
+
+// talkgroupDeleteIDs reads a delete request: one id, a list of ids, or both.
+func talkgroupDeleteIDs(params json.RawMessage) ([]int64, error) {
+	var req struct {
+		ID  int64   `json:"id"`
+		IDs []int64 `json:"ids"`
+	}
+	if err := json.Unmarshal(params, &req); err != nil {
+		return nil, UserError("invalid request body")
+	}
+	ids := req.IDs
+	if req.ID > 0 {
+		ids = append(ids, req.ID)
+	}
+	if len(ids) == 0 {
+		return nil, UserError("id is required")
+	}
+	if len(ids) > 10_000 {
+		return nil, UserError("too many talkgroups at once")
+	}
+	return ids, nil
+}
+
+// deleteTalkgroups deletes each Talkgroup and names the first five for the audit line. A
+// missing one is skipped, unless it was the only one asked for.
+func (o *Operations) deleteTalkgroups(ctx context.Context, ids []int64) (int, []string, error) {
+	deleted := 0
+	var names []string
+	for _, id := range ids {
+		tg, err := o.Queries.GetTalkgroup(ctx, id)
+		if err != nil {
+			if len(ids) == 1 {
+				return 0, nil, UserError("talkgroup not found")
+			}
+			continue
+		}
+		if err := o.Queries.DeleteTalkgroup(ctx, id); err != nil {
+			return deleted, names, fmt.Errorf("failed to delete talkgroup: %w", err)
+		}
+		deleted++
+		if len(names) < 5 {
+			names = append(names, talkgroupName(tg))
+		}
+	}
+	return deleted, names, nil
+}
+
+// talkgroupIDs is the row IDs of tgs.
+func talkgroupIDs(tgs []db.Talkgroup) []int64 {
+	ids := make([]int64, len(tgs))
+	for i, tg := range tgs {
+		ids[i] = tg.ID
+	}
+	return ids
 }

@@ -30,7 +30,7 @@ backend/
     001_create_users.sql          ← sequential, append-only once released
     002_create_app_state.sql
     ... (one table or feature per file)
-    035_mark_default_labels_seeded.sql
+    036_unlink_dirmonitors_on_delete.sql
   sqlc/
     sqlc.yaml                     ← sqlc v2 config (engine, paths, overrides)
     schema/

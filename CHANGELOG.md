@@ -36,6 +36,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Deleting a system or talkgroup a folder monitor sends to now works.** It
+  failed with "internal error", and a Replace restore whose backup lacked
+  that system failed and was rolled back. The monitor now stays, with its
+  system or talkgroup cleared, and the monitors restart so they stop using it.
+  A Replace restore also removes every folder monitor the backup lacks, as its
+  review already listed.
 - **An uploaded call sent without a duration now gets its length in
   milliseconds.** Squelch measured the recording in whole seconds and stored
   that in a field kept in milliseconds, so such calls showed as a few

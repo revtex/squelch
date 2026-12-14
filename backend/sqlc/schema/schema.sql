@@ -124,8 +124,8 @@ CREATE TABLE IF NOT EXISTS dirmonitors (
     delete_after INTEGER NOT NULL DEFAULT 0,
     use_polling INTEGER NOT NULL DEFAULT 0,
     disabled INTEGER NOT NULL DEFAULT 0,
-    system_id INTEGER REFERENCES systems (id),
-    talkgroup_id INTEGER REFERENCES talkgroups (id),
+    system_id INTEGER REFERENCES systems (id) ON DELETE SET NULL,
+    talkgroup_id INTEGER REFERENCES talkgroups (id) ON DELETE SET NULL,
     "order" INTEGER NOT NULL DEFAULT 0
 );
 

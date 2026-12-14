@@ -266,10 +266,11 @@ func (o *Operations) SystemsDelete(ctx context.Context, params json.RawMessage, 
 	}
 	tgs, _ := o.Queries.ListTalkgroupsBySystem(ctx, req.ID)
 	units, _ := o.Queries.ListUnitsBySystem(ctx, req.ID)
-
+	linked := o.linkedMonitors(ctx, req.ID, talkgroupIDs(tgs))
 	if err := o.Queries.DeleteSystem(ctx, req.ID); err != nil {
 		return nil, fmt.Errorf("failed to delete system: %w", err)
 	}
+	o.reloadUnlinkedMonitors(linked)
 	slog.Info("admin: system deleted", "id", req.ID, "by", callerID)
 	o.audit(ctx, fmt.Sprintf("admin: system %q (number %d) deleted by %s with %d talkgroups and %d units",
 		system.Label, system.SystemID, o.callerName(ctx, callerID), len(tgs), len(units)))

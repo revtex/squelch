@@ -2230,8 +2230,14 @@
     ]
   },
   "replace with a monitor on a removed system": {
-    "result": null,
-    "error": "failed to remove system \"Old\": constraint failed: FOREIGN KEY constraint failed (787)",
+    "result": {
+      "ok": true,
+      "mode": "replace",
+      "created": 12,
+      "updated": 14,
+      "removed": 14,
+      "snapshot": ""
+    },
     "tables": {
       "apiKeys": [
         {
@@ -2242,8 +2248,8 @@
           "disabled": 0,
           "id": 1,
           "ident": {
-            "String": "",
-            "Valid": false
+            "String": "uploader",
+            "Valid": true
           },
           "key": "key-a",
           "last_used_ip": {
@@ -2260,22 +2266,22 @@
             "Valid": false
           },
           "systems_json": {
-            "String": "[1]",
+            "String": "[1,4]",
             "Valid": true
           }
         },
         {
           "call_rate_limit": {
-            "Int64": 0,
-            "Valid": false
+            "Int64": 30,
+            "Valid": true
           },
           "disabled": 0,
-          "id": 2,
+          "id": 3,
           "ident": {
             "String": "",
             "Valid": false
           },
-          "key": "key-b",
+          "key": "key-c",
           "last_used_ip": {
             "String": "",
             "Valid": false
@@ -2290,8 +2296,8 @@
             "Valid": false
           },
           "systems_json": {
-            "String": "",
-            "Valid": false
+            "String": "[]",
+            "Valid": true
           }
         }
       ],
@@ -2326,39 +2332,6 @@
             "Int64": 1,
             "Valid": true
           },
-          "type": "trunk-recorder",
-          "use_polling": 0
-        },
-        {
-          "delay": {
-            "Int64": 0,
-            "Valid": false
-          },
-          "delete_after": 0,
-          "directory": "/rec/b",
-          "disabled": 0,
-          "extension": {
-            "String": "",
-            "Valid": false
-          },
-          "frequency": {
-            "Int64": 0,
-            "Valid": false
-          },
-          "id": 2,
-          "mask": {
-            "String": "",
-            "Valid": false
-          },
-          "order": 0,
-          "system_id": {
-            "Int64": 0,
-            "Valid": false
-          },
-          "talkgroup_id": {
-            "Int64": 0,
-            "Valid": false
-          },
           "type": "sdrtrunk",
           "use_polling": 0
         },
@@ -2368,7 +2341,7 @@
             "Valid": false
           },
           "delete_after": 0,
-          "directory": "/rec/old",
+          "directory": "/rec/c",
           "disabled": 0,
           "extension": {
             "String": "",
@@ -2378,15 +2351,15 @@
             "Int64": 0,
             "Valid": false
           },
-          "id": 3,
+          "id": 4,
           "mask": {
             "String": "",
             "Valid": false
           },
           "order": 0,
           "system_id": {
-            "Int64": 3,
-            "Valid": true
+            "Int64": 0,
+            "Valid": false
           },
           "talkgroup_id": {
             "Int64": 0,
@@ -2398,10 +2371,10 @@
       ],
       "downstreams": [
         {
-          "api_key": "k",
+          "api_key": "new",
           "disabled": 0,
           "id": 1,
-          "label": "https://a.example/",
+          "label": "A",
           "last_at": {
             "Int64": 0,
             "Valid": false
@@ -2415,16 +2388,16 @@
           "last_status": 0,
           "order": 0,
           "systems_json": {
-            "String": "",
-            "Valid": false
+            "String": "[2]",
+            "Valid": true
           },
           "url": "https://a.example/"
         },
         {
-          "api_key": "k",
+          "api_key": "c",
           "disabled": 0,
-          "id": 2,
-          "label": "https://b.example/",
+          "id": 3,
+          "label": "C",
           "last_at": {
             "Int64": 0,
             "Valid": false
@@ -2441,27 +2414,27 @@
             "String": "",
             "Valid": false
           },
-          "url": "https://b.example/"
+          "url": "https://c.example/"
         }
       ],
       "groups": [
         {
-          "id": 1,
-          "label": "Fire"
+          "id": 3,
+          "label": "EMS"
         },
         {
-          "id": 2,
-          "label": "Police"
+          "id": 1,
+          "label": "Fire"
         }
       ],
       "settings": [
         {
           "key": "publicAccess",
-          "value": "true"
+          "value": "false"
         },
         {
           "key": "transcriptionEnabled",
-          "value": "false"
+          "value": "true"
         },
         {
           "key": "transcriptionMinDurationMs",
@@ -2474,22 +2447,7 @@
       ],
       "systems": [
         {
-          "auto_populate_talkgroups": 1,
-          "blacklists_json": {
-            "String": "",
-            "Valid": false
-          },
-          "id": 1,
-          "label": "MARCS",
-          "led": {
-            "String": "",
-            "Valid": false
-          },
-          "order": 0,
-          "system_id": 1
-        },
-        {
-          "auto_populate_talkgroups": 1,
+          "auto_populate_talkgroups": 0,
           "blacklists_json": {
             "String": "",
             "Valid": false
@@ -2504,19 +2462,34 @@
           "system_id": 2
         },
         {
-          "auto_populate_talkgroups": 1,
+          "auto_populate_talkgroups": 0,
           "blacklists_json": {
             "String": "",
             "Valid": false
           },
-          "id": 3,
-          "label": "Old",
+          "id": 4,
+          "label": "New",
+          "led": {
+            "String": "red",
+            "Valid": true
+          },
+          "order": 0,
+          "system_id": 4
+        },
+        {
+          "auto_populate_talkgroups": 0,
+          "blacklists_json": {
+            "String": "",
+            "Valid": false
+          },
+          "id": 1,
+          "label": "MARCS Lake",
           "led": {
             "String": "",
             "Valid": false
           },
-          "order": 0,
-          "system_id": 3
+          "order": 2,
+          "system_id": 1
         }
       ],
       "tags": [
@@ -2525,8 +2498,8 @@
           "label": "Dispatch"
         },
         {
-          "id": 2,
-          "label": "Tac"
+          "id": 3,
+          "label": "Ops"
         }
       ],
       "talkgroups": [
@@ -2541,7 +2514,7 @@
           },
           "id": 1,
           "label": {
-            "String": "LC FD",
+            "String": "LC FD Disp",
             "Valid": true
           },
           "led": {
@@ -2555,7 +2528,7 @@
           "order": 0,
           "system_id": 1,
           "tag_id": {
-            "Int64": 1,
+            "Int64": 3,
             "Valid": true
           },
           "talkgroup_id": 41011
@@ -2566,12 +2539,12 @@
             "Valid": false
           },
           "group_id": {
-            "Int64": 2,
+            "Int64": 3,
             "Valid": true
           },
-          "id": 2,
+          "id": 5,
           "label": {
-            "String": "LCSO",
+            "String": "LC EMS",
             "Valid": true
           },
           "led": {
@@ -2585,10 +2558,10 @@
           "order": 0,
           "system_id": 1,
           "tag_id": {
-            "Int64": 2,
-            "Valid": true
+            "Int64": 0,
+            "Valid": false
           },
-          "talkgroup_id": 41021
+          "talkgroup_id": 41031
         },
         {
           "frequency": {
@@ -2599,33 +2572,59 @@
             "Int64": 0,
             "Valid": false
           },
-          "id": 3,
+          "id": 6,
           "label": {
-            "String": "Old TG",
-            "Valid": true
+            "String": "",
+            "Valid": false
           },
           "led": {
             "String": "",
             "Valid": false
           },
           "name": {
-            "String": "",
-            "Valid": false
+            "String": "New five",
+            "Valid": true
           },
           "order": 0,
-          "system_id": 3,
+          "system_id": 4,
           "tag_id": {
             "Int64": 0,
             "Valid": false
           },
-          "talkgroup_id": 900
+          "talkgroup_id": 5
         }
       ],
       "trInstances": [
         {
-          "base_topic": "trunk-recorder",
-          "broker_url": "tcp://192.0.2.10:1883",
+          "base_topic": "tr",
+          "broker_url": "tcp://192.0.2.11:1883",
           "enabled": 1,
+          "id": 3,
+          "instance_id": "tr-east",
+          "label": "east",
+          "message_topic": {
+            "String": "",
+            "Valid": false
+          },
+          "password_enc": {
+            "String": "",
+            "Valid": false
+          },
+          "qos": 1,
+          "tls_skip_verify": 0,
+          "unit_topic": {
+            "String": "",
+            "Valid": false
+          },
+          "username": {
+            "String": "",
+            "Valid": false
+          }
+        },
+        {
+          "base_topic": "tr",
+          "broker_url": "tcp://192.0.2.10:1883",
+          "enabled": 0,
           "id": 1,
           "instance_id": "tr-north",
           "label": "north",
@@ -2637,41 +2636,15 @@
             "String": "",
             "Valid": false
           },
-          "qos": 1,
+          "qos": 0,
           "tls_skip_verify": 0,
           "unit_topic": {
-            "String": "units",
-            "Valid": true
-          },
-          "username": {
-            "String": "squelch",
-            "Valid": true
-          }
-        },
-        {
-          "base_topic": "trunk-recorder",
-          "broker_url": "tcp://192.0.2.10:1883",
-          "enabled": 1,
-          "id": 2,
-          "instance_id": "tr-south",
-          "label": "south",
-          "message_topic": {
             "String": "",
             "Valid": false
           },
-          "password_enc": {
+          "username": {
             "String": "",
             "Valid": false
-          },
-          "qos": 1,
-          "tls_skip_verify": 0,
-          "unit_topic": {
-            "String": "units",
-            "Valid": true
-          },
-          "username": {
-            "String": "squelch",
-            "Valid": true
           }
         }
       ],
@@ -2679,32 +2652,22 @@
         {
           "id": 1,
           "label": {
-            "String": "",
-            "Valid": false
+            "String": "Engine 1",
+            "Valid": true
           },
           "order": 0,
           "system_id": 1,
           "unit_id": 7001
         },
         {
-          "id": 2,
+          "id": 4,
           "label": {
             "String": "",
             "Valid": false
           },
           "order": 0,
-          "system_id": 1,
-          "unit_id": 7002
-        },
-        {
-          "id": 3,
-          "label": {
-            "String": "",
-            "Valid": false
-          },
-          "order": 0,
-          "system_id": 3,
-          "unit_id": 9001
+          "system_id": 4,
+          "unit_id": 7100
         }
       ],
       "users": [
@@ -2752,7 +2715,7 @@
             "String": "",
             "Valid": false
           },
-          "role": "admin",
+          "role": "listener",
           "seededPassword": true,
           "systems_json": {
             "String": "",
@@ -2765,7 +2728,7 @@
           "username": "bob"
         },
         {
-          "disabled": 0,
+          "disabled": 1,
           "expiration": {
             "Int64": 0,
             "Valid": false
@@ -2780,7 +2743,7 @@
             "String": "",
             "Valid": false
           },
-          "role": "listener",
+          "role": "admin",
           "seededPassword": true,
           "systems_json": {
             "String": "",
@@ -2798,18 +2761,18 @@
             "Int64": 0,
             "Valid": false
           },
-          "id": 4,
+          "id": 5,
           "limit": {
             "Int64": 0,
             "Valid": false
           },
-          "password_need_change": 0,
+          "password_need_change": 1,
           "preferences_json": {
             "String": "",
             "Valid": false
           },
           "role": "listener",
-          "seededPassword": true,
+          "seededPassword": false,
           "systems_json": {
             "String": "",
             "Valid": false
@@ -2818,14 +2781,41 @@
             "String": "",
             "Valid": false
           },
-          "username": "carol"
+          "username": "dave"
         }
       ],
       "webhooks": [
         {
           "disabled": 0,
           "id": 1,
-          "label": "https://hook.example/x",
+          "label": "hook",
+          "last_at": {
+            "Int64": 0,
+            "Valid": false
+          },
+          "last_error": "",
+          "last_ok": 0,
+          "last_ok_at": {
+            "Int64": 0,
+            "Valid": false
+          },
+          "last_status": 0,
+          "order": 0,
+          "secret": {
+            "String": "s",
+            "Valid": true
+          },
+          "systems_json": {
+            "String": "",
+            "Valid": false
+          },
+          "type": "generic",
+          "url": "https://hook.example/x"
+        },
+        {
+          "disabled": 0,
+          "id": 3,
+          "label": "generic twin",
           "last_at": {
             "Int64": 0,
             "Valid": false
@@ -2847,47 +2837,47 @@
             "Valid": false
           },
           "type": "generic",
-          "url": "https://hook.example/x"
-        },
-        {
-          "disabled": 0,
-          "id": 2,
-          "label": "https://discord.example/y",
-          "last_at": {
-            "Int64": 0,
-            "Valid": false
-          },
-          "last_error": "",
-          "last_ok": 0,
-          "last_ok_at": {
-            "Int64": 0,
-            "Valid": false
-          },
-          "last_status": 0,
-          "order": 0,
-          "secret": {
-            "String": "",
-            "Valid": false
-          },
-          "systems_json": {
-            "String": "",
-            "Valid": false
-          },
-          "type": "discord",
           "url": "https://discord.example/y"
         }
       ]
     },
-    "events": null,
+    "events": [
+      "groups.updated",
+      "tags.updated",
+      "systems.updated",
+      "talkgroups.updated",
+      "units.updated",
+      "users.updated",
+      "apikeys.updated",
+      "dirmonitors.updated",
+      "downstreams.updated",
+      "webhooks.updated",
+      "trinstances.updated"
+    ],
     "reloads": {
-      "dirmonitors": 0,
-      "downstreams": 0
+      "dirmonitors": 1,
+      "downstreams": 1
     },
-    "transcriber": null,
-    "whisperAvailable": false,
-    "brokersUpdated": null,
-    "brokersRemoved": null,
-    "audit": []
+    "transcriber": [
+      [
+        true,
+        "",
+        "ggml-base",
+        "",
+        false
+      ]
+    ],
+    "whisperAvailable": true,
+    "brokersUpdated": [
+      3
+    ],
+    "brokersRemoved": [
+      1,
+      2
+    ],
+    "audit": [
+      "admin: configuration restored (replace) by admin: 12 added, 14 updated, 14 removed"
+    ]
   },
   "replace without systems": {
     "result": {

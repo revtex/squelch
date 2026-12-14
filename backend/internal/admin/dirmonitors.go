@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/revtex/squelch/internal/db"
@@ -300,4 +301,31 @@ func (o *Operations) reloadDirMonitors() {
 	if o.Deps.DirMonitorReload != nil {
 		o.Deps.DirMonitorReload.Reload()
 	}
+}
+
+// linkedMonitors is whether a folder monitor points at the System systemID or at one of the
+// Talkgroups talkgroupIDs. Deleting those clears the link (ON DELETE SET NULL), and a
+// running monitor keeps the row it started with, so the monitors reload afterwards. A
+// failed lookup counts as linked: a needless reload is harmless.
+func (o *Operations) linkedMonitors(ctx context.Context, systemID int64, talkgroupIDs []int64) bool {
+	mons, err := o.Queries.ListDirMonitors(ctx)
+	if err != nil {
+		return true
+	}
+	for _, m := range mons {
+		if (m.SystemID.Valid && m.SystemID.Int64 == systemID) || (m.TalkgroupID.Valid && slices.Contains(talkgroupIDs, m.TalkgroupID.Int64)) {
+			return true
+		}
+	}
+	return false
+}
+
+// reloadUnlinkedMonitors restarts the folder monitors and refreshes the admin's monitor list
+// after a delete cleared a monitor's link.
+func (o *Operations) reloadUnlinkedMonitors(linked bool) {
+	if !linked {
+		return
+	}
+	o.reloadDirMonitors()
+	o.broadcastAdminEvent("dirmonitors.updated", nil)
 }

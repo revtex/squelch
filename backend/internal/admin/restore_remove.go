@@ -138,12 +138,9 @@ func (r *restore) pruneAPIKeys(ctx context.Context) (int, error) {
 		}})
 }
 
-// pruneMonitors leaves a monitor linked to a System the file lacks: it goes with that System.
 func (r *restore) pruneMonitors(ctx context.Context) (int, error) {
 	return prune(ctx, pruning[db.Dirmonitor]{table: "dirmonitors", list: r.q.ListDirMonitors,
-		skip: func(m db.Dirmonitor) bool {
-			return r.keep["dirmonitors"][m.ID] || (r.f.Systems != nil && m.SystemID.Valid && !r.keep["systems"][m.SystemID.Int64])
-		},
+		skip: func(m db.Dirmonitor) bool { return r.keep["dirmonitors"][m.ID] },
 		del: func(ctx context.Context, m db.Dirmonitor) error {
 			return wrapRemove(r.q.DeleteDirMonitor(ctx, m.ID), "dirmonitor %q", m.Directory)
 		}})
