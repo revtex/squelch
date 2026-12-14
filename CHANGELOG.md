@@ -54,6 +54,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and stats refetched on every job event, hundreds of them when a batch
   fails together; they now refetch once the burst settles.
 
+### Security
+
+- **Updated Go's networking library to fix six known vulnerabilities.**
+  `golang.org/x/net` goes from v0.58.0 to v0.64.0, which fixes six advisories
+  in code Squelch reaches: GO-2026-6603, GO-2026-6610, GO-2026-6611,
+  GO-2026-6612, GO-2026-6617 and GO-2026-7051. Its sibling libraries
+  (`x/crypto`, `x/sys`, `x/term`, `x/text`, `x/tools`) move up with it.
+
 ## [3.1.0] — 2026-09-29
 
 ### Added
