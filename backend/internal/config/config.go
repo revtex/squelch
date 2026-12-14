@@ -71,16 +71,14 @@ type jsonFileConfig struct {
 // Precedence: CLI flags > environment variables > JSON file > built-in defaults.
 func Load() (*Config, error) {
 	cfg := &Config{}
-	// Determine default RecordingsDir (directory of the running executable).
-	exePath, err := os.Executable()
+	defaultRecordingsDir, err := recordingsDefault()
 	if err != nil {
-		exePath = "."
+		return nil, err
 	}
-	defaultRecordingsDir := filepath.Dir(exePath)
 
 	// Define CLI flags.
-	flag.StringVar(&cfg.Listen, "listen", ":3022", "HTTP listen address")
-	flag.StringVar(&cfg.DBFile, "db-file", "squelch.db", "SQLite database file path")
+	flag.StringVar(&cfg.Listen, "listen", DefaultListen(), "HTTP listen address")
+	flag.StringVar(&cfg.DBFile, "db-file", TestPath("squelch.db", "squelch.db"), "SQLite database file path")
 	flag.StringVar(&cfg.RecordingsDir, "recordings-dir", defaultRecordingsDir, "Directory for call audio recordings")
 	flag.StringVar(&cfg.SSLListen, "ssl-listen", "", "HTTPS listen address")
 	flag.StringVar(&cfg.SSLCert, "ssl-cert", "", "TLS certificate file (PEM)")
@@ -93,7 +91,7 @@ func Load() (*Config, error) {
 	flag.StringVar(&cfg.GeoIPDB, "geoip-db", "", "Path to an IP-to-country MMDB file (DB-IP Country Lite or GeoLite2-Country)")
 	flag.StringVar(&cfg.TrustedAddresses, "trusted-addresses", "", "Comma-separated IPs/CIDRs that can never be blocked (loopback always is)")
 	flag.StringVar(&cfg.TrustedProxies, "trusted-proxies", "", "Comma-separated proxy IPs/CIDRs allowed to set X-Forwarded-For (default: loopback and private ranges; \"none\" to disable)")
-	flag.StringVar(&cfg.ConfigFile, "config", "squelch.json", "Path to JSON config file")
+	flag.StringVar(&cfg.ConfigFile, "config", TestPath("squelch.json", "squelch.json"), "Path to JSON config file")
 	flag.BoolVar(&cfg.ConfigSave, "config-save", false, "Write current flags to JSON config file and exit")
 	flag.BoolVar(&cfg.ShowVersion, "version", false, "Print version and exit")
 	flag.StringVar(&cfg.Service, "service", "", "Service command: install, uninstall, start, stop, restart")
@@ -536,6 +534,8 @@ Environment Variables:
   SQUELCH_TRUSTED_ADDRESSES Equivalent to --trusted-addresses
   SQUELCH_GEOIP_DB        Equivalent to --geoip-db
   SQUELCH_SERVER          Server URL for CLI commands
+  SQUELCH_CONFIG_DIR      Test run: data defaults to this absolute folder, the server
+                          listens on 127.0.0.1:3023, and setup/upgrade/--service refuse
   TZ                          Fallback timezone
 
 Configuration Precedence:

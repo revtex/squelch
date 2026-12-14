@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/revtex/squelch/internal/config"
 	"golang.org/x/term"
 )
 
@@ -92,7 +93,7 @@ func nonFlagArgs() []string {
 // have a non-empty host. On failure the process exits with a clear message so
 // no tainted string ever reaches net/http.
 func resolveServerURL() string {
-	raw := "http://localhost:3022"
+	raw := config.DefaultServerURL()
 	for i, arg := range os.Args[1:] {
 		if arg == "--server" && i+2 < len(os.Args) {
 			raw = os.Args[i+2]
@@ -103,7 +104,7 @@ func resolveServerURL() string {
 			break
 		}
 	}
-	if raw == "http://localhost:3022" {
+	if raw == config.DefaultServerURL() {
 		if v := os.Getenv("SQUELCH_SERVER"); v != "" {
 			raw = v
 		}
@@ -140,9 +141,9 @@ func validateServerURL(raw string) string {
 func tokenPath() string {
 	home, err := os.UserHomeDir()
 	if err != nil {
-		return tokenFileName
+		home = ""
 	}
-	return filepath.Join(home, tokenFileName)
+	return config.TestPath(tokenFileName, filepath.Join(home, tokenFileName))
 }
 
 // loadToken reads the stored JWT from disk.

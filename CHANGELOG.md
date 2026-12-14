@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A test run: set `SQUELCH_CONFIG_DIR` to an absolute folder** and Squelch
+  keeps its database, recordings, config file, Let's Encrypt cache and CLI
+  login inside it, listens on `127.0.0.1:3023` (where the CLI looks too), and
+  refuses `setup`, `upgrade` and `--service`. A test copy can run beside an
+  installed one without touching it.
+
 ### Changed
 
 - **The Docker image now runs as the `appuser` account (UID and GID 1001)

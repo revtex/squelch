@@ -70,6 +70,14 @@ cd frontend && pnpm test src/features/auth/Login.test.tsx
 cd frontend && pnpm test -t "renders empty state"
 ```
 
+To try a change in a running server without touching an installed copy, start
+a test run: everything it writes goes into the folder you name, it listens on
+`127.0.0.1:3023`, and it refuses to install or control the service.
+
+```bash
+make build && SQUELCH_CONFIG_DIR=/tmp/squelch-test ./build/squelch
+```
+
 A faster check than the full suite while iterating:
 
 ```bash

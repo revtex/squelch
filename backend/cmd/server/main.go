@@ -72,7 +72,7 @@ var (
 )
 
 func main() {
-	handleLocalSetupCommands()
+	handleStartCommands()
 
 	cfg, err := config.Load()
 	if err != nil {
@@ -129,6 +129,16 @@ func main() {
 		slog.Error("service run failed", "error", err)
 		os.Exit(1)
 	}
+}
+
+// handleStartCommands refuses system changes in a test run (SQUELCH_CONFIG_DIR), then runs
+// the local commands that finish before the server starts.
+func handleStartCommands() {
+	if err := config.RefuseInTestRun(os.Args[1:]); err != nil {
+		fmt.Fprintln(os.Stderr, "squelch:", err)
+		os.Exit(2)
+	}
+	handleLocalSetupCommands()
 }
 
 func handleLocalSetupCommands() {
@@ -1209,7 +1219,7 @@ func (p *program) startAutoCertServer(cfg *config.Config, handler http.Handler, 
 	m := &autocert.Manager{
 		Prompt:     autocert.AcceptTOS,
 		HostPolicy: autocert.HostWhitelist(cfg.SSLAutoCert),
-		Cache:      autocert.DirCache("autocert-cache"),
+		Cache:      autocert.DirCache(config.TestPath("autocert-cache", "autocert-cache")),
 	}
 
 	// Augment the HTTP listener to handle ACME HTTP-01 challenges.

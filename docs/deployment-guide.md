@@ -978,6 +978,7 @@ A couple of toggles don't have matching CLI flags or JSON fields — they only e
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | `SQUELCH_BLOCK_INTERNAL_HTTP` | When set to `1`, `true`, or `yes`, Squelch refuses outbound HTTP (transcription, downstream push) to private-network, loopback, link-local, and multicast addresses. Off by default so whisper and LAN scanners still work. | unset   |
 | `SQUELCH_JWT_SECRET`          | Lets you supply the login-session signing key yourself instead of having Squelch auto-generate one. See [Externalizing the Login Signing Key](#externalizing-the-login-signing-key) below.                                  | unset   |
+| `SQUELCH_CONFIG_DIR`          | Makes a **test run**. Set it to an absolute folder: the database, recordings, JSON config, Let's Encrypt cache and CLI login token default to that folder (created if missing), the server listens on `127.0.0.1:3023` and the CLI talks to it there, and `setup`, `upgrade` and `--service` refuse to run. An empty or relative value is ignored. Paths you set explicitly still win. | unset   |
 
 #### JSON Config File
 
