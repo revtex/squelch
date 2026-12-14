@@ -36,6 +36,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **An uploaded call sent without a duration now gets its length in
+  milliseconds.** Squelch measured the recording in whole seconds and stored
+  that in a field kept in milliseconds, so such calls showed as a few
+  milliseconds long and, with a minimum transcription length set, were never
+  transcribed. Calls already stored this way keep their old value.
 - **Folder-monitor calls carry the same details as uploaded ones.** From a
   Trunk Recorder sidecar, a call now gets the talker alias (the first tag in
   its sources list), error and spike counts (summed over its frequencies) and,

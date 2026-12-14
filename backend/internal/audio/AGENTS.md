@@ -8,7 +8,7 @@ Everything done to a Call's audio after it arrives: storing the recording, conve
 
 - `processor.go`: `Processor` (`Store` for multipart uploads; `StoreFile` and `StoreReader` for folder-monitor files); `convertStored`, which runs the conversion and keeps the right file; `createUniqueFile`.
 - `worker.go`: `ConversionMode` (the `audioConversion` setting, 0–3); `EncodingPreset` (the `audioEncodingPreset` setting) and its helpers (`IsValidEncodingPreset`, `ParseEncodingPreset`, `OutputExt`, `OutputMIME`); `WorkerPool`; `ffmpegArgs`; and the startup probes `CheckFFmpeg` and `CheckLibFDKAAC`.
-- `probe.go`: `ProbeDuration`, which uses ffprobe and returns 0 when it can't tell.
+- `probe.go`: `ProbeDurationMs`, which uses ffprobe and returns the length in milliseconds (the unit a Call stores), or 0 when it can't tell. `probe_internal_test.go` tests it.
 - `duplicate.go`: `IsDuplicate`.
 - `pruner.go`: `PruneLoop`, an hourly loop that deletes Calls older than the `pruneDays` setting together with their files.
 - `transcriber.go`: `TranscriberPool`, the go-whisper HTTP client (`/api/whisper/transcribe`, `/api/whisper/model`) with retries on transient errors; the job and result types; `sidecarUnreachable` and `isTransientError`.

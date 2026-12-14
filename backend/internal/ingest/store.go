@@ -53,7 +53,7 @@ func (r *run) store(ctx context.Context) error {
 		r.audioType = audio.OutputMIME(preset)
 	}
 	if !r.call.Duration.Valid {
-		if d := audio.ProbeDuration(ctx, r.absPath()); d > 0 {
+		if d := audio.ProbeDurationMs(ctx, r.absPath()); d > 0 {
 			r.call.Duration.Int64, r.call.Duration.Valid = d, true
 		}
 	}
