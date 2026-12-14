@@ -104,7 +104,7 @@ When the user requests a durable behavior change, record it here or in the relev
 | Path | What it covers |
 | --- | --- |
 | [backend/AGENTS.md](backend/AGENTS.md) | The Go module: the server, its tools, migrations, SQL and every internal package |
-| [frontend/AGENTS.md](frontend/AGENTS.md) | The React front end: tooling, the service worker and `src/` |
+| [frontend/AGENTS.md](frontend/AGENTS.md) | The React front end: tooling, the HTML shell and manifest, and `src/` |
 | [scripts/AGENTS.md](scripts/AGENTS.md) | The standard's checks (`check.sh`, the per-edit hook) and Squelch's check parts |
 | [docs/AGENTS.md](docs/AGENTS.md) | User guides, architecture, features, ADRs, research and the standard |
 | [.github/AGENTS.md](.github/AGENTS.md) | Conventions, layout, workflows, rulesets and the PR template |

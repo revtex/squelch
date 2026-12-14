@@ -25,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Default groups and tags you delete stay deleted.** Squelch put back every
+  missing default group and tag each time it started. It now adds them once,
+  to a new database, and an upgraded install keeps what you removed.
 - **Turning on the encryption key no longer erases Downstream labels.** When
   Squelch encrypted the stored Downstream API keys at start-up, it also blanked
   each Downstream's label.
@@ -95,6 +98,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **An admin config load no longer returns a stored secret.** The settings
+  page received the Web Push private key, decrypted. Squelch has no push
+  notifications, so the two unused Web Push key settings are removed
+  (migration 034), and secret settings are now write-only.
 - **Webhook secrets are covered by the start-up secrets checks.** A webhook
   secret saved before the encryption key was set is now encrypted at the next
   start, and one that won't decrypt under the configured key stops the server

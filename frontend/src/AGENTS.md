@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The React single-page app, which is the `web` component in `docs/architecture.md` together with `frontend/sw.ts`. This doc covers the entry point, styles, store, shared RTK Query `api`, the `shared/` layer, type barrels, fonts, and the two small features `setup/` and `shared-call/`. The admin, scanner and auth features each have their own doc.
+The React single-page app, which is the `web` component in `docs/architecture.md`. This doc covers the entry point, styles, store, shared RTK Query `api`, the `shared/` layer, type barrels, fonts, and the two small features `setup/` and `shared-call/`. The admin, scanner and auth features each have their own doc.
 
 ## Ownership
 

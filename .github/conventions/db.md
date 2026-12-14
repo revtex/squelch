@@ -30,7 +30,7 @@ backend/
     001_create_users.sql          ← sequential, append-only once released
     002_create_app_state.sql
     ... (one table or feature per file)
-    033_drop_transcriptions_text_index.sql
+    035_mark_default_labels_seeded.sql
   sqlc/
     sqlc.yaml                     ← sqlc v2 config (engine, paths, overrides)
     schema/
@@ -122,7 +122,7 @@ Indexes are added inside the originating migration. Do not add an index speculat
 
 ## Migration Workflow
 
-1. Pick the next sequential number: `NNN_short_snake_case_description.sql` (e.g., `034_add_call_retention_days.sql`). Only use the next integer — no re-use, no gaps.
+1. Pick the next sequential number: `NNN_short_snake_case_description.sql` (e.g., `036_add_call_retention_days.sql`). Only use the next integer — no re-use, no gaps.
 2. Write idempotent SQL:
    - `CREATE TABLE IF NOT EXISTS ...`
    - `CREATE INDEX IF NOT EXISTS ...`
@@ -165,7 +165,7 @@ Indexes are added inside the originating migration. Do not add an index speculat
 
 ## Encryption-at-Rest
 
-- Covered fields: `downstreams.api_key`, `webhooks.secret`, `tr_instances.password_enc`, `settings['vapidPrivateKey']`, `settings['jwtSecret']`, any future secret-bearing column
+- Covered fields: `downstreams.api_key`, `webhooks.secret`, `tr_instances.password_enc`, `settings['jwtSecret']`, any future secret-bearing column
 - Storage format: `enc::<base64(nonce||ciphertext||tag)>` — the `enc::` prefix is how the app recognizes encrypted values
 - The DB schema does not need to be aware — columns are plain `TEXT`. The app layer encrypts on write and decrypts on read
 - When adding a new secret-bearing column, ensure:

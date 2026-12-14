@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/revtex/squelch/internal/admin"
 	"github.com/revtex/squelch/internal/auth"
 	"github.com/revtex/squelch/internal/db"
 )
@@ -207,6 +208,11 @@ func TestMigrateSecretsKeepsDownstreamLabel(t *testing.T) {
 func TestMigrateSecretsEncryptsEverySensitiveSetting(t *testing.T) {
 	sqlDB, q := secretsTestDB(t)
 	ctx := context.Background()
+	// A second sensitive setting, sorting after jwtSecret, exists only here.
+	const later = "zzTestSecret"
+	admin.SensitiveSettingKeys[later] = true
+	t.Cleanup(func() { delete(admin.SensitiveSettingKeys, later) })
+
 	// An already-encrypted setting first must not stop the rest being sealed.
 	enc, err := auth.EncryptString("a", testEncKey)
 	if err != nil {
@@ -215,18 +221,18 @@ func TestMigrateSecretsEncryptsEverySensitiveSetting(t *testing.T) {
 	if err := q.UpsertSetting(ctx, db.UpsertSettingParams{Key: "jwtSecret", Value: enc}); err != nil {
 		t.Fatal(err)
 	}
-	if err := q.UpsertSetting(ctx, db.UpsertSettingParams{Key: "vapidPrivateKey", Value: "plain"}); err != nil {
+	if err := q.UpsertSetting(ctx, db.UpsertSettingParams{Key: later, Value: "plain"}); err != nil {
 		t.Fatal(err)
 	}
 
 	if err := migrateSecrets(ctx, q, sqlDB, testEncKey); err != nil {
 		t.Fatalf("migrateSecrets: %v", err)
 	}
-	row, err := q.GetSetting(ctx, "vapidPrivateKey")
+	row, err := q.GetSetting(ctx, later)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !auth.IsEncrypted(row.Value) {
-		t.Errorf("vapidPrivateKey left in plaintext: %q", row.Value)
+		t.Errorf("%s left in plaintext: %q", later, row.Value)
 	}
 }

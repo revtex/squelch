@@ -1,14 +1,24 @@
-// Package seed inserts default rows. It runs on every start: all inserts are
-// idempotent (INSERT OR IGNORE) and run inside a single transaction, so a new
-// default reaches existing installs, and a missing default row is put back.
+// Package seed inserts default rows. It runs on every start, inside one
+// transaction, with idempotent inserts (INSERT OR IGNORE):
+//
+//   - default settings, every time, so a setting added in a new version
+//     reaches existing installs;
+//   - default groups and tags, once per database, recorded by the
+//     LabelsSeededKey setting, so a default an admin deletes stays deleted.
 package seed
 
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"log/slog"
 )
+
+// LabelsSeededKey is the server-only setting that records that the default
+// groups and tags were inserted. Migration 035 sets it on databases that
+// were in use before it existed.
+const LabelsSeededKey = "defaultLabelsSeeded"
 
 // Seed inserts default application data if it does not already exist.
 // It is safe to call on every startup.
@@ -17,38 +27,47 @@ func Seed(ctx context.Context, db *sql.DB) error {
 	if err != nil {
 		return fmt.Errorf("begin seed transaction: %w", err)
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }()
 
-	var seeded bool
-	if ok, err := seedAppState(ctx, tx); err != nil {
-		return err
-	} else if ok {
-		seeded = true
+	seeded := false
+	for _, step := range []func(context.Context, *sql.Tx) (bool, error){seedAppState, seedSettings, seedLabels} {
+		ok, err := step(ctx, tx)
+		if err != nil {
+			return err
+		}
+		seeded = seeded || ok
 	}
-	if ok, err := seedSettings(ctx, tx); err != nil {
-		return err
-	} else if ok {
-		seeded = true
-	}
-	if ok, err := seedGroups(ctx, tx); err != nil {
-		return err
-	} else if ok {
-		seeded = true
-	}
-	if ok, err := seedTags(ctx, tx); err != nil {
-		return err
-	} else if ok {
-		seeded = true
-	}
-
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("commit seed transaction: %w", err)
 	}
-
 	if seeded {
 		slog.Info("database seeded with defaults")
 	}
 	return nil
+}
+
+// seedLabels inserts the default groups and tags the first time only.
+func seedLabels(ctx context.Context, tx *sql.Tx) (bool, error) {
+	var done string
+	err := tx.QueryRowContext(ctx, `SELECT value FROM settings WHERE key = ?`, LabelsSeededKey).Scan(&done)
+	if err == nil {
+		return false, nil
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return false, fmt.Errorf("read %s: %w", LabelsSeededKey, err)
+	}
+	groups, err := seedGroups(ctx, tx)
+	if err != nil {
+		return false, err
+	}
+	tags, err := seedTags(ctx, tx)
+	if err != nil {
+		return false, err
+	}
+	if _, err := tx.ExecContext(ctx, `INSERT INTO settings (key, value) VALUES (?, 'true')`, LabelsSeededKey); err != nil {
+		return false, fmt.Errorf("record %s: %w", LabelsSeededKey, err)
+	}
+	return groups || tags, nil
 }
 
 func seedAppState(ctx context.Context, tx *sql.Tx) (bool, error) {
@@ -90,8 +109,6 @@ func seedSettings(ctx context.Context, tx *sql.Tx) (bool, error) {
 		{"transcriptionMinDurationMs", "0"},
 		{"branding", ""},
 		{"email", ""},
-		{"vapidPublicKey", ""},
-		{"vapidPrivateKey", ""},
 		{"trMqttEnabled", "false"},
 	}
 

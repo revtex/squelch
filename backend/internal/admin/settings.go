@@ -27,16 +27,10 @@ func (o *Operations) ConfigGet(ctx context.Context, _ json.RawMessage, _ int64) 
 
 	settingsList := make([]map[string]string, 0, len(settings))
 	for _, s := range settings {
-		if serverOnlySettingKeys[s.Key] {
+		if serverOnlySettingKeys[s.Key] || SensitiveSettingKeys[s.Key] {
 			continue
 		}
-		val := s.Value
-		if SensitiveSettingKeys[s.Key] && o.Deps.EncryptionKey != "" {
-			if plain, err := auth.DecryptString(val, o.Deps.EncryptionKey); err == nil {
-				val = plain
-			}
-		}
-		settingsList = append(settingsList, map[string]string{"key": s.Key, "value": val})
+		settingsList = append(settingsList, map[string]string{"key": s.Key, "value": s.Value})
 	}
 
 	trusted := []string{}
@@ -303,7 +297,7 @@ func (o *Operations) ConfigUpdate(ctx context.Context, params json.RawMessage, c
 	o.enforcePublicAccess(ctx)
 
 	// Broadcast updated config to all WS clients using the safe,
-	// curated CFG builder (excludes secrets like VAPID keys).
+	// curated CFG builder (excludes every secret).
 	o.broadcastCFG(ctx)
 
 	o.broadcastAdminEvent("config.updated", nil)

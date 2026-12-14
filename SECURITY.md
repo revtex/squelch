@@ -96,8 +96,8 @@ Stated so you know what to test against, not as a claim of completeness.
   revokes the whole family.
 - **Recorder API keys** are stored hashed, not recoverable from the database,
   and shown in full only once when created.
-- **Secrets at rest** — the login signing key, the web push key, downstream API
-  keys, and the Trunk Recorder broker password — can be encrypted with
+- **Secrets at rest** — the login signing key, downstream API keys, webhook
+  secrets, and the Trunk Recorder broker password — can be encrypted with
   AES-256-GCM using a key supplied only by flag, file, or environment variable,
   never written into the config file. See
   [Keeping Secrets Safe](docs/deployment-guide.md#keeping-secrets-safe) and

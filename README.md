@@ -164,7 +164,8 @@ the upload API compatible on purpose:
 
 - `/api/call-upload` and `/api/trunk-recorder-call-upload` accept the same
   multipart fields.
-- API keys work the same way (`X-API-Key` header or `?key=` query parameter).
+- API keys work the same way (`X-API-Key` header, `?key=` query parameter or
+  `key` form field).
 - SDRTrunk's key-verification probe and the recorder-facing error messages match,
   so recorder-side logs stay readable.
 - **Your existing recorder config works with only a URL change.**

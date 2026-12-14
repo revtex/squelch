@@ -25,7 +25,7 @@ shared rules and [PROJECT_LAYOUT.md](../PROJECT_LAYOUT.md) for structure.
 - React Router DOM 7 for client-side routing
 - `@tanstack/react-virtual` for virtual scrolling in the Listener's Search list
 - `lucide-react` for icons (stroke-based, tree-shakeable — never ship the full icon pack)
-- Service Worker (`frontend/sw.ts`) for PWA app-shell caching — nothing builds, registers, type-checks or lints it yet
+- A web app manifest (`public/manifest.json`) for home-screen install; there is no service worker
 - Vitest + React Testing Library + `@testing-library/user-event` + jsdom for unit tests
 - Prettier formats every file (`pnpm format`, checked by `pnpm format:check` and `make lint`); settings in `.prettierrc.json`, printWidth 100
 - ESLint 10 with `typescript-eslint`, `react-hooks`, `react-refresh` plugins; `--max-warnings 0` is the bar
@@ -107,7 +107,6 @@ shared rules and [PROJECT_LAYOUT.md](../PROJECT_LAYOUT.md) for structure.
 ```
 frontend/
   index.html                        ← Vite entry; PWA manifest link
-  sw.ts                             ← Service Worker (app-shell cache; not built or registered)
   vite.config.ts                    ← Vite config (@/ alias, dev proxy, Vitest settings)
   eslint.config.js                  ← flat ESLint config, including the feature import boundaries
   public/
@@ -195,7 +194,6 @@ Before reporting a task done, run the validation loop from `frontend/`:
 - Shareable links: share button creates a token via RTK Query and copies `/call/<token>` URL; `SharedCall.tsx` renders a minimal public player for the token
 - Transcripts: `TranscriptPanel.tsx` shows the transcript inside the display; `call.transcript` WS frame updates live; search panel supports transcript text search
 - The Listener's `SearchPanel` uses `@tanstack/react-virtual` for its list; admin lists page through `_shell/DataTable`
-- `sw.ts` caches the app shell (`/`, `/index.html`, then other static requests cache-first), fetches `/api` network-first without writing it to the cache, and passes Call audio straight through; it is not yet built or registered. It never caches authenticated API responses
 - PWA manifest enables mobile home screen install with standalone display mode
 - Navigation guard (`useNavigationGuard` / `NavigationGuardProvider` in `_shell/useNavigationGuard.tsx`) warns admins before leaving a panel with unsaved form state
 
@@ -207,5 +205,5 @@ Before reporting a task done, run the validation loop from `frontend/`:
 - Asked to add a raw `fetch` call outside `src/app/api.ts` → refuse, add an RTK Query endpoint
 - Asked to hand-roll a DaisyUI-equivalent component → refuse, use the existing DaisyUI class
 - Asked to add a CSS file for a one-off style → refuse, use Tailwind utilities
-- Asked to cache authenticated API responses in the Service Worker → refuse, SW only caches app shell
+- Asked to add a service worker that caches authenticated API responses → refuse; a service worker may cache only the app shell
 - Asked to add a heavy dependency for functionality that already exists in stdlib React, Redux Toolkit, or the existing deps → push back

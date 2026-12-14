@@ -27,15 +27,14 @@ This reviewer covers the whole application. Sections below map to subsystems:
 5. **WebSocket hub** — listener/admin WS, compression, broadcast, backpressure
 6. **Directory monitor** — fsnotify, per-recorder parsers, auto-ingest
 7. **Downstream & webhooks** — fan-out, retries, SSRF, HMAC signing
-8. **Push notifications** — VAPID, subscription lifecycle, webpush-go
-9. **Database & migrations** — sqlc discipline, indexes, migrations, encryption-at-rest
-10. **Configuration & secrets** — CLI/env/JSON-file precedence, encryption key handling, import/export
-11. **Concurrency & resources** — goroutine lifecycle, locking, file handles, DB connections
-12. **Observability** — slog structured logs, request IDs, error paths, log hygiene
-13. **API/HTTP layer** — Gin handlers, middleware order, CORS, timeouts, content-type discipline
-14. **Frontend (React/TS)** — XSS, storage of secrets, strict TS, service worker, PWA
-15. **Build, deploy, runtime** — Dockerfile, embedded assets, systemd service, graceful shutdown
-16. **Testing posture** — coverage of critical paths (see `.github/conventions/testing.md` for depth)
+8. **Database & migrations** — sqlc discipline, indexes, migrations, encryption-at-rest
+9. **Configuration & secrets** — CLI/env/JSON-file precedence, encryption key handling, import/export
+10. **Concurrency & resources** — goroutine lifecycle, locking, file handles, DB connections
+11. **Observability** — slog structured logs, request IDs, error paths, log hygiene
+12. **API/HTTP layer** — Gin handlers, middleware order, CORS, timeouts, content-type discipline
+13. **Frontend (React/TS)** — XSS, storage of secrets, strict TS
+14. **Build, deploy, runtime** — Dockerfile, embedded assets, systemd service, graceful shutdown
+15. **Testing posture** — coverage of critical paths (see `.github/conventions/testing.md` for depth)
 
 ## Security Checklist (OWASP Top 10)
 
@@ -64,8 +63,8 @@ This reviewer covers the whole application. Sections below map to subsystems:
 - [ ] JWT tokens have a finite expiry (`exp` claim set) and include `jti`, `userId`, `username`, `role`
 - [ ] API keys are stored hashed (never plaintext) and compared in constant time
 - [ ] Refresh tokens stored as SHA-256 hashes — plaintext never persisted
-- [ ] No sensitive data (tokens, passwords, API keys, VAPID private key) in logs or error responses
-- [ ] Secrets at rest (downstream API keys, VAPID private key, webhook secrets) encrypted with AES-256-GCM (`enc::` prefix) when encryption key is configured
+- [ ] No sensitive data (tokens, passwords, API keys, decrypted secrets) in logs or error responses
+- [ ] Secrets at rest (sensitive settings, downstream API keys, webhook secrets, Trunk Recorder broker passwords) encrypted with AES-256-GCM (`enc::` prefix) when encryption key is configured
 - [ ] Encryption key derivation uses HKDF-SHA256 with a fixed salt and info string — no weak KDF
 - [ ] Startup migration auto-encrypts plaintext secrets or fails fast on missing/wrong key
 - [ ] Config import validates that encrypted values can be decrypted with the current key before applying
@@ -136,7 +135,6 @@ This reviewer covers the whole application. Sections below map to subsystems:
 - [ ] WebSocket auth failures are logged (with reason, without the attempted credential)
 - [ ] Downstream push success/failure logged to `logs` table
 - [ ] Webhook delivery attempts (success and failure with status code) are logged
-- [ ] Push notification delivery failures and auto-removed expired subscriptions are logged
 - [ ] Rate limit hits are logged (per IP, per API key)
 - [ ] Setup completion, password changes, API key creation/revocation are logged as audit events
 - [ ] Log entries include request ID for correlation
@@ -145,7 +143,6 @@ This reviewer covers the whole application. Sections below map to subsystems:
 
 - [ ] Downstream HTTP client disables redirect following
 - [ ] Webhook HTTP client disables redirect following
-- [ ] Push notification endpoint URLs from subscriptions are validated — no file://, no localhost unless explicitly configured
 - [ ] go-whisper sidecar URL is operator-configured only, not user-controllable
 - [ ] Any future user-supplied URL (OAuth callback, remote config fetch) must be validated against an allowlist or at minimum reject private IP ranges
 
@@ -200,13 +197,6 @@ This reviewer covers the whole application. Sections below map to subsystems:
 - [ ] System/talkgroup grant filter evaluated before each push — changes via admin take effect on Reload
 - [ ] HMAC-SHA256 signing uses the webhook secret; signature header format documented
 - [ ] Webhook payload schema is versioned or at minimum consistent
-
-## Push Notifications
-
-- [ ] VAPID keys stored encrypted at rest
-- [ ] Expired or invalid push subscriptions are deleted from DB after delivery failure
-- [ ] Push payload size fits within webpush-go limits (4 KB typical)
-- [ ] Subscription matching honors talkgroup filters
 
 ## Database & Migrations
 

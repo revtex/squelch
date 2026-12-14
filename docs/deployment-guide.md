@@ -702,9 +702,9 @@ Here's the short list of what changes when encryption is on. Everything else (sy
 | Value | Where it lives | What it's used for |
 | --- | --- | --- |
 | Login signing key | `settings` table (`jwtSecret`) | Signs your login sessions and API tokens |
-| Web push key | `settings` table (`vapidPrivateKey`) | Signs browser push notifications |
 | Downstream API keys | `downstreams` table (`api_key`) | Lets Squelch forward calls to another scanner server |
 | Trunk Recorder broker password | `tr_instances` table (`password_enc`) | Authenticates to your MQTT broker |
+| Webhook secrets | `webhooks` table (`secret`) | Signs the calls Squelch posts to your webhooks |
 
 Encrypted entries are prefixed with `enc::` in the database, so if you're poking around in SQLite you can tell which rows are encrypted at a glance.
 
@@ -1103,7 +1103,7 @@ environment:
 When set:
 
 - Squelch uses this value and never reads or writes the database's `jwtSecret` setting.
-- Encryption at rest still protects everything else in the table above — the web push key, downstream API keys, and Trunk Recorder broker passwords. You're just managing the session key yourself.
+- Encryption at rest still protects everything else in the table above — downstream API keys, webhook secrets, and Trunk Recorder broker passwords. You're just managing the session key yourself.
 - Rotating the secret means changing the variable and restarting — existing sessions are invalidated and everyone logs in again.
 
 For most setups you don't need this — the default (stored in the DB, encrypted if you set an encryption key) works fine.

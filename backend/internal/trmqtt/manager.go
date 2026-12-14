@@ -53,7 +53,7 @@ type Manager struct {
 const touchInterval = 30 * time.Second
 
 // NewManager constructs a Manager. encryptionKey is the same passphrase used
-// by other AES-256-GCM encrypted columns (downstreams API keys, VAPID, etc.).
+// by other AES-256-GCM encrypted columns (downstream API keys, webhook secrets, etc.).
 func NewManager(queries Querier, encryptionKey string, enricher Enricher) *Manager {
 	if enricher == nil {
 		enricher = noopEnricher{}

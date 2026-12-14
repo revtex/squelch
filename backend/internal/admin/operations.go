@@ -22,6 +22,7 @@ import (
 	"github.com/revtex/squelch/internal/geoip"
 	"github.com/revtex/squelch/internal/ipblock"
 	"github.com/revtex/squelch/internal/middleware"
+	"github.com/revtex/squelch/internal/seed"
 )
 
 // ── Public helper types ──
@@ -277,11 +278,11 @@ var validRoles = map[string]bool{
 	auth.RoleListener: true,
 }
 
-// SensitiveSettingKeys are settings whose values are encrypted at rest.
-// Exported because cmd/server/main.go consults it during secret migration.
+// SensitiveSettingKeys are settings whose values are encrypted at rest. They
+// are write-only: ConfigGet never returns them, encrypted or not. Exported
+// because cmd/server/secrets.go consults it during secret migration.
 var SensitiveSettingKeys = map[string]bool{
-	"vapidPrivateKey": true,
-	"jwtSecret":       true,
+	"jwtSecret": true,
 }
 
 // serverOnlySettingKeys are settings the server reads but never hands to a
@@ -290,6 +291,7 @@ var SensitiveSettingKeys = map[string]bool{
 var serverOnlySettingKeys = map[string]bool{
 	auth.JWTSecretKeyName: true,
 	configBackupLastAtKey: true,
+	seed.LabelsSeededKey:  true,
 }
 
 // allowedSettingKeys lists the settings an admin may write; this map is the
@@ -324,8 +326,6 @@ var allowedSettingKeys = map[string]bool{
 	"transcriptionModel":          true,
 	"transcriptionUrl":            true,
 	"trMqttEnabled":               true,
-	"vapidPrivateKey":             true,
-	"vapidPublicKey":              true,
 }
 
 // AllowedSettingKeys reports whether a settings key is allowed to be mutated

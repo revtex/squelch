@@ -80,7 +80,7 @@ Full layout, package boundaries, file-split heuristics, and naming rules live in
 ## Security Rules (OWASP Top 10 — always enforce)
 
 1. All admin routes require valid JWT with admin role
-2. Call upload routes require valid API key (`X-API-Key` header or `?key=` query)
+2. Call upload routes require a valid API key: `Authorization: Bearer <key>` on `/api/v1`; on the deprecated legacy `/api` routes, for rdio-scanner compatibility, the `X-API-Key` header, the `?key=` query or the multipart `key` field
 3. No SQL string concatenation — sqlc only
 4. bcrypt cost ≥ 12 for passwords
 5. No secrets (tokens, passwords, API keys, decrypted `enc::` values) in logs or error responses
@@ -89,11 +89,11 @@ Full layout, package boundaries, file-split heuristics, and naming rules live in
 8. Role-based access: listener JWT cannot access admin endpoints (403)
 9. Public access mode (`publicAccess` setting) allows unauthenticated scanner listening; admin routes are never public
 10. Webhook secrets use HMAC-SHA256 for payload signing
-11. VAPID keys stored encrypted in settings table; push subscriptions validated before delivery
-12. Secrets at rest (downstream API keys, VAPID private key, webhook secrets) encrypted with AES-256-GCM using the `enc::` prefix; startup fails fast on missing/wrong encryption key
+11. Sensitive settings (`admin.SensitiveSettingKeys`) are write-only: no read path returns them to any client, admin included
+12. Secrets at rest (sensitive settings, downstream API keys, webhook secrets, Trunk Recorder broker passwords) encrypted with AES-256-GCM using the `enc::` prefix; startup fails fast on missing/wrong encryption key
 13. Refresh tokens stored as SHA-256 hashes with family rotation; reuse revokes the entire family; delivered in httpOnly/Secure/SameSite=Lax cookies
-14. All outbound HTTP (downstream, webhooks, push) uses `safehttp.Client` — redirects disabled, timeouts enforced, response body capped. Private-address blocking is opt-in via `SQUELCH_BLOCK_INTERNAL_HTTP=1` (default allows LAN/loopback because Squelch is a self-hosted homelab tool)
-15. Max 20 concurrent JWT tokens per user (`auth.MaxRefreshFamilies`); 3-strike lockout (10 min) on login; hourly cleanup goroutine for expired refresh tokens
+14. All outbound HTTP from the server (downstreams, webhooks, go-whisper) uses `safehttp.Client` — redirects disabled, timeouts enforced (a client timeout, or a context deadline on each call) — and every caller caps the response body it reads (`io.LimitReader`). Private-address blocking is opt-in via `SQUELCH_BLOCK_INTERNAL_HTTP=1` (default allows LAN/loopback because Squelch is a self-hosted homelab tool). The remote CLI (`internal/cli`) is exempt: it is the operator's own client for their own server, often on loopback, so it uses a plain client with a 30-second timeout
+15. Max 20 concurrent JWT tokens per user (`auth.MaxRefreshFamilies`); login lockout after 3 failures for 10 minutes by default, which an admin may set to 1–20 failures (`loginMaxFailures`) and 1–1440 minutes (`loginLockoutMinutes`); hourly cleanup goroutine for expired refresh tokens
 
 ## Tooling Conventions
 

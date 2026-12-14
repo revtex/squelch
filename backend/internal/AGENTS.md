@@ -19,10 +19,10 @@ Every package the three programs use; nothing outside the module can import them
 - `ipblock/guard.go`: `Check`, which turns what an admin typed into a block or a `GuardError`: not an address, host bits set, wider than the minimum prefix, loopback, or overlapping a trusted address.
 - `logging/logging.go`: the slog set-up. A tee handler writes to stdout (text in development, JSON otherwise), the log file beside the database, and a 10,000-entry ring buffer that the admin's log page queries (`QueryEntries`, `CountEntries`). `LoadHistoricalLogs` refills the buffer from the file at start-up, and `SetLevel` changes the level while running.
 - `safehttp/safehttp.go`: `Client(timeout)`, the outbound HTTP client: redirects not followed, timeouts always set, and with `SQUELCH_BLOCK_INTERNAL_HTTP=1` private, loopback, link-local, multicast and unspecified targets refused at dial time (so DNS rebinding can't get past it). It does not cap response bodies; callers do.
-- `seed/seed.go`: `Seed`, which inserts the default `app_state` row, settings, groups and tags with `INSERT OR IGNORE`, in one transaction, on every start.
+- `seed/seed.go`: `Seed`, run on every start in one transaction with `INSERT OR IGNORE`: the `app_state` row and the default settings every time, the default groups and tags only until `LabelsSeededKey` is recorded. `seed/seed_test.go`: a new database is filled, a deleted default group stays deleted, a missing setting is added, and migration 035 protects an existing install.
 - `static/static.go`: `DistFS`, the built frontend embedded with `//go:embed all:dist`. `static/dist/` holds only `.gitkeep` in git; the root `make build` copies `frontend/dist` into it.
 - `webhook/sender.go`: `Service`, which sends each accepted Call to every active Webhook whose filter matches it: Squelch's JSON payload signed with `X-Squelch-Signature` (HMAC-SHA256, `Sign`) when a secret is set, or a Discord embed. Up to 3 attempts, through `safehttp.Client`. Also `Payload`, `SamplePayload`, `Test`, `Stats`.
-- `*_test.go` beside each file: that package's tests. `cli`, `seed` and `static` have none; `logging` has one.
+- `*_test.go` beside each file: that package's tests. `cli` and `static` have none; `logging` has one.
 - The other folders here have their own AGENTS.md (Child DOX Index).
 
 ## Local Contracts
@@ -33,7 +33,7 @@ Every package the three programs use; nothing outside the module can import them
 - Webhook payloads are signed with HMAC-SHA256 (Security Rule 10). `downstream` sends only audio inside the recordings folder (`filepath.Rel` check, Security Rule 6).
 - The encryption key comes from a flag, a key file or the environment, never the JSON config file. `SaveJSON` leaves it out, and `ValidateJSONFile` refuses a file that has it.
 - Trusted addresses and trusted proxies are server configuration (`config`), not database rows, so an admin account can't change them (docs/adr/0008). Country lookup reads a local file only and sends no address anywhere (docs/adr/0009).
-- `seed` uses `INSERT OR IGNORE` on every start: it never changes an existing row, but it puts back any default setting, group or tag that is missing.
+- `seed` never changes an existing row. It puts back a missing default setting on every start, but inserts default groups and tags once per database (`LabelsSeededKey`; migration 035 marks databases from before it), so an admin's deletions stick.
 
 ## Work Guidance
 

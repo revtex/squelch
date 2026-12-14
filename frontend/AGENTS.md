@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The web front end's package root: pnpm, TypeScript, Vite, ESLint and Prettier settings, the HTML shell, the PWA manifest and icons, and the service worker. With `src/` it makes up the `web` component in `docs/architecture.md` (`frontend/src`, `frontend/sw.ts`). `make build` copies the built `dist/` into the Go binary (ADR 0001).
+The web front end's package root: pnpm, TypeScript, Vite, ESLint and Prettier settings, the HTML shell, and the PWA manifest and icons. Its `src/` is the `web` component in `docs/architecture.md`. `make build` copies the built `dist/` into the Go binary (ADR 0001).
 
 ## Ownership
 
@@ -12,17 +12,16 @@ The web front end's package root: pnpm, TypeScript, Vite, ESLint and Prettier se
 - `.npmrc`: `package-import-method=copy`, so pnpm copies packages into `node_modules` instead of linking them.
 - `tsconfig.json`: strict TypeScript for `src/` only, with unused locals and parameters, implicit returns, switch fallthrough and missing `override` all errors, `unknown` in `catch`, the `@/*` → `src/*` path, and Vitest globals. `tsconfig.node.json` covers `vite.config.ts`.
 - `vite.config.ts`: the React and Tailwind plugins, the `@` alias, the dev proxy (`/api`, `/api/v1/ws`, `/api/ws` and `/ws` to `localhost:3022`, the backend's default listen address), and the Vitest settings (jsdom, globals, `src/test-setup.ts`).
-- `eslint.config.js`: the flat ESLint config. It sets up typescript-eslint recommended, react-hooks and react-refresh, adds stricter rules (type-only imports, `eqeqeq`, `no-console` except `warn`/`error`/`info`, and more), and defines the `no-restricted-imports` feature boundaries described in `src/AGENTS.md`. It ignores `dist`, `coverage`, `tmp` and `sw.ts`. Test files may use `any` and non-null assertions.
+- `eslint.config.js`: the flat ESLint config. It sets up typescript-eslint recommended, react-hooks and react-refresh, adds stricter rules (type-only imports, `eqeqeq`, `no-console` except `warn`/`error`/`info`, and more), and defines the `no-restricted-imports` feature boundaries described in `src/AGENTS.md`. It ignores `dist`, `coverage` and `tmp`. Test files may use `any` and non-null assertions.
 - `.prettierrc.json` (`printWidth: 100`) and `.prettierignore` (`dist`, `node_modules`, `tmp`, the lockfile, `*.md`).
 - `Makefile`: `build`, `dev`, `test`, `lint` (`pnpm lint`, then `pnpm format:check`) and `clean` (removes `dist`). The root `Makefile` calls these targets.
 - `index.html`: the page shell. It links the manifest, sets a `theme-color` meta tag (which `applyStoredTheme` rewrites at runtime), provides `#root` and loads `/src/main.tsx`.
 - `public/`: copied into `dist/` unchanged. `manifest.json` holds the PWA name, standalone display and icons; `icon-192.png` and `icon-512.png` are those icons.
-- `sw.ts`: a service worker. On install it caches `/` and `/index.html`, and on activate it deletes older caches. It passes Call and shared-Call audio requests straight through so `<audio>` keeps Range requests. It fetches `/api` network-first and never writes those responses to the cache. Everything else is cache-first.
 - `src/`: the app (see the Child DOX Index).
 
 ## Local Contracts
 
-- Nothing builds, registers or checks `sw.ts`. `tsconfig.json` includes only `src/`, ESLint ignores the file, Vite builds only from `index.html`, and no code calls `navigator.serviceWorker.register`. Putting it into use means changing the build as well as the file. It must never cache authenticated API responses (react.md).
+- There is no service worker: the manifest makes the app installable, and every load comes from the server. Adding one means building and registering it, and it must never cache authenticated API responses (react.md).
 - `dist/` and `node_modules/` are build output and stay uncommitted. The root `make build` copies `dist/` into `backend/internal/static/dist`.
 - The dev proxy targets `localhost:3022`, the backend's default `--listen`; change both together.
 - The proxy keeps the legacy `/api/ws` and `/ws` WebSocket paths for backend compatibility. The app itself connects only to `/api/v1/ws/*`.

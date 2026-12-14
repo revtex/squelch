@@ -160,6 +160,7 @@ func TestConfigGet_ReportsStorageAndTrustedAddresses(t *testing.T) {
 
 func TestConfigUpdate_AuditsBeforeAndAfter(t *testing.T) {
 	ops, queries := newTestOperations(t, "k")
+	withTestSecretSetting(t)
 	if err := queries.UpsertSetting(context.Background(), db.UpsertSettingParams{Key: "pruneDays", Value: "7"}); err != nil {
 		t.Fatal(err)
 	}
@@ -167,14 +168,14 @@ func TestConfigUpdate_AuditsBeforeAndAfter(t *testing.T) {
 		"settings": []map[string]string{
 			{"key": "pruneDays", "value": "30"},
 			{"key": "branding", "value": "Lake"},
-			{"key": "vapidPrivateKey", "value": "secret"},
+			{"key": testSecretKey, "value": "secret"},
 		},
 	}), 1)
 	if err != nil {
 		t.Fatal(err)
 	}
 	got := lastLogMessage(t, ops)
-	for _, want := range []string{"settings changed by", "pruneDays 7 → 30", "branding (unset) → Lake", "vapidPrivateKey (unset) → [REDACTED]"} {
+	for _, want := range []string{"settings changed by", "pruneDays 7 → 30", "branding (unset) → Lake", testSecretKey + " (unset) → [REDACTED]"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("audit line %q lacks %q", got, want)
 		}

@@ -157,7 +157,6 @@ frontend/
   vite.config.ts
   tsconfig.json
   eslint.config.js
-  sw.ts                    PWA service worker (app-shell cache; not yet built or registered)
   public/manifest.json     PWA manifest
   src/
     main.tsx               entry — wires store, router, lazy-loads pages

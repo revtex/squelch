@@ -26,7 +26,7 @@ Each component owns the paths listed (folders or files) and may use only the com
 | `ws` | `backend/internal/ws` | the WebSocket hub and both channels' protocols | `admin`, `auth`, `connections`, `db`, `support` |
 | `dirmonitor` | `backend/internal/dirmonitor` | watching folders and ingesting the recordings written there | `audio`, `db`, `forwarding`, `support`, `ws` |
 | `http` | `backend/internal/handler` | the HTTP handlers of both API surfaces and the routes that wire them | `admin`, `audio`, `auth`, `connections`, `db`, `forwarding`, `http-shared`, `ipblock`, `middleware`, `stream`, `support`, `trmqtt`, `ws` |
-| `web` | `frontend/src`, `frontend/sw.ts` | the React single-page app (scanner, admin, sign-in, setup, shared calls) and its service worker | nothing |
+| `web` | `frontend/src` | the React single-page app (scanner, admin, sign-in, setup, shared calls) | nothing |
 
 ## Main flows
 
