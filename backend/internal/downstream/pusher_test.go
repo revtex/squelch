@@ -949,3 +949,42 @@ func TestRunPusher_FlatSystemsJSON_FiltersByDBID(t *testing.T) {
 		t.Fatalf("pushes = %v: call on an ungranted system was forwarded", got)
 	}
 }
+
+// TestTest_EndlessResponseBodyIsNotReadToTheEnd is the regression for
+// reading a Downstream's response with no limit: a server that streams
+// forever held the request until the 30-second client timeout.
+func TestTest_EndlessResponseBodyIsNotReadToTheEnd(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		chunk := make([]byte, 4096)
+		for r.Context().Err() == nil {
+			if _, err := w.Write(chunk); err != nil {
+				return
+			}
+			w.(http.Flusher).Flush()
+		}
+	}))
+	t.Cleanup(srv.Close)
+
+	_, queries := newTestDB(t)
+	processor, _ := newTestProcessor(t)
+	id, err := queries.CreateDownstream(context.Background(), db.CreateDownstreamParams{Url: srv.URL, ApiKey: "k"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	svc := NewService(queries, processor, "")
+
+	done := make(chan error, 1)
+	go func() {
+		_, err := svc.Test(context.Background(), id)
+		done <- err
+	}()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("Test: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Test kept reading an endless response body")
+	}
+}

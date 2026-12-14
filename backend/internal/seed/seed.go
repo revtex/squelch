@@ -1,5 +1,6 @@
-// Package seed inserts default rows into a fresh database. All inserts are
-// idempotent (INSERT OR IGNORE) and run inside a single transaction.
+// Package seed inserts default rows. It runs on every start: all inserts are
+// idempotent (INSERT OR IGNORE) and run inside a single transaction, so a new
+// default reaches existing installs, and a missing default row is put back.
 package seed
 
 import (

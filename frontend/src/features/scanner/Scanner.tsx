@@ -33,7 +33,8 @@ export default function Scanner() {
 
   const scanner = useScanner();
   useTGSelectionSync();
-  // Per-browser, with the server's setting as the starting point.
+  // Saved to the account when signed in, else to this browser; the server's
+  // setting is the starting point.
   const { style: keypadBeeps } = useKeypadBeeps(scanner.config?.keypadBeeps);
 
   // Read cached display prefs so we don't flash defaults before WS delivers CFG.

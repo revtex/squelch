@@ -13,10 +13,10 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      "/api/v1/ws": { target: "ws://localhost:3000", ws: true },
-      "/api/ws": { target: "ws://localhost:3000", ws: true },
-      "/api": "http://localhost:3000",
-      "/ws": { target: "ws://localhost:3000", ws: true },
+      "/api/v1/ws": { target: "ws://localhost:3022", ws: true },
+      "/api/ws": { target: "ws://localhost:3022", ws: true },
+      "/api": "http://localhost:3022",
+      "/ws": { target: "ws://localhost:3022", ws: true },
     },
   },
   test: {

@@ -19,9 +19,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The Docker image's base images and FFmpeg version are pinned**, so a
   rebuild gives the same image until they are updated on purpose.
 - Squelch now builds with Go 1.27.5 and sqlc 1.31.1.
+- **The unused index on transcript text is dropped** (migration 033). Transcript
+  search matches anywhere in the text, which that index could never speed up;
+  it only took space and slowed every transcript write.
 
 ### Fixed
 
+- **Turning on the encryption key no longer erases Downstream labels.** When
+  Squelch encrypted the stored Downstream API keys at start-up, it also blanked
+  each Downstream's label.
+- **The API docs show the upload key scheme for `/api/v1` call uploads**
+  (`BearerAPIKey`), which they named but never defined.
+- **`make dev` reaches the backend.** The dev server's proxy sent API
+  and WebSocket traffic to port 3000, but the backend listens on 3022.
 - **Transcription comes back by itself after a go-whisper outage.** If
   go-whisper did not answer when the server started, or when transcription
   settings were saved, transcription turned off until an admin saved the
@@ -85,6 +95,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **Webhook secrets are covered by the start-up secrets checks.** A webhook
+  secret saved before the encryption key was set is now encrypted at the next
+  start, and one that won't decrypt under the configured key stops the server
+  with a clear message, as Downstream keys and broker passwords already did.
+  Before, a wrong key only showed up when a webhook was delivered.
+- **Squelch reads at most 64 KiB of a Downstream's reply.** It read the whole
+  response, so a Downstream that kept sending could hold a forwarding worker
+  until the 30-second timeout.
 - **Updated Go's networking library to fix six known vulnerabilities.**
   `golang.org/x/net` goes from v0.58.0 to v0.64.0, which fixes six advisories
   in code Squelch reaches: GO-2026-6603, GO-2026-6610, GO-2026-6611,

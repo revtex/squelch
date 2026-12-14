@@ -1,8 +1,9 @@
 // Internal barrel for the admin chrome (slice, hooks, providers, and the
 // primitives every admin page is built from). Sub-features under
 // features/admin/<x>/ import from here. The leading underscore marks this as
-// not-a-feature-itself; sibling sub-features may import _shell/, but _shell/
-// may not import sibling sub-features.
+// not-a-feature-itself; sibling sub-features may import _shell/. _shell/
+// imports a sub-feature only through its barrel, and only where the chrome
+// needs it (useAdminWebSocket feeds tr.* events to trunk-recorder).
 export * from "./adminSlice";
 export * from "./useAdminWebSocket";
 export * from "./useAdminWsOps";

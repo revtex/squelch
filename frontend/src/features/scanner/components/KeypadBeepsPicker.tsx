@@ -9,7 +9,8 @@ interface KeypadBeepsPickerProps {
 }
 
 /**
- * The per-browser keypad beep. Picking a style plays it: a sound is not
+ * The keypad beep (saved to the account when signed in, else to this
+ * browser). Picking a style plays it: a sound is not
  * something anyone can choose off a list of names, and picking the one
  * already selected plays it again rather than doing nothing, because the
  * reason to click a sound you have chosen is to hear it once more.

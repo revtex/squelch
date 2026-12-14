@@ -6,7 +6,7 @@ The database schema as numbered, append-only migrations, embedded in every binar
 
 ## Ownership
 
-- `NNN_<verb>_<noun>.sql` (`001_create_users.sql` to `032_transcription_auto_retries.sql`): one schema change each, in two sections. `-- +migrate Up` holds the change, and `-- +migrate Down` holds the SQL that undoes it (a no-op `SELECT 1;` where nothing can be undone, as in `021_remove_planned_settings.sql`). Some also insert or delete default `settings` rows.
+- `NNN_<verb>_<noun>.sql` (`001_create_users.sql` to `033_drop_transcriptions_text_index.sql`): one schema change each, in two sections. `-- +migrate Up` holds the change, and `-- +migrate Down` holds the SQL that undoes it (a no-op `SELECT 1;` where nothing can be undone, as in `021_remove_planned_settings.sql`). Some also insert or delete default `settings` rows.
 - `migrations.go`: package `migrations`, whose `FS` embeds every `*.sql` file here (`//go:embed *.sql`).
 
 ## Local Contracts

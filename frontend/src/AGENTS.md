@@ -15,7 +15,6 @@ The React single-page app, which is the `web` component in `docs/architecture.md
 - `app/audioListenerMiddleware.ts`: runs on `callReceived`. In LIVE it applies HOLD (Talkgroup, then System), AVOID and the Selection, then queues the Call in `audioPlayer`. In BKGND it applies only the Selection and AVOID and passes the Call to `streamCues` for its lock-screen label.
 - `shared/hooks/useTheme.ts`: the seven themes and `applyStoredTheme`. The choice is per browser, in localStorage `squelch-theme`.
 - `shared/hooks/useWebSocket.ts`: manages the listener WebSocket. It waits for the setup status, then connects with the token, or anonymously when public access is on. On `session.expired` it refreshes the session.
-- `shared/hooks/index.ts`: barrel for both hooks (callers import the files directly).
 - `shared/services/ws/client.ts`: `wsClient`, the listener socket on `/api/v1/ws/listener`. On open it sends the token as `[token]`. It parses each `type`d frame and dispatches it to the scanner and auth slices, and skips repeats among the last 100 Call ids. It reconnects with backoff and jitter (30 s at most), and right away when the page becomes visible, gets focus or comes back online.
 - `shared/services/ws/adminClient.ts`: `adminWsClient`, the admin socket on `/api/v1/ws/admin`. `request(op, params)` matches each reply by `reqId` and times out after 30 s. `on(topic)` subscribes to `admin.event` topics, and connection status arrives on the `__status__` topic.
 - `shared/services/audio/player.ts`: `audioPlayer`, the LIVE Queue and the single `HTMLAudioElement` for per-Call audio (`/api/v1/calls/:id/audio`, authenticated by the `os_session` cookie). It handles play-now, replay, skip, volume and download, and retries a Call once after auth recovery.
@@ -37,7 +36,6 @@ The React single-page app, which is the `web` component in `docs/architecture.md
 - `features/setup/Setup.tsx`: the first-run page. It creates the admin account (`POST /setup`, password at least 8 characters, must match the confirmation) and goes to `/login`. It redirects to `/` once setup is done. `index.ts` is an empty barrel.
 - `features/shared-call/SharedCall.tsx`: the public `/call/:token` player. It loads the Call through `useGetSharedCallQuery` from the scanner barrel and plays only a same-origin `/api/shared/<token>/audio` URL.
 - `features/shared-call/appHandoff.ts`: builds the "open in app" link (`squelch://`, or `intent://` on Android) and refuses any token that is not a UUID (ADR 0007). `index.ts` is an empty barrel.
-- `features/.gitkeep`: a placeholder file.
 - `*.test.ts`, `*.test.tsx`: Vitest tests beside the file they cover.
 
 ## Local Contracts

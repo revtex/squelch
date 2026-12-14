@@ -1,7 +1,7 @@
 package trmqtt
 
-// EventType enumerates events fanned out from Manager to subscribers
-// (admin WS hub in step 4).
+// EventType enumerates events fanned out from Manager to its subscriber
+// (cmd/server's relayTREvents, which forwards them to the admin WebSocket).
 type EventType string
 
 const (

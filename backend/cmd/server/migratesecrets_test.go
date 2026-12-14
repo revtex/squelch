@@ -130,3 +130,103 @@ func TestMigrateSecretsIgnoresInstanceWithNoPassword(t *testing.T) {
 		t.Fatalf("migrateSecrets: %v", err)
 	}
 }
+
+// TestMigrateSecretsEncryptsWebhookSecret is the regression for webhook
+// secrets being left out of the start-up pass: one saved before
+// encryption was enabled stayed in plaintext.
+func TestMigrateSecretsEncryptsWebhookSecret(t *testing.T) {
+	sqlDB, q := secretsTestDB(t)
+	ctx := context.Background()
+	id, err := q.CreateWebhook(ctx, db.CreateWebhookParams{
+		Url: "http://hook.test", Type: "generic", Label: "ops",
+		Secret: sql.NullString{String: "hook-secret", Valid: true},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := migrateSecrets(ctx, q, sqlDB, testEncKey); err != nil {
+		t.Fatalf("migrateSecrets: %v", err)
+	}
+
+	row, err := q.GetWebhook(ctx, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plain, err := auth.DecryptString(row.Secret.String, testEncKey)
+	if err != nil || plain != "hook-secret" {
+		t.Fatalf("webhook secret not encrypted intact: %q (%v)", row.Secret.String, err)
+	}
+	if row.Label != "ops" || row.Url != "http://hook.test" {
+		t.Errorf("other webhook fields changed: %+v", row)
+	}
+}
+
+func TestMigrateSecretsNoKeyRejectsEncryptedWebhookSecret(t *testing.T) {
+	sqlDB, q := secretsTestDB(t)
+	enc, err := auth.EncryptString("hook-secret", testEncKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := q.CreateWebhook(context.Background(), db.CreateWebhookParams{
+		Url: "http://hook.test", Type: "generic", Secret: sql.NullString{String: enc, Valid: true},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrateSecrets(context.Background(), q, sqlDB, ""); err == nil {
+		t.Fatal("expected an error when an encrypted webhook secret has no key configured")
+	}
+}
+
+// TestMigrateSecretsKeepsDownstreamLabel is the regression for the
+// start-up pass blanking a Downstream's label when it encrypted the API key.
+func TestMigrateSecretsKeepsDownstreamLabel(t *testing.T) {
+	sqlDB, q := secretsTestDB(t)
+	ctx := context.Background()
+	id, err := q.CreateDownstream(ctx, db.CreateDownstreamParams{Url: "http://ds.test", ApiKey: "k", Label: "county"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := migrateSecrets(ctx, q, sqlDB, testEncKey); err != nil {
+		t.Fatalf("migrateSecrets: %v", err)
+	}
+
+	row, err := q.GetDownstream(ctx, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if row.Label != "county" {
+		t.Errorf("label = %q, want %q", row.Label, "county")
+	}
+	if !auth.IsEncrypted(row.ApiKey) {
+		t.Errorf("api key not encrypted: %q", row.ApiKey)
+	}
+}
+
+func TestMigrateSecretsEncryptsEverySensitiveSetting(t *testing.T) {
+	sqlDB, q := secretsTestDB(t)
+	ctx := context.Background()
+	// An already-encrypted setting first must not stop the rest being sealed.
+	enc, err := auth.EncryptString("a", testEncKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := q.UpsertSetting(ctx, db.UpsertSettingParams{Key: "jwtSecret", Value: enc}); err != nil {
+		t.Fatal(err)
+	}
+	if err := q.UpsertSetting(ctx, db.UpsertSettingParams{Key: "vapidPrivateKey", Value: "plain"}); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := migrateSecrets(ctx, q, sqlDB, testEncKey); err != nil {
+		t.Fatalf("migrateSecrets: %v", err)
+	}
+	row, err := q.GetSetting(ctx, "vapidPrivateKey")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !auth.IsEncrypted(row.Value) {
+		t.Errorf("vapidPrivateKey left in plaintext: %q", row.Value)
+	}
+}

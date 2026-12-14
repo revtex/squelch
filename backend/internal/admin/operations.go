@@ -292,7 +292,8 @@ var serverOnlySettingKeys = map[string]bool{
 	configBackupLastAtKey: true,
 }
 
-// allowedSettingKeys mirrors the allowed setting keys from config.go.
+// allowedSettingKeys lists the settings an admin may write; this map is the
+// only list of them.
 var allowedSettingKeys = map[string]bool{
 	"apiKeyCallRate":              true,
 	"auditRetentionDays":          true,

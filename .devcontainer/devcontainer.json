@@ -9,9 +9,9 @@
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
 
-  "forwardPorts": [3000, 5173],
+  "forwardPorts": [3022, 5173],
   "portsAttributes": {
-    "3000": { "label": "Backend", "onAutoForward": "notify" },
+    "3022": { "label": "Backend", "onAutoForward": "notify" },
     "5173": { "label": "Vite Dev", "onAutoForward": "notify" }
   },
 

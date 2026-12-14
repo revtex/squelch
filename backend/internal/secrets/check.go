@@ -27,6 +27,7 @@ type Queries interface {
 	ListSettings(ctx context.Context) ([]db.Setting, error)
 	ListDownstreams(ctx context.Context) ([]db.Downstream, error)
 	ListTRInstances(ctx context.Context) ([]db.TrInstance, error)
+	ListWebhooks(ctx context.Context) ([]db.Webhook, error)
 }
 
 // CheckReadable reports an error if any stored "enc::" value fails to
@@ -39,40 +40,15 @@ func CheckReadable(ctx context.Context, q Queries, encryptionKey string) error {
 	if encryptionKey == "" {
 		return nil
 	}
-
-	var unreadable []string
-
-	settings, err := q.ListSettings(ctx)
-	if err != nil {
-		return fmt.Errorf("list settings: %w", err)
-	}
-	for _, s := range settings {
-		if !readable(s.Value, encryptionKey) {
-			unreadable = append(unreadable, fmt.Sprintf("settings.%s", s.Key))
+	c := &checker{key: encryptionKey}
+	for _, source := range []func(context.Context, Queries) error{
+		c.settings, c.downstreams, c.instances, c.webhooks,
+	} {
+		if err := source(ctx, q); err != nil {
+			return err
 		}
 	}
-
-	downstreams, err := q.ListDownstreams(ctx)
-	if err != nil {
-		return fmt.Errorf("list downstreams: %w", err)
-	}
-	for _, d := range downstreams {
-		if !readable(d.ApiKey, encryptionKey) {
-			unreadable = append(unreadable, fmt.Sprintf("downstream %d api key", d.ID))
-		}
-	}
-
-	instances, err := q.ListTRInstances(ctx)
-	if err != nil {
-		return fmt.Errorf("list tr instances: %w", err)
-	}
-	for _, i := range instances {
-		if i.PasswordEnc.Valid && !readable(i.PasswordEnc.String, encryptionKey) {
-			unreadable = append(unreadable, fmt.Sprintf("trunk recorder instance %d password", i.ID))
-		}
-	}
-
-	if len(unreadable) == 0 {
+	if len(c.unreadable) == 0 {
 		return nil
 	}
 	return fmt.Errorf("%w: %v\n\n"+
@@ -82,7 +58,64 @@ func CheckReadable(ctx context.Context, q Queries, encryptionKey string) error {
 		"    squelch-rekey -db <path to squelch.db> -apply     # re-encrypt\n\n"+
 		"It takes a backup before writing. If you are not upgrading, then\n"+
 		"SQUELCH_ENCRYPTION_KEY does not match the one these secrets were\n"+
-		"written with — check that before running anything", ErrUnreadable, unreadable)
+		"written with — check that before running anything", ErrUnreadable, c.unreadable)
+}
+
+// checker collects where each unreadable secret lives.
+type checker struct {
+	key        string
+	unreadable []string
+}
+
+// note records the secret at where when value will not decrypt.
+func (c *checker) note(value, where string) {
+	if !readable(value, c.key) {
+		c.unreadable = append(c.unreadable, where)
+	}
+}
+
+func (c *checker) settings(ctx context.Context, q Queries) error {
+	rows, err := q.ListSettings(ctx)
+	if err != nil {
+		return fmt.Errorf("list settings: %w", err)
+	}
+	for _, s := range rows {
+		c.note(s.Value, "settings."+s.Key)
+	}
+	return nil
+}
+
+func (c *checker) downstreams(ctx context.Context, q Queries) error {
+	rows, err := q.ListDownstreams(ctx)
+	if err != nil {
+		return fmt.Errorf("list downstreams: %w", err)
+	}
+	for _, d := range rows {
+		c.note(d.ApiKey, fmt.Sprintf("downstream %d api key", d.ID))
+	}
+	return nil
+}
+
+func (c *checker) instances(ctx context.Context, q Queries) error {
+	rows, err := q.ListTRInstances(ctx)
+	if err != nil {
+		return fmt.Errorf("list tr instances: %w", err)
+	}
+	for _, i := range rows {
+		c.note(i.PasswordEnc.String, fmt.Sprintf("trunk recorder instance %d password", i.ID))
+	}
+	return nil
+}
+
+func (c *checker) webhooks(ctx context.Context, q Queries) error {
+	rows, err := q.ListWebhooks(ctx)
+	if err != nil {
+		return fmt.Errorf("list webhooks: %w", err)
+	}
+	for _, w := range rows {
+		c.note(w.Secret.String, fmt.Sprintf("webhook %d secret", w.ID))
+	}
+	return nil
 }
 
 // readable reports whether value is either not encrypted at all or

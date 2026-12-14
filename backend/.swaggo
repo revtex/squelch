@@ -3,14 +3,14 @@ replace database/sql.NullString string
 replace database/sql.NullInt64 int
 
 // Replace raw db types with clean swagger model types.
-replace github.com/revtex/squelch/internal/db.Group github.com/revtex/squelch/internal/api.swagGroup
-replace github.com/revtex/squelch/internal/db.Tag github.com/revtex/squelch/internal/api.swagTag
-replace github.com/revtex/squelch/internal/db.Setting github.com/revtex/squelch/internal/api.swagSetting
-replace github.com/revtex/squelch/internal/db.User github.com/revtex/squelch/internal/api.swagUser
-replace github.com/revtex/squelch/internal/db.System github.com/revtex/squelch/internal/api.swagSystem
-replace github.com/revtex/squelch/internal/db.Talkgroup github.com/revtex/squelch/internal/api.swagTalkgroup
-replace github.com/revtex/squelch/internal/db.Unit github.com/revtex/squelch/internal/api.swagUnit
-replace github.com/revtex/squelch/internal/db.ApiKey github.com/revtex/squelch/internal/api.swagApiKey
-replace github.com/revtex/squelch/internal/db.Dirmonitor github.com/revtex/squelch/internal/api.swagDirmonitor
-replace github.com/revtex/squelch/internal/db.Downstream github.com/revtex/squelch/internal/api.swagDownstream
-replace github.com/revtex/squelch/internal/db.Webhook github.com/revtex/squelch/internal/api.swagWebhook
+replace github.com/revtex/squelch/internal/db.Group github.com/revtex/squelch/internal/handler/shared.swagGroup
+replace github.com/revtex/squelch/internal/db.Tag github.com/revtex/squelch/internal/handler/shared.swagTag
+replace github.com/revtex/squelch/internal/db.Setting github.com/revtex/squelch/internal/handler/shared.swagSetting
+replace github.com/revtex/squelch/internal/db.User github.com/revtex/squelch/internal/handler/shared.swagUser
+replace github.com/revtex/squelch/internal/db.System github.com/revtex/squelch/internal/handler/shared.swagSystem
+replace github.com/revtex/squelch/internal/db.Talkgroup github.com/revtex/squelch/internal/handler/shared.swagTalkgroup
+replace github.com/revtex/squelch/internal/db.Unit github.com/revtex/squelch/internal/handler/shared.swagUnit
+replace github.com/revtex/squelch/internal/db.ApiKey github.com/revtex/squelch/internal/handler/shared.swagApiKey
+replace github.com/revtex/squelch/internal/db.Dirmonitor github.com/revtex/squelch/internal/handler/shared.swagDirmonitor
+replace github.com/revtex/squelch/internal/db.Downstream github.com/revtex/squelch/internal/handler/shared.swagDownstream
+replace github.com/revtex/squelch/internal/db.Webhook github.com/revtex/squelch/internal/handler/shared.swagWebhook

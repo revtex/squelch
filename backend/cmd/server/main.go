@@ -15,6 +15,11 @@
 //	@in							header
 //	@name						X-API-Key
 //	@description				API key for call upload endpoints
+//
+//	@securityDefinitions.apikey	BearerAPIKey
+//	@in							header
+//	@name						Authorization
+//	@description				Upload API key as "Bearer <key>" (the /api/v1 call upload endpoints)
 package main
 
 import (
@@ -1402,153 +1407,6 @@ func (s *jwtSecretStore) Get(ctx context.Context, key string) (string, error) {
 
 func (s *jwtSecretStore) Upsert(ctx context.Context, key, value string) error {
 	return s.q.UpsertSetting(ctx, db.UpsertSettingParams{Key: key, Value: value})
-}
-
-// migrateSecrets handles the transition between encrypted and unencrypted states at startup.
-//   - Key set + plaintext values → auto-encrypt
-//   - Key removed + encrypted values → fail fast
-//   - Key set + already encrypted → no-op (or re-encrypt if decrypt fails with old key)
-func migrateSecrets(ctx context.Context, queries *db.Queries, sqlDB *sql.DB, encryptionKey string) error {
-	settings, err := queries.ListSettings(ctx)
-	if err != nil {
-		return fmt.Errorf("list settings: %w", err)
-	}
-
-	downstreams, err := queries.ListDownstreams(ctx)
-	if err != nil {
-		return fmt.Errorf("list downstreams: %w", err)
-	}
-
-	instances, err := queries.ListTRInstances(ctx)
-	if err != nil {
-		return fmt.Errorf("list tr instances: %w", err)
-	}
-
-	// Check for encrypted values with no key configured.
-	if encryptionKey == "" {
-		for _, s := range settings {
-			if admin.SensitiveSettingKeys[s.Key] && auth.IsEncrypted(s.Value) {
-				return fmt.Errorf("setting %q is encrypted but no encryption key is configured — set --encryption-key or SQUELCH_ENCRYPTION_KEY", s.Key)
-			}
-		}
-		for _, ds := range downstreams {
-			if auth.IsEncrypted(ds.ApiKey) {
-				return fmt.Errorf("downstream %d API key is encrypted but no encryption key is configured — set --encryption-key or SQUELCH_ENCRYPTION_KEY", ds.ID)
-			}
-		}
-		for _, in := range instances {
-			if in.PasswordEnc.Valid && auth.IsEncrypted(in.PasswordEnc.String) {
-				return fmt.Errorf("trunk recorder instance %d password is encrypted but no encryption key is configured — set --encryption-key or SQUELCH_ENCRYPTION_KEY", in.ID)
-			}
-		}
-		slog.Warn("no encryption key configured — secrets stored unencrypted in database",
-			"impact", "JWT signing secret and downstream API keys are stored in plaintext; anyone with read access to the SQLite file can forge admin tokens",
-			"fix", "set SQUELCH_ENCRYPTION_KEY (or --encryption-key) to a 32-byte random value; see docs/deployment-guide.md#keeping-secrets-safe")
-		return nil
-	}
-
-	// Encryption key is configured — encrypt any plaintext sensitive values.
-	tx, err := sqlDB.BeginTx(ctx, nil)
-	if err != nil {
-		return fmt.Errorf("begin transaction: %w", err)
-	}
-	defer tx.Rollback()
-
-	qtx := queries.WithTx(tx)
-	migrated := 0
-
-	for _, s := range settings {
-		if !admin.SensitiveSettingKeys[s.Key] {
-			continue
-		}
-		if s.Value == "" {
-			continue
-		}
-		if auth.IsEncrypted(s.Value) {
-			// Verify we can decrypt with the current key.
-			if _, err := auth.DecryptString(s.Value, encryptionKey); err != nil {
-				return fmt.Errorf("setting %q: cannot decrypt with current key (wrong key?): %w", s.Key, err)
-			}
-			continue
-		}
-		// Plaintext → encrypt it.
-		encrypted, err := auth.EncryptString(s.Value, encryptionKey)
-		if err != nil {
-			return fmt.Errorf("encrypt setting %q: %w", s.Key, err)
-		}
-		if err := qtx.UpsertSetting(ctx, db.UpsertSettingParams{Key: s.Key, Value: encrypted}); err != nil {
-			return fmt.Errorf("update setting %q: %w", s.Key, err)
-		}
-		migrated++
-		slog.Info("secrets: encrypted setting", "key", s.Key)
-	}
-
-	for _, ds := range downstreams {
-		if ds.ApiKey == "" {
-			continue
-		}
-		if auth.IsEncrypted(ds.ApiKey) {
-			if _, err := auth.DecryptString(ds.ApiKey, encryptionKey); err != nil {
-				return fmt.Errorf("downstream %d: cannot decrypt API key with current key (wrong key?): %w", ds.ID, err)
-			}
-			continue
-		}
-		encrypted, err := auth.EncryptString(ds.ApiKey, encryptionKey)
-		if err != nil {
-			return fmt.Errorf("encrypt downstream %d API key: %w", ds.ID, err)
-		}
-		if err := qtx.UpdateDownstream(ctx, db.UpdateDownstreamParams{
-			ID:          ds.ID,
-			Url:         ds.Url,
-			ApiKey:      encrypted,
-			SystemsJson: ds.SystemsJson,
-			Disabled:    ds.Disabled,
-			Order:       ds.Order,
-		}); err != nil {
-			return fmt.Errorf("update downstream %d: %w", ds.ID, err)
-		}
-		migrated++
-		slog.Info("secrets: encrypted downstream API key", "id", ds.ID)
-	}
-
-	// Trunk Recorder broker passwords. Added later than the two loops
-	// above and missed when the MQTT integration shipped, so a
-	// deployment that enabled encryption after configuring an instance
-	// kept its broker password in plaintext — the manager warned about
-	// it on every connect and nothing ever fixed it.
-	for _, in := range instances {
-		if !in.PasswordEnc.Valid || in.PasswordEnc.String == "" {
-			continue
-		}
-		if auth.IsEncrypted(in.PasswordEnc.String) {
-			if _, err := auth.DecryptString(in.PasswordEnc.String, encryptionKey); err != nil {
-				return fmt.Errorf("trunk recorder instance %d: cannot decrypt password with current key (wrong key?): %w", in.ID, err)
-			}
-			continue
-		}
-		encrypted, err := auth.EncryptString(in.PasswordEnc.String, encryptionKey)
-		if err != nil {
-			return fmt.Errorf("encrypt trunk recorder instance %d password: %w", in.ID, err)
-		}
-		if err := qtx.UpdateTRInstancePassword(ctx, db.UpdateTRInstancePasswordParams{
-			ID:          in.ID,
-			PasswordEnc: sql.NullString{String: encrypted, Valid: true},
-			UpdatedAt:   time.Now().Unix(),
-		}); err != nil {
-			return fmt.Errorf("update trunk recorder instance %d password: %w", in.ID, err)
-		}
-		migrated++
-		slog.Info("secrets: encrypted trunk recorder broker password", "id", in.ID)
-	}
-
-	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("commit: %w", err)
-	}
-
-	if migrated > 0 {
-		slog.Info("secrets: encryption migration complete", "migrated", migrated)
-	}
-	return nil
 }
 
 // callFanout tells every forwarding service about an accepted call.

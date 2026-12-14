@@ -19,7 +19,7 @@ const eventChannelCap = 256
 
 // Manager owns the map[tr_instances.id]*Client and reacts to admin lifecycle
 // calls (Add / Update / Remove / Reconnect). It does NOT consult the
-// `trMqttEnabled` setting — that gate lands in step 3.
+// `trMqttEnabled` setting; the admin HTTP handlers (handler/admin/trmqtt) gate on it.
 type Manager struct {
 	queries       Querier
 	encryptionKey string
@@ -30,8 +30,8 @@ type Manager struct {
 
 	events chan Event
 
-	// subMu guards subscribed: when nil, events are dropped (no consumer). Step
-	// 4 wires the WS hub via Subscribe().
+	// subMu guards subscribed: while it is false, events are dropped (no
+	// consumer). cmd/server subscribes at start-up and relays to the admin WS.
 	subMu      sync.Mutex
 	subscribed bool
 

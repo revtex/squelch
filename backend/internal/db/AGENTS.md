@@ -17,7 +17,6 @@ Opening the SQLite database, applying the migrations, and the typed queries sqlc
 - `open_test.go`: the database files are owner-only, fresh or tightened from an existing world-readable install.
 - `migrations_test.go`: `TestMigrations_DownThenUpAgain` (every Down section runs, newest first, and Up again rebuilds the same schema) and `TestSchemaSQL_MatchesMigrations` (`backend/sqlc/schema/schema.sql` describes the same tables, columns and indexes as the migrations).
 - `refresh_tokens_test.go`: `DeleteExpiredRefreshTokens` keeps a revoked token until it expires, so its reuse can still be recognised.
-- `.gitkeep`: a placeholder holding a package comment; not a `.go` file, so not compiled.
 
 ## Local Contracts
 

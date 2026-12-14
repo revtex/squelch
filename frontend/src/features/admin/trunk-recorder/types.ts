@@ -1,7 +1,7 @@
 // Types for the Trunk Recorder MQTT admin dashboards.
 //
 // These mirror the JSON shapes returned by /api/v1/admin/tr/* and the
-// `tr.*` admin-WS event payloads emitted by `cmd/server/main.go`. Many TR
+// `tr.*` admin-WS event payloads defined in `backend/internal/trmqtt/events.go`. Many TR
 // frame payloads are kept opaque (`unknown`) on the frontend — the
 // dashboard surfaces them generically and only specific keys are read
 // inside components when present.

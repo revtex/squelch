@@ -14,12 +14,10 @@ type Querier interface {
 	TouchTRInstanceLastSeen(ctx context.Context, arg db.TouchTRInstanceLastSeenParams) error
 }
 
-// Enricher is a stub interface for talkgroup/unit metadata lookups against
-// the existing tables. Step 3+ wires real lookups; v1 here just returns the
-// TR-supplied alpha tags as-is when present.
-//
-// TODO(step-3): wire real lookups against db.GetTalkgroupByIDs / units table
-// and prefer TR's own alpha tag only when the DB has no entry.
+// Enricher looks up talkgroup and unit labels in Squelch's own tables. No
+// implementation is wired yet: cmd/server passes nil, so the no-op enricher
+// below is used and the dashboards show the alpha tags Trunk Recorder sends.
+// A real one would prefer the database's labels and fall back to TR's.
 type Enricher interface {
 	EnrichUnit(ctx context.Context, systemShortname string, unitID int64) (alpha string, ok bool)
 	EnrichTalkgroup(ctx context.Context, systemShortname string, tgID int64) (alpha string, ok bool)

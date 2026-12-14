@@ -73,7 +73,7 @@ type Deps struct {
 	FFmpegAvailable    bool
 	FDKAACAvailable    bool
 	WhisperAvailable   bool
-	TRMqttManager      *trmqtt.Manager // nil when feature disabled
+	TRMqttManager      *trmqtt.Manager // always set by cmd/server; the trMqttEnabled setting gates the routes
 	EncryptionKey      string
 	// StreamManager backs the continuous listener audio stream. Nil (or
 	// not started) leaves the endpoint responding 503 rather than absent,

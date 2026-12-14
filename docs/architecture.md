@@ -7,7 +7,7 @@ Each component owns the paths listed (folders or files) and may use only the com
 | Component | Paths | Owns | Depends on |
 | --- | --- | --- | --- |
 | `server` | `backend/cmd/server` | the server program: flags, start-up order, wiring every service, shutdown | `admin`, `audio`, `auth`, `config`, `connections`, `db`, `dirmonitor`, `forwarding`, `http`, `ipblock`, `middleware`, `secrets`, `support`, `trmqtt`, `ws` |
-| `tools` | `backend/cmd/migrate`, `backend/cmd/rekey`, `backend/tools.go` | the `migrate` and `squelch-rekey` programs, and the tool modules pinned in go.mod | `auth`, `config`, `db` |
+| `tools` | `backend/cmd/migrate`, `backend/cmd/rekey` | the `migrate` and `squelch-rekey` programs | `auth`, `config`, `db` |
 | `migrations` | `backend/migrations` | the schema, as numbered append-only migrations embedded in the binary | nothing |
 | `db` | `backend/internal/db` | opening SQLite, applying migrations, and the queries sqlc generates | `migrations` |
 | `config` | `backend/internal/config`, `backend/internal/cli` | server flags, environment variables, the JSON config file, the service command line | nothing |

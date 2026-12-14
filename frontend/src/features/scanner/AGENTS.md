@@ -35,7 +35,6 @@ The Listener screen at `/` and `/scanner`, part of the `web` component. Here a L
 - `hooks/useKeypadBeeps.ts`: picks the keypad beep style. It uses the account preference when signed in, otherwise localStorage `squelch-keypad-beeps`, otherwise the instance default.
 - `hooks/useActiveUnit.ts`: finds the Unit transmitting now from the Call's `sources` JSON and the playback position.
 - `hooks/usePlaybackPosition.ts`: samples the seconds played in the current Call 10 times a second, and provides `formatElapsed`.
-- `hooks/index.ts`: a barrel for four of the hooks that nothing imports.
 - `components/LEDPanel.tsx`: the top bar: branding (the `SQUELCH` wordmark by default), the connection LED, and the ⋮ menu (theme, keypad beeps, bookmarks, admin, change password, about, sign in or out).
 - `components/ThemePicker.tsx` and `components/KeypadBeepsPicker.tsx`: the two pickers in that menu.
 - `components/DisplayPanel.tsx`: the display.

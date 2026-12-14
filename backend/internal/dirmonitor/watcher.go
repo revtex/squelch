@@ -442,7 +442,8 @@ func (s *Service) handleFile(ctx context.Context, dw db.Dirmonitor, filePath str
 }
 
 // ingestCall runs the full call ingest pipeline for a parsed file, mirroring
-// the logic in api/calls.go but without an HTTP context.
+// the upload handlers (handler/calls/upload.go, upload_v1.go) but without an
+// HTTP context.
 func (s *Service) ingestCall(ctx context.Context, dw db.Dirmonitor, parsed *ParsedCall) (int64, error) {
 	slog.Debug("dirmonitor: ingest pipeline start",
 		"id", dw.ID,

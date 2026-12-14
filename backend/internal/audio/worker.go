@@ -28,7 +28,7 @@ const (
 	PresetAACLC16k EncodingPreset = "aac_lc_16k" // AAC-LC 16 kbps
 	PresetHEAAC12k EncodingPreset = "he_aac_12k" // HE-AAC 12 kbps
 	PresetHEAAC8k  EncodingPreset = "he_aac_8k"  // HE-AAC  8 kbps
-	PresetMP3_32k  EncodingPreset = "mp3_32k"    // MP3  32 kbps (default)
+	PresetMP3_32k  EncodingPreset = "mp3_32k"    // MP3  32 kbps (the setting's default)
 	PresetMP3_24k  EncodingPreset = "mp3_24k"    // MP3  24 kbps
 	PresetMP3_16k  EncodingPreset = "mp3_16k"    // MP3  16 kbps
 )
@@ -107,7 +107,7 @@ func presetCodecArgs(preset EncodingPreset) []string {
 		return []string{"-c:a", "libmp3lame", "-b:a", "16k", "-ac", "1"}
 	case PresetAACLC32k:
 		fallthrough
-	default: // an unknown preset encodes as the default, AAC-LC 32k
+	default: // unreachable through ParseEncodingPreset; AAC-LC 32k matches OutputExt's .m4a
 		return []string{"-c:a", "aac", "-b:a", "32k", "-ac", "1"}
 	}
 }
@@ -191,7 +191,8 @@ func ffmpegArgs(input, output string, mode ConversionMode, preset EncodingPreset
 	if mode == ConversionDisabled {
 		return nil
 	}
-	// Resolve preset; fall back to default if unset.
+	// Callers resolve the setting with ParseEncodingPreset (default MP3 32k). An
+	// empty preset here encodes AAC-LC 32k, which matches OutputExt("")'s .m4a.
 	if preset == "" {
 		preset = PresetAACLC32k
 	}

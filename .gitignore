@@ -48,6 +48,7 @@ Thumbs.db
 
 # Dev temp files
 /backend/tmp/
+/frontend/tmp/
 
 # Dev audio recordings
 /recordings/

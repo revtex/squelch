@@ -25,6 +25,11 @@ import (
 	"github.com/revtex/squelch/internal/safehttp"
 )
 
+// maxDrain caps how much of a Downstream's response is read. Only the
+// status code matters; a server that streams an endless body must not
+// hold the forwarding goroutine (Security Rule 14).
+const maxDrain = 64 << 10
+
 // CallEvent holds the data for a call that should be pushed downstream.
 type CallEvent struct {
 	CallID      int64
@@ -137,7 +142,7 @@ func (s *Service) Test(ctx context.Context, id int64) (delivery.Result, error) {
 		return r, nil
 	}
 	defer resp.Body.Close()
-	_, _ = io.Copy(io.Discard, resp.Body)
+	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, maxDrain))
 	r.Status = resp.StatusCode
 	switch {
 	case resp.StatusCode >= 200 && resp.StatusCode < 300:
@@ -492,7 +497,7 @@ func (s *Service) doPush(ctx context.Context, ds db.Downstream, event CallEvent)
 		return 0, fmt.Errorf("http request: %w", err)
 	}
 	defer resp.Body.Close()
-	if _, err := io.Copy(io.Discard, resp.Body); err != nil {
+	if _, err := io.Copy(io.Discard, io.LimitReader(resp.Body, maxDrain)); err != nil {
 		slog.Warn("downstream: failed to drain response body", "error", err)
 	}
 

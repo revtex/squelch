@@ -11,7 +11,7 @@ The web front end's package root: pnpm, TypeScript, Vite, ESLint and Prettier se
 - `pnpm-workspace.yaml`: pnpm settings only, since this is a single package and not a workspace. `minimumReleaseAge: 10080` (7 days) and `saveExact: true`.
 - `.npmrc`: `package-import-method=copy`, so pnpm copies packages into `node_modules` instead of linking them.
 - `tsconfig.json`: strict TypeScript for `src/` only, with unused locals and parameters, implicit returns, switch fallthrough and missing `override` all errors, `unknown` in `catch`, the `@/*` → `src/*` path, and Vitest globals. `tsconfig.node.json` covers `vite.config.ts`.
-- `vite.config.ts`: the React and Tailwind plugins, the `@` alias, the dev proxy (`/api`, `/api/v1/ws`, `/api/ws` and `/ws` to `localhost:3000`), and the Vitest settings (jsdom, globals, `src/test-setup.ts`).
+- `vite.config.ts`: the React and Tailwind plugins, the `@` alias, the dev proxy (`/api`, `/api/v1/ws`, `/api/ws` and `/ws` to `localhost:3022`, the backend's default listen address), and the Vitest settings (jsdom, globals, `src/test-setup.ts`).
 - `eslint.config.js`: the flat ESLint config. It sets up typescript-eslint recommended, react-hooks and react-refresh, adds stricter rules (type-only imports, `eqeqeq`, `no-console` except `warn`/`error`/`info`, and more), and defines the `no-restricted-imports` feature boundaries described in `src/AGENTS.md`. It ignores `dist`, `coverage`, `tmp` and `sw.ts`. Test files may use `any` and non-null assertions.
 - `.prettierrc.json` (`printWidth: 100`) and `.prettierignore` (`dist`, `node_modules`, `tmp`, the lockfile, `*.md`).
 - `Makefile`: `build`, `dev`, `test`, `lint` (`pnpm lint`, then `pnpm format:check`) and `clean` (removes `dist`). The root `Makefile` calls these targets.
@@ -24,7 +24,7 @@ The web front end's package root: pnpm, TypeScript, Vite, ESLint and Prettier se
 
 - Nothing builds, registers or checks `sw.ts`. `tsconfig.json` includes only `src/`, ESLint ignores the file, Vite builds only from `index.html`, and no code calls `navigator.serviceWorker.register`. Putting it into use means changing the build as well as the file. It must never cache authenticated API responses (react.md).
 - `dist/` and `node_modules/` are build output and stay uncommitted. The root `make build` copies `dist/` into `backend/internal/static/dist`.
-- The dev proxy sends everything to `localhost:3000`, but the backend listens on `:3022` by default and `backend/.air.toml` passes no `--listen`. For `make dev`, start the backend with `SQUELCH_LISTEN=:3000`, or the proxy reaches nothing.
+- The dev proxy targets `localhost:3022`, the backend's default `--listen`; change both together.
 - The proxy keeps the legacy `/api/ws` and `/ws` WebSocket paths for backend compatibility. The app itself connects only to `/api/v1/ws/*`.
 
 ## Work Guidance

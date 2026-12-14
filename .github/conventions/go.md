@@ -172,7 +172,7 @@ Before reporting a task done, run the validation loop:
 
 ## Migration Workflow
 
-1. Pick the next sequential number: `NNN_short_snake_case_description.sql` (e.g., `033_add_call_retention_days.sql`)
+1. Pick the next sequential number: `NNN_short_snake_case_description.sql` (e.g., `034_add_call_retention_days.sql`)
 2. Write idempotent SQL: `CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`, `ALTER TABLE ... ADD COLUMN` guarded by sqlite feature checks if needed. Each file has a `-- +migrate Up` and a `-- +migrate Down` section; the runner in `internal/db/open.go` applies only Up and records the file in `schema_migrations`
 3. Migrations are embedded via `go:embed` in `backend/migrations/migrations.go`; no extra registration needed
 4. Never modify a committed migration file; add a new one to correct or extend
@@ -204,7 +204,7 @@ Before reporting a task done, run the validation loop:
 - Per-API-key rate limiting on call upload (default 60/min)
 - RadioReference integration: the admin uploads a RadioReference talkgroup CSV; `handler/admin/radioreference` previews it against a System and `admin.RadioReferenceApply` merges it (no online lookups, no RR credentials)
 - Config export/restore (`admin/exports.go`, `admin/imports.go`, over the admin WebSocket): export settings, users, groups, tags, systems, talkgroups, units, api keys, dirmonitors, downstreams, webhooks and Trunk Recorder Instances as JSON; restore (merge or replace) validates structure, refuses `enc::` values the current key can't decrypt, snapshots the live config, and applies in one transaction
-- Secrets encryption at rest: AES-256-GCM with HKDF-SHA256 key derivation from passphrase; encrypted values prefixed with `enc::`; covers downstream API keys, webhook secrets, Trunk Recorder Instance broker passwords and the sensitive settings (`vapidPrivateKey`, `jwtSecret`); at startup `secrets.CheckReadable` fails fast on a missing/wrong key and `migrateSecrets` encrypts plaintext sensitive settings, downstream API keys and Instance passwords; config restore validates encrypted values can be decrypted before applying
+- Secrets encryption at rest: AES-256-GCM with HKDF-SHA256 key derivation from passphrase; encrypted values prefixed with `enc::`; covers downstream API keys, webhook secrets, Trunk Recorder Instance broker passwords and the sensitive settings (`vapidPrivateKey`, `jwtSecret`); at startup `secrets.CheckReadable` fails fast on a missing/wrong key and `migrateSecrets` (`cmd/server/secrets.go`) encrypts plaintext sensitive settings, downstream API keys, Instance passwords and webhook secrets; config restore validates encrypted values can be decrypted before applying
 
 ## When You Should Push Back
 

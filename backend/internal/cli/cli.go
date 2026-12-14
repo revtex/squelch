@@ -145,8 +145,7 @@ func tokenPath() string {
 	return filepath.Join(home, tokenFileName)
 }
 
-// loadToken reads the stored JWT from disk, falling back to the
-// pre-rename filename so an existing session survives the upgrade.
+// loadToken reads the stored JWT from disk.
 func loadToken() (string, error) {
 	data, err := os.ReadFile(tokenPath())
 	if err != nil {

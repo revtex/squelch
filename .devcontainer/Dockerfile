@@ -29,11 +29,6 @@ ARG SQLC_VERSION=1.31.1
 RUN curl -sSL "https://github.com/sqlc-dev/sqlc/releases/download/v${SQLC_VERSION}/sqlc_${SQLC_VERSION}_linux_amd64.tar.gz" \
     | tar -xz -C /usr/local/bin sqlc
 
-# golang-migrate
-ARG MIGRATE_VERSION=4.18.1
-RUN curl -sSL "https://github.com/golang-migrate/migrate/releases/download/v${MIGRATE_VERSION}/migrate.linux-amd64.tar.gz" \
-    | tar -xz -C /usr/local/bin migrate
-
 # golangci-lint v2 (installed from source to match Go version). Pinned:
 # backend/.golangci.yml is in the v2 format, which v1 can't read.
 RUN go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0

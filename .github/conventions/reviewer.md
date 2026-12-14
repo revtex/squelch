@@ -35,7 +35,7 @@ This reviewer covers the whole application. Sections below map to subsystems:
 13. **API/HTTP layer** — Gin handlers, middleware order, CORS, timeouts, content-type discipline
 14. **Frontend (React/TS)** — XSS, storage of secrets, strict TS, service worker, PWA
 15. **Build, deploy, runtime** — Dockerfile, embedded assets, systemd service, graceful shutdown
-16. **Testing posture** — coverage of critical paths (see Testing Expert for depth)
+16. **Testing posture** — coverage of critical paths (see `.github/conventions/testing.md` for depth)
 
 ## Security Checklist (OWASP Top 10)
 
@@ -287,7 +287,7 @@ This reviewer covers the whole application. Sections below map to subsystems:
 
 ## Testing Posture
 
-- [ ] Critical paths have tests (see Testing Expert agent for the full matrix)
+- [ ] Critical paths have tests (see `.github/conventions/testing.md` for the full matrix)
 - [ ] Auth, refresh token rotation, rate limiter, duplicate detection, audio path sanitiser, downstream pusher, crypto round-trip all tested
 - [ ] Tests use `t.TempDir()` and in-memory SQLite — never the developer's real DB or audio dir
 - [ ] No test leaves goroutines running past the test (verify with `leaktest` or explicit shutdown)

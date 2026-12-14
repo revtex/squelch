@@ -30,7 +30,7 @@ backend/
     001_create_users.sql          ← sequential, append-only once released
     002_create_app_state.sql
     ... (one table or feature per file)
-    032_transcription_auto_retries.sql
+    033_drop_transcriptions_text_index.sql
   sqlc/
     sqlc.yaml                     ← sqlc v2 config (engine, paths, overrides)
     schema/
@@ -116,14 +116,13 @@ backend/
 | `idx_refresh_tokens_user_id`    | `(user_id)`                            | User session lookups                      |
 | `idx_refresh_tokens_family_id`  | `(family_id)`                          | Family rotation/revocation                |
 | `idx_refresh_tokens_token_hash` | `(token_hash)`                         | Refresh token validation on use           |
-| `idx_transcriptions_text`       | `(text)`                               | Transcript text search                    |
 | `idx_units_system_unit`         | `(system_id, unit_id)` UNIQUE          | Prevents duplicate units                  |
 
 Indexes are added inside the originating migration. Do not add an index speculatively — it must correspond to a real query path in `backend/sqlc/queries/`.
 
 ## Migration Workflow
 
-1. Pick the next sequential number: `NNN_short_snake_case_description.sql` (e.g., `033_add_call_retention_days.sql`). Only use the next integer — no re-use, no gaps.
+1. Pick the next sequential number: `NNN_short_snake_case_description.sql` (e.g., `034_add_call_retention_days.sql`). Only use the next integer — no re-use, no gaps.
 2. Write idempotent SQL:
    - `CREATE TABLE IF NOT EXISTS ...`
    - `CREATE INDEX IF NOT EXISTS ...`
@@ -162,7 +161,7 @@ Indexes are added inside the originating migration. Do not add an index speculat
 - For `ORDER BY date_time DESC LIMIT N` style queries, an index on `(date_time)` or a composite starting with `date_time` is required
 - For lookups-then-filter (`WHERE token_hash = ? AND revoked = 0`), the equality column goes first
 - `UNIQUE` indexes double as integrity constraints — prefer them for natural keys (e.g., `(system_id, unit_id)` on `units`)
-- Full-text search over `transcriptions.text`: currently a simple `LIKE` with `idx_transcriptions_text`; if traffic grows, FTS5 virtual table is the next step
+- Full-text search over `transcriptions.text`: currently an unindexed `LIKE '%…%'` (no B-tree index can serve a leading wildcard; migration 033 dropped the one that pretended to); if traffic grows, an FTS5 virtual table is the next step
 
 ## Encryption-at-Rest
 
@@ -173,7 +172,7 @@ Indexes are added inside the originating migration. Do not add an index speculat
   - The column stores `TEXT` (not `BLOB` — encrypted values are base64-encoded text)
   - The Go write path encrypts before `UpsertX`
   - The Go read path decrypts after `GetX`
-  - Startup migration auto-encrypts any pre-existing plaintext value in the column (`migrateSecrets` in `backend/cmd/server/main.go`)
+  - Startup migration auto-encrypts any pre-existing plaintext value in the column (`migrateSecrets` in `backend/cmd/server/secrets.go`)
   - The startup check `secrets.CheckReadable` refuses to start when a value in the column won't decrypt
   - Config import validates that `enc::` values decrypt with the current key before applying
 

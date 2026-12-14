@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The Go module `github.com/revtex/squelch`: the `squelch` server, the `migrate` and `squelch-rekey` programs, and every package they use. It holds every component in `docs/architecture.md` except `web`; the module root files here belong to the build and to `tools` (`tools.go`).
+The Go module `github.com/revtex/squelch`: the `squelch` server, the `migrate` and `squelch-rekey` programs, and every package they use. It holds every component in `docs/architecture.md` except `web`; the module root files here belong to the build.
 
 ## Ownership
 
@@ -10,8 +10,7 @@ The Go module `github.com/revtex/squelch`: the `squelch` server, the `migrate` a
 - `Makefile`: `build` runs `swag init -d cmd/server,internal/handler -g main.go --parseDependency --parseInternal -o docs`, then builds `./cmd/server` with `-X github.com/revtex/squelch/internal/config.Version=$(VERSION)` (from `git describe`); `dev` runs air; `test` is `go test ./...`; `lint` is `golangci-lint run ./...`; `migrate` is `go run ./cmd/migrate up`; `generate` is `cd sqlc && sqlc generate`; `clean` removes the binaries, `tmp/`, the generated Swagger files, and the dev database and recordings under `../data/`. The root `Makefile` calls these targets.
 - `.golangci.yml`: golangci-lint v2 settings: the enabled linters, the gosec exclusions (G104, G115, G306), the revive rules, the generated files left out (`docs/`, the sqlc files in `internal/db`, `internal/handler/shared/dto.go`), the rules relaxed for `_test.go`, and gofmt plus goimports as formatters.
 - `.air.toml`: the `make dev` hot reload. It rebuilds `./cmd/server` into `tmp/squelch` when a `.go` file under `cmd/` or `internal/` changes, and runs it with `--recordings-dir ../data/recordings --db-file ../data/squelch.db`.
-- `.swaggo`: swag type overrides: `sql.NullString` and `sql.NullInt64` shown as plain types, and the `db.*` row types swapped for Swagger model types.
-- `tools.go`: behind the `tools` build tag, blank imports that keep modules in `go.mod`. `webpush-go` and `golang-migrate` are held only here; the others are now imported by real code too.
+- `.swaggo`: swag type overrides: `sql.NullString` and `sql.NullInt64` shown as plain types, and the `db.*` row types swapped for the Swagger model types in `internal/handler/shared/dto.go` (no annotation returns a `db.*` type today).
 - `docs/` (gitignored, not tracked): the Swagger package `swag init` writes. `internal/handler/routes` imports it.
 - `cmd/`, `migrations/`, `sqlc/`, `internal/`: see their own AGENTS.md.
 

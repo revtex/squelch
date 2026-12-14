@@ -202,8 +202,6 @@ CREATE TABLE IF NOT EXISTS transcriptions (
     created_at INTEGER NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS idx_transcriptions_text ON transcriptions (text);
-
 CREATE TABLE IF NOT EXISTS shared_links (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     call_id INTEGER NOT NULL UNIQUE REFERENCES calls (id) ON DELETE CASCADE,
