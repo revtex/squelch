@@ -43,14 +43,25 @@ WHERE
         ?4 IS NULL
         OR INSTR(',' || ?4 || ',', ',' || tg.tag_id || ',') > 0
     )
-    AND (?5 IS NULL OR c.date_time >= ?5)
-    AND (?6 IS NULL OR c.date_time <= ?6)
-    AND (?7 IS NULL OR EXISTS (
+    -- The caller's grants: "system:talkgroup" row-ID pairs, "system:*" for a whole System.
+    -- NULL allows every call; an empty list allows none. A call with no talkgroup matches
+    -- only a whole-System grant.
+    AND (
+        ?5 IS NULL
+        OR INSTR(',' || ?5 || ',', ',' || c.system_id || ':*,') > 0
+        OR INSTR(
+            ',' || ?5 || ',',
+            ',' || c.system_id || ':' || c.talkgroup_id || ','
+        ) > 0
+    )
+    AND (?6 IS NULL OR c.date_time >= ?6)
+    AND (?7 IS NULL OR c.date_time <= ?7)
+    AND (?8 IS NULL OR EXISTS (
         SELECT 1
         FROM bookmarks AS b
-        WHERE b.call_id = c.id AND b.user_id = ?7
+        WHERE b.call_id = c.id AND b.user_id = ?8
     ))
-    AND (?8 IS NULL OR tr.text LIKE '%' || ?8 || '%')
+    AND (?9 IS NULL OR tr.text LIKE '%' || ?9 || '%')
 `
 
 type CountCallsFilteredParams struct {
@@ -58,6 +69,7 @@ type CountCallsFilteredParams struct {
 	TalkgroupIdsCsv interface{} `db:"talkgroup_ids_csv" json:"talkgroup_ids_csv"`
 	GroupIdsCsv     interface{} `db:"group_ids_csv" json:"group_ids_csv"`
 	TagIdsCsv       interface{} `db:"tag_ids_csv" json:"tag_ids_csv"`
+	GrantsCsv       interface{} `db:"grants_csv" json:"grants_csv"`
 	DateFrom        interface{} `db:"date_from" json:"date_from"`
 	DateTo          interface{} `db:"date_to" json:"date_to"`
 	BookmarkUserID  interface{} `db:"bookmark_user_id" json:"bookmark_user_id"`
@@ -70,6 +82,7 @@ func (q *Queries) CountCallsFiltered(ctx context.Context, arg CountCallsFiltered
 		arg.TalkgroupIdsCsv,
 		arg.GroupIdsCsv,
 		arg.TagIdsCsv,
+		arg.GrantsCsv,
 		arg.DateFrom,
 		arg.DateTo,
 		arg.BookmarkUserID,
@@ -452,18 +465,29 @@ WHERE
         ?4 IS NULL
         OR INSTR(',' || ?4 || ',', ',' || tg.tag_id || ',') > 0
     )
-    AND (?5 IS NULL OR c.date_time >= ?5)
-    AND (?6 IS NULL OR c.date_time <= ?6)
-    AND (?7 IS NULL OR EXISTS (
+    -- The caller's grants: "system:talkgroup" row-ID pairs, "system:*" for a whole System.
+    -- NULL allows every call; an empty list allows none. A call with no talkgroup matches
+    -- only a whole-System grant.
+    AND (
+        ?5 IS NULL
+        OR INSTR(',' || ?5 || ',', ',' || c.system_id || ':*,') > 0
+        OR INSTR(
+            ',' || ?5 || ',',
+            ',' || c.system_id || ':' || c.talkgroup_id || ','
+        ) > 0
+    )
+    AND (?6 IS NULL OR c.date_time >= ?6)
+    AND (?7 IS NULL OR c.date_time <= ?7)
+    AND (?8 IS NULL OR EXISTS (
         SELECT 1
         FROM bookmarks AS b
-        WHERE b.call_id = c.id AND b.user_id = ?7
+        WHERE b.call_id = c.id AND b.user_id = ?8
     ))
-    AND (?8 IS NULL OR tr.text LIKE '%' || ?8 || '%')
+    AND (?9 IS NULL OR tr.text LIKE '%' || ?9 || '%')
 ORDER BY c.date_time DESC
 LIMIT
-    ?10
-    OFFSET ?9
+    ?11
+    OFFSET ?10
 `
 
 type ListCallsParams struct {
@@ -471,6 +495,7 @@ type ListCallsParams struct {
 	TalkgroupIdsCsv interface{}   `db:"talkgroup_ids_csv" json:"talkgroup_ids_csv"`
 	GroupIdsCsv     interface{}   `db:"group_ids_csv" json:"group_ids_csv"`
 	TagIdsCsv       interface{}   `db:"tag_ids_csv" json:"tag_ids_csv"`
+	GrantsCsv       interface{}   `db:"grants_csv" json:"grants_csv"`
 	DateFrom        interface{}   `db:"date_from" json:"date_from"`
 	DateTo          interface{}   `db:"date_to" json:"date_to"`
 	BookmarkUserID  interface{}   `db:"bookmark_user_id" json:"bookmark_user_id"`
@@ -485,6 +510,7 @@ func (q *Queries) ListCalls(ctx context.Context, arg ListCallsParams) ([]Call, e
 		arg.TalkgroupIdsCsv,
 		arg.GroupIdsCsv,
 		arg.TagIdsCsv,
+		arg.GrantsCsv,
 		arg.DateFrom,
 		arg.DateTo,
 		arg.BookmarkUserID,
@@ -576,18 +602,29 @@ WHERE
         ?4 IS NULL
         OR INSTR(',' || ?4 || ',', ',' || tg.tag_id || ',') > 0
     )
-    AND (?5 IS NULL OR c.date_time >= ?5)
-    AND (?6 IS NULL OR c.date_time <= ?6)
-    AND (?7 IS NULL OR EXISTS (
+    -- The caller's grants: "system:talkgroup" row-ID pairs, "system:*" for a whole System.
+    -- NULL allows every call; an empty list allows none. A call with no talkgroup matches
+    -- only a whole-System grant.
+    AND (
+        ?5 IS NULL
+        OR INSTR(',' || ?5 || ',', ',' || c.system_id || ':*,') > 0
+        OR INSTR(
+            ',' || ?5 || ',',
+            ',' || c.system_id || ':' || c.talkgroup_id || ','
+        ) > 0
+    )
+    AND (?6 IS NULL OR c.date_time >= ?6)
+    AND (?7 IS NULL OR c.date_time <= ?7)
+    AND (?8 IS NULL OR EXISTS (
         SELECT 1
         FROM bookmarks AS b
-        WHERE b.call_id = c.id AND b.user_id = ?7
+        WHERE b.call_id = c.id AND b.user_id = ?8
     ))
-    AND (?8 IS NULL OR tr.text LIKE '%' || ?8 || '%')
+    AND (?9 IS NULL OR tr.text LIKE '%' || ?9 || '%')
 ORDER BY c.date_time ASC
 LIMIT
-    ?10
-    OFFSET ?9
+    ?11
+    OFFSET ?10
 `
 
 type ListCallsAscParams struct {
@@ -595,6 +632,7 @@ type ListCallsAscParams struct {
 	TalkgroupIdsCsv interface{}   `db:"talkgroup_ids_csv" json:"talkgroup_ids_csv"`
 	GroupIdsCsv     interface{}   `db:"group_ids_csv" json:"group_ids_csv"`
 	TagIdsCsv       interface{}   `db:"tag_ids_csv" json:"tag_ids_csv"`
+	GrantsCsv       interface{}   `db:"grants_csv" json:"grants_csv"`
 	DateFrom        interface{}   `db:"date_from" json:"date_from"`
 	DateTo          interface{}   `db:"date_to" json:"date_to"`
 	BookmarkUserID  interface{}   `db:"bookmark_user_id" json:"bookmark_user_id"`
@@ -609,6 +647,7 @@ func (q *Queries) ListCallsAsc(ctx context.Context, arg ListCallsAscParams) ([]C
 		arg.TalkgroupIdsCsv,
 		arg.GroupIdsCsv,
 		arg.TagIdsCsv,
+		arg.GrantsCsv,
 		arg.DateFrom,
 		arg.DateTo,
 		arg.BookmarkUserID,

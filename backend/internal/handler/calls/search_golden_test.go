@@ -82,6 +82,9 @@ func searchScenarios() []searchScenario {
 		{name: "listener bookmarked only", who: "listener", path: "/api/v1/calls?bookmarked_only=true"},
 		{name: "listener with one system", who: "listener2", path: "/api/v1/calls"},
 		{name: "listener filtering outside their grant", who: "listener2", path: "/api/v1/calls?system_ids=1"},
+		{name: "listener whose grants can't be read", who: "listener3", path: "/api/v1/calls"},
+		{name: "listener with one talkgroup on a system with a talkgroup-less call", who: "listener4",
+			path: "/api/v1/calls"},
 	}
 }
 
@@ -115,6 +118,8 @@ func seedSearch(t *testing.T, q *db.Queries) searchSeed {
 		"admin":     searchUser(t, q, "admin", auth.RoleAdmin, sql.NullString{}, []int64{2}),
 		"listener":  searchUser(t, q, "listener", auth.RoleListener, str(`[{"id":1,"talkgroups":[1]}]`), []int64{1, 3, 4}),
 		"listener2": searchUser(t, q, "listener2", auth.RoleListener, str(`[2]`), nil),
+		"listener3": searchUser(t, q, "listener3", auth.RoleListener, str(`not json`), nil),
+		"listener4": searchUser(t, q, "listener4", auth.RoleListener, str(`[{"id":2,"talkgroups":[3]}]`), nil),
 	}}
 }
 

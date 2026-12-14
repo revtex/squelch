@@ -70,6 +70,17 @@ WHERE
         sqlc.narg('tag_ids_csv') IS NULL
         OR INSTR(',' || sqlc.narg('tag_ids_csv') || ',', ',' || tg.tag_id || ',') > 0
     )
+    -- The caller's grants: "system:talkgroup" row-ID pairs, "system:*" for a whole System.
+    -- NULL allows every call; an empty list allows none. A call with no talkgroup matches
+    -- only a whole-System grant.
+    AND (
+        sqlc.narg('grants_csv') IS NULL
+        OR INSTR(',' || sqlc.narg('grants_csv') || ',', ',' || c.system_id || ':*,') > 0
+        OR INSTR(
+            ',' || sqlc.narg('grants_csv') || ',',
+            ',' || c.system_id || ':' || c.talkgroup_id || ','
+        ) > 0
+    )
     AND (sqlc.narg('date_from') IS NULL OR c.date_time >= sqlc.narg('date_from'))
     AND (sqlc.narg('date_to') IS NULL OR c.date_time <= sqlc.narg('date_to'))
     AND (sqlc.narg('bookmark_user_id') IS NULL OR EXISTS (
@@ -125,6 +136,17 @@ WHERE
         sqlc.narg('tag_ids_csv') IS NULL
         OR INSTR(',' || sqlc.narg('tag_ids_csv') || ',', ',' || tg.tag_id || ',') > 0
     )
+    -- The caller's grants: "system:talkgroup" row-ID pairs, "system:*" for a whole System.
+    -- NULL allows every call; an empty list allows none. A call with no talkgroup matches
+    -- only a whole-System grant.
+    AND (
+        sqlc.narg('grants_csv') IS NULL
+        OR INSTR(',' || sqlc.narg('grants_csv') || ',', ',' || c.system_id || ':*,') > 0
+        OR INSTR(
+            ',' || sqlc.narg('grants_csv') || ',',
+            ',' || c.system_id || ':' || c.talkgroup_id || ','
+        ) > 0
+    )
     AND (sqlc.narg('date_from') IS NULL OR c.date_time >= sqlc.narg('date_from'))
     AND (sqlc.narg('date_to') IS NULL OR c.date_time <= sqlc.narg('date_to'))
     AND (sqlc.narg('bookmark_user_id') IS NULL OR EXISTS (
@@ -159,6 +181,17 @@ WHERE
     AND (
         sqlc.narg('tag_ids_csv') IS NULL
         OR INSTR(',' || sqlc.narg('tag_ids_csv') || ',', ',' || tg.tag_id || ',') > 0
+    )
+    -- The caller's grants: "system:talkgroup" row-ID pairs, "system:*" for a whole System.
+    -- NULL allows every call; an empty list allows none. A call with no talkgroup matches
+    -- only a whole-System grant.
+    AND (
+        sqlc.narg('grants_csv') IS NULL
+        OR INSTR(',' || sqlc.narg('grants_csv') || ',', ',' || c.system_id || ':*,') > 0
+        OR INSTR(
+            ',' || sqlc.narg('grants_csv') || ',',
+            ',' || c.system_id || ':' || c.talkgroup_id || ','
+        ) > 0
     )
     AND (sqlc.narg('date_from') IS NULL OR c.date_time >= sqlc.narg('date_from'))
     AND (sqlc.narg('date_to') IS NULL OR c.date_time <= sqlc.narg('date_to'))

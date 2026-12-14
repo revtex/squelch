@@ -12,7 +12,8 @@ import (
 	"github.com/revtex/squelch/internal/handler/shared"
 )
 
-// GetCalls handles GET /api/calls — paginated call archive search.
+// GetCalls handles GET /api/calls — paginated call archive search. A listener sees only
+// the calls their grants allow; the SQL applies them, so pages are full and totals exact.
 //
 //	@Summary		Search calls
 //	@Description	Paginated search of the call archive with optional filters. Authentication is optional when the publicAccess setting is enabled; otherwise a valid JWT is required.
@@ -55,7 +56,6 @@ func (h *Handler) GetCalls(c *gin.Context) {
 		writeSearchError(c, err)
 		return
 	}
-	found.scope(shared.LoadUserGrants(c, h.queries), s)
 	c.JSON(http.StatusOK, shared.CallSearchResponse{
 		Calls: newResultBuilder(c, h.queries).results(found.calls),
 		Total: found.total,
@@ -74,6 +74,7 @@ func (h *Handler) findCalls(ctx context.Context, s callSearch) (foundCalls, erro
 	total, err := h.queries.CountCallsFiltered(ctx, db.CountCallsFilteredParams{
 		SystemIdsCsv: f.systemIDs, TalkgroupIdsCsv: f.talkgroupIDs, GroupIdsCsv: f.groupIDs, TagIdsCsv: f.tagIDs,
 		DateFrom: f.dateFrom, DateTo: f.dateTo, BookmarkUserID: f.bookmarkUserID, Transcript: f.transcript,
+		GrantsCsv: f.grants,
 	})
 	if err != nil {
 		slog.Error("failed to count calls", "error", err)
@@ -92,33 +93,13 @@ func (h *Handler) listCalls(ctx context.Context, s callSearch) ([]db.Call, error
 	params := db.ListCallsParams{
 		SystemIdsCsv: f.systemIDs, TalkgroupIdsCsv: f.talkgroupIDs, GroupIdsCsv: f.groupIDs, TagIdsCsv: f.tagIDs,
 		DateFrom: f.dateFrom, DateTo: f.dateTo, BookmarkUserID: f.bookmarkUserID, Transcript: f.transcript,
-		PageOffset: sql.NullInt64{Int64: s.offset(), Valid: true},
-		PageSize:   sql.NullInt64{Int64: s.limit, Valid: true},
+		GrantsCsv: f.grants, PageOffset: sql.NullInt64{Int64: s.offset(), Valid: true},
+		PageSize: sql.NullInt64{Int64: s.limit, Valid: true},
 	}
 	if s.ascending {
 		return h.queries.ListCallsAsc(ctx, db.ListCallsAscParams(params))
 	}
 	return h.queries.ListCalls(ctx, params)
-}
-
-// scope drops the calls the listener may not see. Admins and anonymous public-access
-// callers have nil grants (allow-all). The SQL count does not know about grants, so when
-// the page came back short the total is cut to the calls seen so far. This is an
-// approximation; an exact count would need the grants in the SQL.
-func (f *foundCalls) scope(grants []shared.SystemGrant, s callSearch) {
-	if grants == nil {
-		return
-	}
-	allowed := f.calls[:0]
-	for _, call := range f.calls {
-		if shared.IsGranted(grants, call.SystemID, call.TalkgroupID.Int64) {
-			allowed = append(allowed, call)
-		}
-	}
-	f.calls = allowed
-	if int64(len(f.calls)) < s.limit {
-		f.total = s.offset() + int64(len(f.calls))
-	}
 }
 
 // writeSearchError answers a search that stopped early: an empty result when a group or

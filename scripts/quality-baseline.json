@@ -21,7 +21,7 @@
     "backend/internal/auth/auth.go": 507,
     "backend/internal/cli/cli.go": 588,
     "backend/internal/config/config.go": 693,
-    "backend/internal/db/calls.sql.go": 796,
+    "backend/internal/db/calls.sql.go": 835,
     "backend/internal/dirmonitor/mask_test.go": 574,
     "backend/internal/dirmonitor/watcher_test.go": 590,
     "backend/internal/dirmonitor/watcher.go": 460,

@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
+	"github.com/revtex/squelch/internal/handler/shared"
 )
 
 // callSearch is a parsed GET /calls query.
@@ -24,6 +25,7 @@ func (s callSearch) offset() int64 { return (s.page - 1) * s.limit }
 type callFilter struct {
 	systemIDs, talkgroupIDs, groupIDs, tagIDs    any
 	dateFrom, dateTo, bookmarkUserID, transcript any
+	grants                                       any // see grantFilter
 }
 
 // searchParamError is a query parameter the search refuses; it is the 400's message.
@@ -56,6 +58,7 @@ func (h *Handler) parseCallSearch(c *gin.Context) (callSearch, error) {
 		return s, err
 	}
 	s.page, s.limit = cmp.Or(s.page, 1), min(cmp.Or(s.limit, defaultSearchLimit), maxSearchLimit)
+	s.filter.grants = grantFilter(shared.LoadUserGrants(c, h.queries))
 	s.ascending, err = parseSort(c.Query("sort"))
 	return s, err
 }
@@ -224,4 +227,30 @@ func callerID(c *gin.Context) (int64, bool) {
 	}
 	uid, ok := v.(int64)
 	return uid, ok
+}
+
+// grantFilter is the caller's grants as the SQL's list of "system:talkgroup" row-ID pairs,
+// "system:*" for a whole System. Nil grants (admins, anonymous public access) are nil, which
+// allows every call; empty grants are an empty list, which allows none.
+func grantFilter(grants []shared.SystemGrant) any {
+	if grants == nil {
+		return nil
+	}
+	pairs := make([]string, 0, len(grants))
+	for _, g := range grants {
+		pairs = append(pairs, grantPairs(g)...)
+	}
+	return strings.Join(pairs, ",")
+}
+
+func grantPairs(g shared.SystemGrant) []string {
+	system := strconv.FormatInt(g.ID, 10)
+	if len(g.Talkgroups) == 0 {
+		return []string{system + ":*"}
+	}
+	pairs := make([]string, 0, len(g.Talkgroups))
+	for _, tg := range g.Talkgroups {
+		pairs = append(pairs, system+":"+strconv.FormatInt(tg, 10))
+	}
+	return pairs
 }

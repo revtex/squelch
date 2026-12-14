@@ -1209,6 +1209,13 @@
       "total": 0
     }
   },
+  "listener whose grants can't be read": {
+    "Status": 200,
+    "Body": {
+      "calls": [],
+      "total": 0
+    }
+  },
   "listener with one system": {
     "Status": 200,
     "Body": {
@@ -1330,27 +1337,43 @@
       "total": 4
     }
   },
-  "listener with one talkgroup, second page": {
+  "listener with one talkgroup on a system with a talkgroup-less call": {
     "Status": 200,
     "Body": {
       "calls": [
         {
           "audioName": "call.wav",
           "audioType": "audio/wav",
-          "bookmarked": true,
-          "dateTime": 1700000180,
-          "id": 4,
-          "systemId": 11,
-          "systemLabel": "County",
-          "talkgroupGroup": "Police",
-          "talkgroupId": 2201,
-          "talkgroupLabel": "PD Disp",
-          "talkgroupLed": "blue",
-          "talkgroupName": "Police Dispatch",
-          "talkgroupTag": "Law"
+          "bookmarked": false,
+          "dateTime": 1700000300,
+          "id": 6,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000120,
+          "id": 3,
+          "systemId": 22,
+          "systemLabel": "City",
+          "talkgroupId": 3301,
+          "talkgroupLabel": "",
+          "talkgroupName": ""
         }
       ],
-      "total": 5
+      "total": 2
+    }
+  },
+  "listener with one talkgroup, second page": {
+    "Status": 200,
+    "Body": {
+      "calls": [],
+      "total": 4
     }
   },
   "listener with one talkgroup, short page": {
@@ -1371,9 +1394,24 @@
           "talkgroupLed": "blue",
           "talkgroupName": "Police Dispatch",
           "talkgroupTag": "Law"
+        },
+        {
+          "audioName": "call.wav",
+          "audioType": "audio/wav",
+          "bookmarked": false,
+          "dateTime": 1700000360,
+          "id": 7,
+          "systemId": 11,
+          "systemLabel": "County",
+          "talkgroupGroup": "Police",
+          "talkgroupId": 2201,
+          "talkgroupLabel": "PD Disp",
+          "talkgroupLed": "blue",
+          "talkgroupName": "Police Dispatch",
+          "talkgroupTag": "Law"
         }
       ],
-      "total": 1
+      "total": 4
     }
   },
   "one system": {

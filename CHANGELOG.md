@@ -36,6 +36,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A listener allowed only some systems or talkgroups now gets full pages
+  and the right total when searching calls.** The search hid the calls they
+  may not see after reading a page, so a page could come back short or even
+  empty, and the total was wrong.
 - **A folder monitor set to a fixed system or talkgroup now sends its calls
   there.** It used the system's and talkgroup's internal database numbers as
   if they were radio numbers, so calls went to whichever system happened to
