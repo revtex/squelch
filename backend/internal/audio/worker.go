@@ -62,22 +62,14 @@ func ParseEncodingPreset(s string) EncodingPreset {
 
 // IsHEEncodingPreset reports whether s selects an HE-AAC preset.
 func IsHEEncodingPreset(s string) bool {
-	switch EncodingPreset(s) {
-	case PresetHEAAC12k, PresetHEAAC8k:
-		return true
-	default:
-		return false
-	}
+	p := EncodingPreset(s)
+	return p == PresetHEAAC12k || p == PresetHEAAC8k
 }
 
 // IsMP3EncodingPreset reports whether s selects an MP3 preset.
 func IsMP3EncodingPreset(s string) bool {
-	switch EncodingPreset(s) {
-	case PresetMP3_32k, PresetMP3_24k, PresetMP3_16k:
-		return true
-	default:
-		return false
-	}
+	p := EncodingPreset(s)
+	return p == PresetMP3_32k || p == PresetMP3_24k || p == PresetMP3_16k
 }
 
 // OutputExt returns the file extension (with dot) for the given preset.
@@ -113,7 +105,9 @@ func presetCodecArgs(preset EncodingPreset) []string {
 		return []string{"-c:a", "libmp3lame", "-b:a", "24k", "-ac", "1"}
 	case PresetMP3_16k:
 		return []string{"-c:a", "libmp3lame", "-b:a", "16k", "-ac", "1"}
-	default: // PresetAACLC32k
+	case PresetAACLC32k:
+		fallthrough
+	default: // an unknown preset encodes as the default, AAC-LC 32k
 		return []string{"-c:a", "aac", "-b:a", "32k", "-ac", "1"}
 	}
 }
@@ -206,6 +200,8 @@ func ffmpegArgs(input, output string, mode ConversionMode, preset EncodingPreset
 	base := append([]string{"ffmpeg", "-y", "-i", input}, codec...)
 
 	switch mode {
+	case ConversionDisabled, ConversionEnabled:
+		// No filter: encode only.
 	case ConversionNorm:
 		base = append(base, "-af", "acompressor")
 	case ConversionLoudNorm:

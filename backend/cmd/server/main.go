@@ -22,6 +22,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -412,6 +413,8 @@ func serviceState(svc service.Service) (installed bool, running bool, statusText
 		return true, true, "running"
 	case service.StatusStopped:
 		return true, false, "stopped"
+	case service.StatusUnknown:
+		fallthrough
 	default:
 		return true, false, "unknown"
 	}
@@ -634,7 +637,7 @@ type program struct {
 }
 
 func (p *program) Start(_ service.Service) error {
-	go p.run()
+	go p.runOrExit()
 	return nil
 }
 
@@ -645,7 +648,44 @@ func (p *program) Stop(_ service.Service) error {
 	return nil
 }
 
-func (p *program) run() {
+// runOrExit runs the server. A failed start exits with status 1, after run's deferred cleanup
+// (the log file, the database) has run.
+func (p *program) runOrExit() {
+	if err := p.run(); err != nil {
+		os.Exit(1)
+	}
+}
+
+// relayTREvents passes trunk-recorder MQTT events to admin clients until ctx ends or the
+// subscription closes, then unsubscribes.
+func relayTREvents(ctx context.Context, trEvents <-chan trmqtt.Event, trUnsubscribe func(), hub *ws.Hub) {
+	defer trUnsubscribe()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case ev, ok := <-trEvents:
+			if !ok {
+				return
+			}
+			// Admin event topic is exactly the trmqtt EventType value.
+			// Payload includes instance_id/label so the frontend can
+			// route to the right per-instance view.
+			hub.BroadcastAdminEvent(string(ev.Type), map[string]any{
+				"instanceId": ev.InstanceID,
+				"label":      ev.Label,
+				"payload":    ev.Payload,
+				"error":      formatTRMqttErr(ev.Err),
+			})
+		}
+	}
+}
+
+// errStartup reports a failed start. run logs the reason before returning it.
+var errStartup = errors.New("server failed to start")
+
+// run starts every service, serves until a signal or a server error, then shuts down.
+func (p *program) run() error {
 	cfg := p.cfg
 
 	// Apply configured timezone so recorder timestamps are interpreted correctly.
@@ -653,7 +693,7 @@ func (p *program) run() {
 		loc, err := time.LoadLocation(cfg.Timezone)
 		if err != nil {
 			slog.Error("invalid timezone", "timezone", cfg.Timezone, "error", err)
-			os.Exit(1)
+			return errStartup
 		}
 		time.Local = loc
 	}
@@ -692,14 +732,14 @@ func (p *program) run() {
 	sqlDB, err := db.Open(cfg.DBFile)
 	if err != nil {
 		slog.Error("failed to open database", "error", err)
-		os.Exit(1)
+		return errStartup
 	}
 	defer sqlDB.Close()
 
 	// Seed default data.
 	if err := seed.Seed(context.Background(), sqlDB); err != nil {
 		slog.Error("failed to seed database", "error", err)
-		os.Exit(1)
+		return errStartup
 	}
 
 	queries := db.New(sqlDB)
@@ -707,14 +747,14 @@ func (p *program) run() {
 	if cfg.AdminPassword != "" {
 		if err := resetAdminPassword(context.Background(), queries, cfg.AdminPassword); err != nil {
 			slog.Error("admin password reset failed", "error", err)
-			os.Exit(1)
+			return errStartup
 		}
 	}
 
 	// Resolve encryption key (from file if configured).
 	if err := cfg.ResolveEncryptionKey(); err != nil {
 		slog.Error("failed to resolve encryption key", "error", err)
-		os.Exit(1)
+		return errStartup
 	}
 
 	// Gather everything the startup banner needs BEFORE the noisy migration/
@@ -778,13 +818,13 @@ func (p *program) run() {
 	// blame it on.
 	if err := secrets.CheckReadable(context.Background(), queries, cfg.EncryptionKey); err != nil {
 		fmt.Fprintf(os.Stderr, "\nsquelch: %v\n\n", err)
-		os.Exit(1)
+		return errStartup
 	}
 
 	// Run secrets-at-rest encryption migration.
 	if err := migrateSecrets(context.Background(), queries, sqlDB, cfg.EncryptionKey); err != nil {
 		slog.Error("secrets encryption migration failed", "error", err)
-		os.Exit(1)
+		return errStartup
 	}
 
 	// Initialise persistent JWT signing secret. Must run AFTER migrateSecrets so
@@ -792,7 +832,7 @@ func (p *program) run() {
 	// key has been resolved.
 	if err := auth.InitJWTSecret(context.Background(), &jwtSecretStore{q: queries}, cfg.EncryptionKey); err != nil {
 		slog.Error("failed to initialise JWT secret", "error", err)
-		os.Exit(1)
+		return errStartup
 	}
 
 	// Address blocks. Loaded before the server listens so they apply from the
@@ -801,7 +841,7 @@ func (p *program) run() {
 	trustedAddrs, err := cfg.TrustedAddressList()
 	if err != nil {
 		slog.Error("invalid trusted addresses", "value", cfg.TrustedAddresses, "error", err)
-		os.Exit(1)
+		return errStartup
 	}
 	if len(trustedAddrs) > 0 && cfg.ProxiesAreDefault() {
 		slog.Warn("trusted addresses are set but trusted proxies are still the default: " +
@@ -810,7 +850,7 @@ func (p *program) run() {
 	ipBlocks := ipblock.New(trustedAddrs)
 	if err := ipBlocks.Reload(context.Background(), queries); err != nil {
 		slog.Error("failed to load ip blocks", "error", err)
-		os.Exit(1)
+		return errStartup
 	}
 
 	// Country lookup for the admin's connection list, from a file the
@@ -839,7 +879,7 @@ func (p *program) run() {
 	// cannot pick the IP that login lockout and rate limits are keyed on.
 	if err := router.SetTrustedProxies(cfg.TrustedProxyList()); err != nil {
 		slog.Error("invalid trusted proxies", "value", cfg.TrustedProxies, "error", err)
-		os.Exit(1)
+		return errStartup
 	}
 	router.Use(gin.Recovery())
 
@@ -1017,28 +1057,7 @@ func (p *program) run() {
 	}
 	hub.SetTRInstanceSync(trManager)
 	trEvents, trUnsubscribe := trManager.Subscribe()
-	go func() {
-		defer trUnsubscribe()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case ev, ok := <-trEvents:
-				if !ok {
-					return
-				}
-				// Admin event topic is exactly the trmqtt EventType value.
-				// Payload includes instance_id/label so the frontend can
-				// route to the right per-instance view.
-				hub.BroadcastAdminEvent(string(ev.Type), map[string]any{
-					"instanceId": ev.InstanceID,
-					"label":      ev.Label,
-					"payload":    ev.Payload,
-					"error":      formatTRMqttErr(ev.Err),
-				})
-			}
-		}
-	}()
+	go relayTREvents(ctx, trEvents, trUnsubscribe, hub)
 
 	// Start transcription result consumer (stores results in DB, broadcasts TRN).
 	go consumeTranscriptionResults(ctx, queries, hub, transcriberMgr)
@@ -1144,6 +1163,7 @@ func (p *program) run() {
 	trManager.Stop()
 	_ = geoDB.Close()
 	slog.Info("server: shutdown complete")
+	return nil
 }
 
 // startTLSServer starts an HTTPS server with the provided certificate and key files.
@@ -1432,7 +1452,7 @@ func migrateSecrets(ctx context.Context, queries *db.Queries, sqlDB *sql.DB, enc
 	if err != nil {
 		return fmt.Errorf("begin transaction: %w", err)
 	}
-	defer tx.Rollback() //nolint:errcheck
+	defer tx.Rollback()
 
 	qtx := queries.WithTx(tx)
 	migrated := 0

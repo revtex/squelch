@@ -1,0 +1,6 @@
+# ShellCheck settings. Changing this file needs the user's OK (scripts/rule_changes.py lists it).
+# Follow `. file` into the files a script sources, found beside the script.
+external-sources=true
+source-path=SCRIPTDIR
+# Optional checks: a bare `[ "$x" ]`, and `which` instead of `command -v`.
+enable=avoid-nullary-conditions,deprecate-which

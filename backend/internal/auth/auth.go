@@ -10,9 +10,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"github.com/golang-jwt/jwt/v5"
-	"github.com/google/uuid"
-	"golang.org/x/crypto/bcrypt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -20,6 +17,10 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/golang-jwt/jwt/v5"
+	"github.com/google/uuid"
+	"golang.org/x/crypto/bcrypt"
 )
 
 // HashAPIKey returns a stable SHA-256 hex digest of an API key.
@@ -62,7 +63,7 @@ var (
 
 // JWTSecret returns the current signing key. Exposed for callers that embed
 // the auth package in test harnesses.
-func JWTSecret() []byte { //nolint:revive
+func JWTSecret() []byte {
 	jwtSecretMu.RLock()
 	if len(jwtSecretVal) > 0 {
 		s := jwtSecretVal

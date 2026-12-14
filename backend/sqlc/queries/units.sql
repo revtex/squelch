@@ -1,13 +1,31 @@
 -- name: GetUnit :one
-SELECT * FROM units WHERE id = ? LIMIT 1;
+SELECT
+    id,
+    system_id,
+    unit_id,
+    label,
+    "order"
+FROM units
+WHERE id = ?;
 
 -- name: GetUnitBySystemAndUnitID :one
-SELECT * FROM units
-WHERE system_id = ? AND unit_id = ?
-LIMIT 1;
+SELECT
+    id,
+    system_id,
+    unit_id,
+    label,
+    "order"
+FROM units
+WHERE system_id = ? AND unit_id = ?;
 
 -- name: ListUnitsBySystem :many
-SELECT * FROM units
+SELECT
+    id,
+    system_id,
+    unit_id,
+    label,
+    "order"
+FROM units
 WHERE system_id = ?
 ORDER BY "order" ASC, unit_id ASC;
 
@@ -27,12 +45,13 @@ INSERT INTO units (
 -- name: UpdateUnit :exec
 UPDATE units SET
     unit_id = :unit_id,
-    label   = :label,
+    label = :label,
     "order" = :order
 WHERE id = :id;
 
 -- name: DeleteUnit :exec
-DELETE FROM units WHERE id = ?;
+DELETE FROM units
+WHERE id = ?;
 
 -- name: UpsertUnit :exec
 INSERT INTO units (system_id, unit_id, label, "order")
@@ -41,4 +60,11 @@ ON CONFLICT (system_id, unit_id) DO UPDATE SET
     label = COALESCE(excluded.label, units.label);
 
 -- name: ListAllUnits :many
-SELECT * FROM units ORDER BY system_id ASC, "order" ASC, unit_id ASC;
+SELECT
+    id,
+    system_id,
+    unit_id,
+    label,
+    "order"
+FROM units
+ORDER BY system_id ASC, "order" ASC, unit_id ASC;

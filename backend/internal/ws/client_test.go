@@ -414,7 +414,7 @@ func TestWSAccept_DoesNotNegotiateCompression(t *testing.T) {
 		if err != nil {
 			return
 		}
-		defer conn.CloseNow() //nolint:errcheck // test teardown
+		defer conn.CloseNow()
 		_, _, _ = conn.Read(r.Context())
 	}))
 	defer srv.Close()
@@ -424,7 +424,7 @@ func TestWSAccept_DoesNotNegotiateCompression(t *testing.T) {
 	if err != nil {
 		t.Fatalf("dial: %v", err)
 	}
-	defer conn.Close() //nolint:errcheck // test teardown
+	defer conn.Close()
 
 	// A browser-style offer, which the server must decline.
 	req := "GET /ws HTTP/1.1\r\n" +
@@ -445,7 +445,7 @@ func TestWSAccept_DoesNotNegotiateCompression(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read response: %v", err)
 	}
-	defer resp.Body.Close() //nolint:errcheck // test teardown
+	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusSwitchingProtocols {
 		t.Fatalf("status = %d, want 101", resp.StatusCode)

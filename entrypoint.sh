@@ -1,17 +1,13 @@
 #!/bin/sh
+# Runs as appuser (uid 1001), never root (docs/adr/0013). A bind-mounted data folder must be
+# writable by that user: chown -R 1001:1001 on the host folder.
 set -e
 
 # Resolve paths from env (match Dockerfile defaults).
 DB_FILE="${SQUELCH_DB_FILE:-/data/squelch.db}"
 REC_DIR="${SQUELCH_RECORDINGS_DIR:-/data/recordings}"
-DB_DIR="$(dirname "$DB_FILE")"
 
 # Ensure directories exist.
-mkdir -p "$REC_DIR" "$DB_DIR"
+mkdir -p "$REC_DIR" "$(dirname "$DB_FILE")"
 
-# Fix ownership so appuser (1001) can write to bind-mounted dirs.
-chown appuser:appuser "$DB_DIR" "$REC_DIR" 2>/dev/null || true
-chown appuser:appuser "$DB_FILE" 2>/dev/null || true
-
-# Drop privileges and exec the Go binary.
-exec su-exec appuser ./squelch "$@"
+exec ./squelch "$@"

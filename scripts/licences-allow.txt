@@ -1,0 +1,2 @@
+package github.com/eclipse/paho.golang  # EPL-2.0 or EDL-1.0 (BSD-3-Clause style); Squelch takes it under EDL-1.0. licences.py reads "GPL" from the EPL's "Secondary License" clause.
+package github.com/kardianos/service    # zlib licence (permissive), which licences.py does not recognise.

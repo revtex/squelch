@@ -8,7 +8,7 @@ import (
 
 // ContentDisposition builds an RFC 6266 Content-Disposition header
 // value with both a legacy filename= token (ASCII-only, sanitised) and the
-// percent-encoded filename*=UTF-8'' token for non-ASCII / unsafe characters.
+// percent-encoded filename*=UTF-8” token for non-ASCII / unsafe characters.
 // The caller supplies the disposition type (e.g. "inline" or "attachment").
 func ContentDisposition(dispType, filename string) string {
 	if filename == "" {

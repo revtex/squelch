@@ -208,7 +208,7 @@ func (h *Handler) ImportTalkgroups(c *gin.Context) {
 		tgID, err := strconv.ParseInt(tgIDStr, 10, 64)
 		if err != nil {
 			failed++
-			return nil //nolint:nilerr
+			return nil //nolint:nilerr // a bad talkgroup ID fails this row only: it is counted, and the import goes on
 		}
 
 		_, existsErr := h.queries.GetTalkgroupBySystemAndTGID(ctx, db.GetTalkgroupBySystemAndTGIDParams{
@@ -433,7 +433,7 @@ func (h *Handler) ImportUnits(c *gin.Context) {
 		unitID, perr := strconv.ParseInt(unitIDStr, 10, 64)
 		if perr != nil {
 			failed++
-			return nil //nolint:nilerr
+			return nil //nolint:nilerr // a bad unit ID fails this row only: it is counted, and the import goes on
 		}
 
 		_, existsErr := h.queries.GetUnitBySystemAndUnitID(ctx, db.GetUnitBySystemAndUnitIDParams{

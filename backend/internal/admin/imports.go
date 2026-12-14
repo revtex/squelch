@@ -118,7 +118,7 @@ func (o *Operations) ImportConfig(ctx context.Context, params json.RawMessage, c
 	if err != nil {
 		return nil, fmt.Errorf("database error: %w", err)
 	}
-	defer tx.Rollback() //nolint:errcheck
+	defer tx.Rollback()
 	qtx := o.Queries.WithTx(tx)
 	res := RestoreResult{OK: true, Mode: f.Mode, Snapshot: snapshot, Updated: preview.changed()}
 	now := time.Now().Unix()

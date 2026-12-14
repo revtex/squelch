@@ -140,7 +140,7 @@ func TestParseTrunkRecorder_MissingAudio_ReturnsNil(t *testing.T) {
 	}
 	data, _ := json.Marshal(sidecar)
 	jsonPath := filepath.Join(dir, "call_1700000000.json")
-	os.WriteFile(jsonPath, data, 0644) //nolint:errcheck
+	os.WriteFile(jsonPath, data, 0644)
 
 	dw := dwFor("trunk-recorder", dir)
 	parsed, err := parseTrunkRecorder(dw, jsonPath)
@@ -158,7 +158,7 @@ func TestParseTrunkRecorder_MissingJSON_ReturnsNil(t *testing.T) {
 
 	// Write only the audio file — no JSON sidecar.
 	audioPath := filepath.Join(dir, "call_1700000000.mp3")
-	os.WriteFile(audioPath, []byte("ID3FAKE"), 0644) //nolint:errcheck
+	os.WriteFile(audioPath, []byte("ID3FAKE"), 0644)
 
 	dw := dwFor("trunk-recorder", dir)
 	parsed, err := parseTrunkRecorder(dw, audioPath)
@@ -174,7 +174,7 @@ func TestParseTrunkRecorder_MissingJSON_ReturnsNil(t *testing.T) {
 func TestParseTrunkRecorder_NonAudioNonJSON_ReturnsNil(t *testing.T) {
 	dir := t.TempDir()
 	txtPath := filepath.Join(dir, "readme.txt")
-	os.WriteFile(txtPath, []byte("text"), 0644) //nolint:errcheck
+	os.WriteFile(txtPath, []byte("text"), 0644)
 
 	dw := dwFor("trunk-recorder", dir)
 	parsed, err := parseTrunkRecorder(dw, txtPath)
@@ -203,8 +203,8 @@ func TestParseTrunkRecorder_SourcesJSONPreserved(t *testing.T) {
 	data, _ := json.Marshal(sidecar)
 	jsonPath := filepath.Join(dir, "x.json")
 	audioPath := filepath.Join(dir, "x.mp3")
-	os.WriteFile(jsonPath, data, 0644)      //nolint:errcheck
-	os.WriteFile(audioPath, []byte{}, 0644) //nolint:errcheck
+	os.WriteFile(jsonPath, data, 0644)
+	os.WriteFile(audioPath, []byte{}, 0644)
 
 	dw := dwFor("trunk-recorder", dir)
 	parsed, err := parseTrunkRecorder(dw, audioPath)
@@ -228,7 +228,7 @@ func TestParseSDRTrunk_FilenamePattern(t *testing.T) {
 	dir := t.TempDir()
 	// Filename: <systemID>_<talkgroupID>_<unixTs>.mp3
 	audioPath := filepath.Join(dir, "1_12345_1700000000.mp3")
-	os.WriteFile(audioPath, []byte("ID3FAKE"), 0644) //nolint:errcheck
+	os.WriteFile(audioPath, []byte("ID3FAKE"), 0644)
 
 	dw := dwFor("sdrtrunk", dir)
 	parsed, err := parseSDRTrunk(dw, audioPath)
@@ -256,7 +256,7 @@ func TestParseSDRTrunk_FilenamePattern(t *testing.T) {
 func TestParseSDRTrunk_DirMonitorSystemIDOverride(t *testing.T) {
 	dir := t.TempDir()
 	audioPath := filepath.Join(dir, "1_12345_1700000000.mp3")
-	os.WriteFile(audioPath, []byte("ID3FAKE"), 0644) //nolint:errcheck
+	os.WriteFile(audioPath, []byte("ID3FAKE"), 0644)
 
 	dw := db.Dirmonitor{
 		ID:        1,
@@ -285,7 +285,7 @@ func TestParseSDRTrunk_DirMonitorSystemIDOverride(t *testing.T) {
 func TestParseSDRTrunk_DirMonitorTalkgroupIDOverride(t *testing.T) {
 	dir := t.TempDir()
 	audioPath := filepath.Join(dir, "1_12345_1700000000.mp3")
-	os.WriteFile(audioPath, []byte("ID3FAKE"), 0644) //nolint:errcheck
+	os.WriteFile(audioPath, []byte("ID3FAKE"), 0644)
 
 	dw := db.Dirmonitor{
 		ID:          1,
@@ -309,7 +309,7 @@ func TestParseSDRTrunk_DirMonitorTalkgroupIDOverride(t *testing.T) {
 func TestParseSDRTrunk_FrequencyFromDirMonitor(t *testing.T) {
 	dir := t.TempDir()
 	audioPath := filepath.Join(dir, "1_12345_1700000000.mp3")
-	os.WriteFile(audioPath, []byte("ID3FAKE"), 0644) //nolint:errcheck
+	os.WriteFile(audioPath, []byte("ID3FAKE"), 0644)
 
 	dw := db.Dirmonitor{
 		ID:        1,
@@ -329,7 +329,7 @@ func TestParseSDRTrunk_FrequencyFromDirMonitor(t *testing.T) {
 func TestParseSDRTrunk_NonAudioFile_ReturnsNil(t *testing.T) {
 	dir := t.TempDir()
 	txtPath := filepath.Join(dir, "1_12345_1700000000.txt")
-	os.WriteFile(txtPath, []byte("text"), 0644) //nolint:errcheck
+	os.WriteFile(txtPath, []byte("text"), 0644)
 
 	dw := dwFor("sdrtrunk", dir)
 	parsed, err := parseSDRTrunk(dw, txtPath)
@@ -346,7 +346,7 @@ func TestParseSDRTrunk_InvalidFilenameUsesModTime(t *testing.T) {
 	dir := t.TempDir()
 	// Filename doesn't match the expected pattern — ts will be 0, so mod time is used.
 	audioPath := filepath.Join(dir, "recording.mp3")
-	os.WriteFile(audioPath, []byte("ID3FAKE"), 0644) //nolint:errcheck
+	os.WriteFile(audioPath, []byte("ID3FAKE"), 0644)
 
 	dw := dwFor("sdrtrunk", dir)
 	parsed, err := parseSDRTrunk(dw, audioPath)
@@ -377,7 +377,7 @@ func TestParserForType_SDRTrunkAlias(t *testing.T) {
 func TestParseRTLSDRAirband_WithDirMonitorOverrides(t *testing.T) {
 	dir := t.TempDir()
 	audioPath := filepath.Join(dir, "rec.wav")
-	os.WriteFile(audioPath, []byte("RIFF"), 0644) //nolint:errcheck
+	os.WriteFile(audioPath, []byte("RIFF"), 0644)
 
 	dw := db.Dirmonitor{
 		ID:          1,
@@ -412,7 +412,7 @@ func TestParseRTLSDRAirband_WithDirMonitorOverrides(t *testing.T) {
 func TestParseRTLSDRAirband_NonAudio_ReturnsNil(t *testing.T) {
 	dir := t.TempDir()
 	txtPath := filepath.Join(dir, "file.txt")
-	os.WriteFile(txtPath, []byte("x"), 0644) //nolint:errcheck
+	os.WriteFile(txtPath, []byte("x"), 0644)
 
 	parsed, err := parseRTLSDRAirband(dwFor("rtlsdr-airband", dir), txtPath)
 	if err != nil {
@@ -459,7 +459,7 @@ func TestParseRTLSDRAirband_TimestampFromFilename(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
 			audioPath := filepath.Join(dir, tc.filename)
-			os.WriteFile(audioPath, []byte("ID3FAKEMP3DATA"), 0644) //nolint:errcheck
+			os.WriteFile(audioPath, []byte("ID3FAKEMP3DATA"), 0644)
 
 			dw := dwFor("rtlsdr-airband", dir)
 			parsed, err := parseRTLSDRAirband(dw, audioPath)
@@ -484,7 +484,7 @@ func TestParseRTLSDRAirband_TimestampFromFilename(t *testing.T) {
 func TestParseRTLSDRAirband_FreqConfigOverridesFilename(t *testing.T) {
 	dir := t.TempDir()
 	audioPath := filepath.Join(dir, "TOWER_20240115_143522_120500000.mp3")
-	os.WriteFile(audioPath, []byte("ID3FAKEMP3DATA"), 0644) //nolint:errcheck
+	os.WriteFile(audioPath, []byte("ID3FAKEMP3DATA"), 0644)
 
 	dw := db.Dirmonitor{
 		ID:        1,
@@ -510,7 +510,7 @@ func TestParseRTLSDRAirband_FreqConfigOverridesFilename(t *testing.T) {
 func TestParseDSDPlus_WithDirMonitorOverrides(t *testing.T) {
 	dir := t.TempDir()
 	audioPath := filepath.Join(dir, "call.mp3")
-	os.WriteFile(audioPath, []byte("ID3"), 0644) //nolint:errcheck
+	os.WriteFile(audioPath, []byte("ID3"), 0644)
 
 	dw := db.Dirmonitor{
 		ID:          1,
@@ -534,7 +534,7 @@ func TestParseDSDPlus_WithDirMonitorOverrides(t *testing.T) {
 func TestParseDSDPlus_NonAudio_ReturnsNil(t *testing.T) {
 	dir := t.TempDir()
 	p := filepath.Join(dir, "file.txt")
-	os.WriteFile(p, []byte("x"), 0644) //nolint:errcheck
+	os.WriteFile(p, []byte("x"), 0644)
 
 	parsed, err := parseDSDPlus(dwFor("dsdplus", dir), p)
 	if err != nil {
@@ -548,12 +548,12 @@ func TestParseDSDPlus_NonAudio_ReturnsNil(t *testing.T) {
 func TestParseDSDPlus_FilenameMetadata(t *testing.T) {
 	// Simulate DSD+ directory structure: parent folder ending in YYYYMMDD.
 	dateDir := filepath.Join(t.TempDir(), "20250817")
-	os.MkdirAll(dateDir, 0755) //nolint:errcheck
+	os.MkdirAll(dateDir, 0755)
 
 	// DSD+ filename: HHMMSS_[data]_P25(BS)_12345-Site1_[54241][Fire Dispatch]_[4424001].mp3
 	filename := "143022_[some data]_P25(BS)_12345-Site1_[54241][Fire Dispatch]_[4424001].mp3"
 	audioPath := filepath.Join(dateDir, filename)
-	os.WriteFile(audioPath, []byte("ID3"), 0644) //nolint:errcheck
+	os.WriteFile(audioPath, []byte("ID3"), 0644)
 
 	dw := db.Dirmonitor{ID: 1, Directory: dateDir, Type: "dsdplus"}
 	parsed, err := parseDSDPlus(dw, audioPath)
@@ -597,12 +597,12 @@ func TestParseDSDPlus_FilenameMetadata(t *testing.T) {
 
 func TestParseDSDPlus_PunctuationLabelIgnored(t *testing.T) {
 	dateDir := filepath.Join(t.TempDir(), "20250817")
-	os.MkdirAll(dateDir, 0755) //nolint:errcheck
+	os.MkdirAll(dateDir, 0755)
 
 	// Talkgroup label is just punctuation "---" — should be ignored.
 	filename := "143022_[x]_DMR(BS)_100-Site_[999][---]_[1234].mp3"
 	audioPath := filepath.Join(dateDir, filename)
-	os.WriteFile(audioPath, []byte("ID3"), 0644) //nolint:errcheck
+	os.WriteFile(audioPath, []byte("ID3"), 0644)
 
 	dw := db.Dirmonitor{ID: 1, Directory: dateDir, Type: "dsdplus"}
 	parsed, err := parseDSDPlus(dw, audioPath)
@@ -622,7 +622,7 @@ func TestParseDSDPlus_PunctuationLabelIgnored(t *testing.T) {
 func TestParseProScan_WithDirMonitorOverrides(t *testing.T) {
 	dir := t.TempDir()
 	audioPath := filepath.Join(dir, "scan.mp3")
-	os.WriteFile(audioPath, []byte("ID3"), 0644) //nolint:errcheck
+	os.WriteFile(audioPath, []byte("ID3"), 0644)
 
 	dw := db.Dirmonitor{
 		ID:          1,
@@ -651,7 +651,7 @@ func TestParseProScan_WithDirMonitorOverrides(t *testing.T) {
 func TestParseGeneric_AudioFile(t *testing.T) {
 	dir := t.TempDir()
 	audioPath := filepath.Join(dir, "rec.flac")
-	os.WriteFile(audioPath, []byte("fLaC"), 0644) //nolint:errcheck
+	os.WriteFile(audioPath, []byte("fLaC"), 0644)
 
 	dw := db.Dirmonitor{
 		ID:          1,
@@ -678,7 +678,7 @@ func TestParseGeneric_AudioFile(t *testing.T) {
 func TestParseGeneric_NonAudio_ReturnsNil(t *testing.T) {
 	dir := t.TempDir()
 	p := filepath.Join(dir, "data.bin")
-	os.WriteFile(p, []byte("x"), 0644) //nolint:errcheck
+	os.WriteFile(p, []byte("x"), 0644)
 
 	parsed, err := parseGeneric(dwFor("generic", dir), p)
 	if err != nil {
@@ -808,8 +808,8 @@ func TestParseTrunkRecorder_SidecarTooLarge(t *testing.T) {
 	}
 	jsonPath := filepath.Join(dir, "big.json")
 	audioPath := filepath.Join(dir, "big.mp3")
-	os.WriteFile(jsonPath, largeData, 0644)      //nolint:errcheck
-	os.WriteFile(audioPath, []byte("ID3"), 0644) //nolint:errcheck
+	os.WriteFile(jsonPath, largeData, 0644)
+	os.WriteFile(audioPath, []byte("ID3"), 0644)
 
 	dw := dwFor("trunk-recorder", dir)
 	_, err := parseTrunkRecorder(dw, audioPath)
@@ -826,7 +826,7 @@ func TestParseTrunkRecorder_SidecarNotExist_ReturnsNil(t *testing.T) {
 
 	// Audio file present, but no sidecar.
 	audioPath := filepath.Join(dir, "nosidecar.mp3")
-	os.WriteFile(audioPath, []byte("ID3"), 0644) //nolint:errcheck
+	os.WriteFile(audioPath, []byte("ID3"), 0644)
 
 	dw := dwFor("trunk-recorder", dir)
 	parsed, err := parseTrunkRecorder(dw, audioPath)

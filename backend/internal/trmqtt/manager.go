@@ -317,11 +317,8 @@ func (e managerEmitter) emit(ev Event) { e.m.emit(ev) }
 // isDataEvent reports whether an event proves the recorder is publishing,
 // as opposed to our own connection lifecycle and lag warnings.
 func isDataEvent(t EventType) bool {
-	switch t {
-	case EventInstanceConnected, EventInstanceDisconnected, EventSnapshot, EventWarnLag, EventType(""):
-		return false
-	}
-	return true
+	return t != "" && t != EventInstanceConnected && t != EventInstanceDisconnected &&
+		t != EventSnapshot && t != EventWarnLag
 }
 
 // touchLastSeen records that a frame arrived for id, at most once per

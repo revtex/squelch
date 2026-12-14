@@ -7,8 +7,6 @@ package imports_test
 //   POST /api/admin/import/units
 //   POST /api/admin/import/groups
 //   POST /api/admin/import/tags
-//
-// Plan reference: docs/plans/native-api-design-plan.md §4.1.
 
 import (
 	"bytes"

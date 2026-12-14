@@ -504,7 +504,7 @@ func (o *Operations) TranscriptionDelete(ctx context.Context, params json.RawMes
 		return nil, fmt.Errorf("go-whisper unreachable: %w", err)
 	}
 	defer resp.Body.Close()
-	io.Copy(io.Discard, resp.Body) //nolint:errcheck
+	io.Copy(io.Discard, resp.Body) //nolint:errcheck // draining the body so the connection is reused; the status code is the answer
 
 	if resp.StatusCode != http.StatusNoContent && resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("go-whisper returned status %d", resp.StatusCode)

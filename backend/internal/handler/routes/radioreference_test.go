@@ -29,8 +29,6 @@ func seedTalkgroup(t *testing.T, q *db.Queries, systemID, talkgroupID int64, lab
 	return id
 }
 
-
-
 func multipartCSV(t *testing.T, systemID string, csvContent string) (*bytes.Buffer, string) {
 	t.Helper()
 	body := &bytes.Buffer{}

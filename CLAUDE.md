@@ -28,7 +28,7 @@ All commands run through Makefiles that delegate to `backend/` and `frontend/`. 
 make dev      # air (Go hot-reload) + Vite dev server together — primary dev loop
 make build    # frontend build → copy dist into backend embed dir → go build → ./build/squelch
 make test     # backend `go test ./...` + frontend `vitest --run`
-make lint     # golangci-lint + eslint (--max-warnings 0)
+make lint     # golangci-lint + eslint (--max-warnings 0) + prettier --check
 make generate # cd backend/sqlc && sqlc generate (run after any .sql change)
 make migrate  # apply DB migrations (go run ./cmd/migrate up)
 make clean    # remove build artifacts, generated swagger, local data/db
@@ -71,7 +71,7 @@ Packaged workflows live in `.claude/skills/` and are invoked as `/<name>`:
 
 **Single-binary deployment.** `make build` compiles the React app, embeds `frontend/dist/` into the Go binary via `go:embed` (`backend/internal/static`), and links it into one executable. There is no separate web server in production — the Go process serves both the API and the SPA.
 
-**Backend** (`backend/`, Go 1.26, Gin) follows golang-standards/project-layout:
+**Backend** (`backend/`, Go 1.27, Gin) follows golang-standards/project-layout:
 - `cmd/server/main.go` wires everything; `cmd/migrate` is a separate migration binary.
 - `internal/` holds all code (no public Go API). Each subpackage is one feature or cross-cutting concern: `audio` (FFmpeg worker pool), `auth` (JWT + refresh-token rotation), `ws` (WebSocket hub + protocol), `dirmonitor` (filesystem ingest watchers), `downstream`, `stream` (the server-side background audio stream), `trmqtt`, `secrets`, `safehttp` (hardened outbound HTTP client), `seed`, `db` (sqlc output + connection), etc. RadioReference lives under `handler/admin/radioreference/`, not as a top-level package.
 - **Transport vs. business logic split:** HTTP handlers (`internal/handler/`, feature-scoped subpackages, wired in `handler/routes/`) and WebSocket (`internal/ws/`) are thin transports; shared admin business logic lives in `internal/admin/` so both transports call into it.

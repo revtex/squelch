@@ -16,7 +16,7 @@ func Seed(ctx context.Context, db *sql.DB) error {
 	if err != nil {
 		return fmt.Errorf("begin seed transaction: %w", err)
 	}
-	defer tx.Rollback() //nolint:errcheck // rolled back intentionally on error path
+	defer tx.Rollback()
 
 	var seeded bool
 	if ok, err := seedAppState(ctx, tx); err != nil {

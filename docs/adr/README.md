@@ -44,6 +44,10 @@ than invent it: a reconstructed alternative is worse than none.
 | [0009](0009-country-from-a-local-database-only.md) | Country comes from a local database file only | Accepted |
 | [0010](0010-admin-has-its-own-type-and-component-styling.md) | The admin has its own type and component styling, derived from the scanner theme | Accepted |
 | [0011](0011-the-wordmark-is-fixed-identity.md) | The SQUELCH wordmark is fixed identity, outside any redesign | Accepted |
+| [0012](0012-keep-the-own-migration-runner.md) | Keep Squelch's own migration runner under the project standard | Accepted |
+| [0013](0013-container-image-stays-on-alpine.md) | The container image stays on Alpine and runs as a non-root user | Accepted |
+| [0014](0014-ci-stays-on-github-actions.md) | CI stays on GitHub Actions and runs the standard's checks | Accepted |
+| [0015](0015-go-1-27-and-sqlc-1-31.md) | Go 1.27.5 and sqlc 1.31.1 | Accepted |
 
 ## Not yet written
 

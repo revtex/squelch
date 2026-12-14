@@ -2,6 +2,7 @@ package connections
 
 import (
 	"context"
+	"net/http"
 	"net/http/httptest"
 	"net/netip"
 	"strings"
@@ -146,7 +147,7 @@ func TestClientFromRequest(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			req := httptest.NewRequest("GET", "/", nil)
+			req := httptest.NewRequest(http.MethodGet, "/", nil)
 			req.RemoteAddr = tc.remoteAddr
 			req.Header.Set("User-Agent", "test-agent")
 			c := ClientFromRequest(req, tc.resolved)
@@ -164,7 +165,7 @@ func TestClientFromRequest(t *testing.T) {
 }
 
 func TestClientFromRequest_CapsUserAgent(t *testing.T) {
-	req := httptest.NewRequest("GET", "/", nil)
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
 	req.Header.Set("User-Agent", strings.Repeat("é", maxUserAgentLen)) // 2 bytes each
 	ua := ClientFromRequest(req, "").UserAgent
 	if len(ua) > maxUserAgentLen {

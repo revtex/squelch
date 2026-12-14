@@ -13,6 +13,7 @@ test:
 
 lint:
 	pnpm lint
+	pnpm format:check
 
 clean:
 	rm -rf dist

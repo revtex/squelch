@@ -1,6 +1,7 @@
 package routes_test
 
 import (
+	"net/http"
 	"testing"
 )
 
@@ -11,7 +12,7 @@ func TestListenerWSAlias(t *testing.T) {
 
 	var legacyHandler, canonicalHandler string
 	for _, rt := range router.Routes() {
-		if rt.Method != "GET" {
+		if rt.Method != http.MethodGet {
 			continue
 		}
 		switch rt.Path {

@@ -66,7 +66,7 @@ func (p *Processor) Store(ctx context.Context, fh *multipart.FileHeader, mode Co
 	}
 	if _, err := io.Copy(dst, src); err != nil {
 		dst.Close()
-		os.Remove(destPath) //nolint:errcheck
+		os.Remove(destPath)
 		return "", fmt.Errorf("write audio file: %w", err)
 	}
 	dst.Close()
@@ -113,11 +113,11 @@ func (p *Processor) StoreReader(ctx context.Context, src io.Reader, name string,
 	}
 	if _, err := io.Copy(dst, src); err != nil {
 		dst.Close()
-		os.Remove(destPath) //nolint:errcheck
+		os.Remove(destPath)
 		return "", fmt.Errorf("copy audio file: %w", err)
 	}
 	if err := dst.Close(); err != nil {
-		os.Remove(destPath) //nolint:errcheck
+		os.Remove(destPath)
 		return "", fmt.Errorf("close audio file: %w", err)
 	}
 	slog.Debug("audio: file written", "path", destPath)
@@ -158,7 +158,7 @@ func (p *Processor) convertStored(ctx context.Context, dayDir, destPath string, 
 	}
 	ffmpegOut, placeholder, err := createUniqueFile(dayDir, reserveName)
 	if err != nil {
-		os.Remove(destPath) //nolint:errcheck
+		os.Remove(destPath)
 		return "", fmt.Errorf("reserve conversion output: %w", err)
 	}
 	placeholder.Close()
@@ -166,8 +166,8 @@ func (p *Processor) convertStored(ctx context.Context, dayDir, destPath string, 
 		outPath = ffmpegOut
 	}
 	fail := func(err error) (string, error) {
-		os.Remove(destPath)  //nolint:errcheck
-		os.Remove(ffmpegOut) //nolint:errcheck
+		os.Remove(destPath)
+		os.Remove(ffmpegOut)
 		return "", err
 	}
 
@@ -193,7 +193,7 @@ func (p *Processor) convertStored(ctx context.Context, dayDir, destPath string, 
 
 	if inPlace {
 		if err := os.Rename(ffmpegOut, outPath); err != nil {
-			os.Remove(ffmpegOut) //nolint:errcheck
+			os.Remove(ffmpegOut)
 			return "", fmt.Errorf("rename converted file: %w", err)
 		}
 	} else if err := os.Remove(destPath); err != nil && !os.IsNotExist(err) {

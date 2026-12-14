@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The Docker image now runs as the `appuser` account (UID and GID 1001)
+  from the start**, instead of starting as root, giving the data folders to
+  that account, then dropping to it. A folder an earlier image already started
+  on is fine. A new bind-mounted folder must be given to that account before
+  the first start, or Squelch cannot write to it:
+  `mkdir -p data && sudo chown 1001:1001 data`. The same goes for a data
+  folder restored from a backup: `sudo chown -R 1001:1001 data`.
+- **The Docker image's base images and FFmpeg version are pinned**, so a
+  rebuild gives the same image until they are updated on purpose.
+- Squelch now builds with Go 1.27.5 and sqlc 1.31.1.
+
 ### Fixed
 
 - **Transcription comes back by itself after a go-whisper outage.** If
@@ -89,7 +102,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   old.** Poisoned releases are usually pulled within days, so pnpm now skips
   any version published in the last 7 days when it resolves dependencies.
 
-## [3.1.0] — 2026-09-29
+## [3.1.0] - 2026-09-29
 
 ### Added
 
@@ -679,7 +692,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - After a restart, clients silently refresh their session once.
   - Talkgroup selections are capped at 50,000 entries per list.
 
-## [3.0.0] — 2026-09-19
+## [3.0.0] - 2026-09-19
 
 ### Fixed
 
@@ -757,7 +770,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The old product name is now absent from everything except one file in the
   migration tool, which needs it to read what earlier versions wrote.
 
-## [2.0.0] — 2026-09-18
+## [2.0.0] - 2026-09-18
 
 ### Changed
 
@@ -769,7 +782,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The CLI's stored login token moved to `~/.squelch-token`; the old file is still read, so existing sessions survive.
 - **The secrets encryption scheme is deliberately unchanged.** Its HKDF salt and info string still contain the old name because they are key-derivation inputs, not labels: renaming them would derive a different key and make every stored `enc::` secret — the JWT secret, downstream API keys, Trunk Recorder broker passwords — permanently undecryptable. A test now pins those constants so a future global rename cannot quietly break them.
 
-## [1.4.0] — 2026-09-18
+## [1.4.0] - 2026-09-18
 
 ### Added
 
@@ -831,7 +844,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Options** panel switched to a CSS-columns masonry layout (`columns-1 md:columns-2 xl:columns-3`) so the variable-height sections pack tightly with no large blank voids on wide screens. Sections use `break-inside-avoid` so each card stays whole. Single-toggle "Webhooks", "Trunk Recorder MQTT", and "Push Notifications" sections were merged into a unified **Integrations** group so the bottom of the page is no longer dominated by mostly-empty cards.
-## [1.3.3] — 2026-06-18
+## [1.3.3] - 2026-06-18
 
 ### Fixed
 
@@ -841,7 +854,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Updated frontend dependencies to clear all known npm advisories reported by Dependabot. `react-router` is bumped past 7.15.1 (fixes the vendored `turbo-stream` RCE, the `__manifest` DoS, the protocol-relative open redirect, and the PUT/PATCH/DELETE CSRF), and pinned overrides force patched `vite` (≥6.4.3, `server.fs.deny` bypass + `launch-editor` NTLM hash disclosure), `vitest` (≥3.2.6, UI-server arbitrary file read), `@babel/core` (≥7.29.6), `js-yaml` (≥4.2.0), and `brace-expansion` (≥5.0.6). No runtime behavior changes; `vite`/`vitest` stay on their existing majors.
 
-## [1.3.2] — 2026-04-29
+## [1.3.2] - 2026-04-29
 
 ### Fixed
 
@@ -852,14 +865,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Refresh-token rotation now tolerates a 30-second replay grace window for already-rotated tokens (per OAuth 2.0 Security BCP §4.13). When the same refresh cookie is presented twice within the window — parallel browser tabs, service-worker retries, page reload mid-rotation, or any scenario the per-tab single-flight cannot cover — the server returns the cached successor tokens issued on the original rotation instead of revoking the entire token family. Replays after the grace window still revoke the family, preserving the theft-detection signal.
 
-## [1.3.1] — 2026-04-29
+## [1.3.1] - 2026-04-29
 
 ### Fixed
 
 - Idle browser tabs no longer get logged out when the access JWT expires. The frontend now single-flights `POST /api/v1/auth/refresh` so simultaneous 401s on tab wake (config, calls list, listener TG selection, WebSocket reauth, scheduled refresh, etc.) coalesce onto one network request. Previously, parallel refresh attempts presented the same single-use refresh token; the server treated the second attempt as a replay and revoked the entire token family, forcing a re-login despite the 30-day refresh cookie.
 - Release workflow now creates the GitHub Release when a tag is pushed without one, instead of failing with `release not found` when uploading binaries. Future `git push --tags` releases publish artifacts without a manual `gh release create` step.
 
-## [1.3.0] — 2026-04-29
+## [1.3.0] - 2026-04-29
 
 ### Added
 
@@ -878,13 +891,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - API-key authentication on `/api/v1/*` upload routes accepts only `Authorization: Bearer <api-key>`; the legacy `X-API-Key` header, `?key=` query parameter, and `key=` form field continue to work on legacy routes only. JWT-shaped Bearer tokens on v1 API-key routes are rejected with `invalid_credentials`.
 - Swagger UI now documents every native `/api/v1/*` endpoint, not just the three previously annotated handlers. Legacy `/api/*` annotations remain in place until those routes are retired.
 
-## [1.2.1] — 2026-04-25
+## [1.2.1] - 2026-04-25
 
 ### Security
 
 - Pin transitive `postcss` to `>=8.5.10` via a pnpm override to address GHSA / CVE: "PostCSS has XSS via Unescaped `</style>` in its CSS Stringify Output" (medium). PostCSS is a dev-only dependency pulled in by Vite/Tailwind and never reaches the production runtime, but the override removes the Dependabot alert and ensures contributors building from source pick up the patched version.
 
-## [1.2.0] — 2026-04-25
+## [1.2.0] - 2026-04-25
 
 ### Added
 
@@ -997,7 +1010,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   established" browser console warning that appeared after a token-expiry
   reconnect.
 
-## [1.1.2] — 2026-04-24
+## [1.1.2] - 2026-04-24
 
 ### Security
 
@@ -1046,7 +1059,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   share one implementation. Addresses the same Snyk DOM-XSS finding for
   `SearchPanel.tsx`.
 
-## [1.1.1] — 2026-04-24
+## [1.1.1] - 2026-04-24
 
 ### Changed
 
@@ -1060,7 +1073,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New weekly `GHCR cleanup` workflow prunes leftover untagged and
   `sha-*`-only container versions from GHCR.
 
-## [1.1.0] — 2026-04-23
+## [1.1.0] - 2026-04-23
 
 ### Added
 
@@ -1080,7 +1093,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   built-in skylighting CSS is now neutralised so code aligns with the
   block's left edge and wraps cleanly.
 
-## [1.0.0] — 2026-04-23
+## [1.0.0] - 2026-04-23
 
 Initial public release. OpenScanner is a ground-up reimplementation of
 [rdio-scanner](https://github.com/chuot/rdio-scanner) as a single Go binary
@@ -1137,7 +1150,7 @@ Rdio Scanner streaming target).
 - **Documentation** — deployment guide, admin guide, recorder integration
   guide, architecture overview, API reference.
 
-### Known limitations
+**Known limitations:**
 
 - Let's Encrypt auto-cert is experimental and not yet exercised in
   production.
@@ -1150,4 +1163,13 @@ Rdio Scanner streaming target).
 [3.0.0]: https://github.com/revtex/squelch/releases/tag/v3.0.0
 [2.0.0]: https://github.com/revtex/squelch/releases/tag/v2.0.0
 [1.4.0]: https://github.com/revtex/squelch/releases/tag/v1.4.0
+[1.3.3]: https://github.com/revtex/squelch/releases/tag/v1.3.3
+[1.3.2]: https://github.com/revtex/squelch/releases/tag/v1.3.2
+[1.3.1]: https://github.com/revtex/squelch/releases/tag/v1.3.1
+[1.3.0]: https://github.com/revtex/squelch/releases/tag/v1.3.0
+[1.2.1]: https://github.com/revtex/squelch/releases/tag/v1.2.1
+[1.2.0]: https://github.com/revtex/squelch/releases/tag/v1.2.0
+[1.1.2]: https://github.com/revtex/squelch/releases/tag/v1.1.2
+[1.1.1]: https://github.com/revtex/squelch/releases/tag/v1.1.1
+[1.1.0]: https://github.com/revtex/squelch/releases/tag/v1.1.0
 [1.0.0]: https://github.com/revtex/squelch/releases/tag/v1.0.0

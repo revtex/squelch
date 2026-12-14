@@ -12,10 +12,10 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/revtex/squelch/internal/handler/routes"
 	"github.com/revtex/squelch/internal/audio"
 	"github.com/revtex/squelch/internal/auth"
 	"github.com/revtex/squelch/internal/db"
+	"github.com/revtex/squelch/internal/handler/routes"
 )
 
 // newTestEngineWithCalls creates a Gin engine wired with all routes including a

@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Go (installed directly to avoid Podman /tmp tmpfs issues with devcontainer features)
-ARG GO_VERSION=1.26.4
+ARG GO_VERSION=1.27.5
 RUN curl -sSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" \
     | tar -xz -C /usr/local
 ENV PATH="/usr/local/go/bin:/home/vscode/go/bin:${PATH}"
@@ -25,7 +25,7 @@ RUN curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash - \
     && npm install -g pnpm
 
 # sqlc
-ARG SQLC_VERSION=1.27.0
+ARG SQLC_VERSION=1.31.1
 RUN curl -sSL "https://github.com/sqlc-dev/sqlc/releases/download/v${SQLC_VERSION}/sqlc_${SQLC_VERSION}_linux_amd64.tar.gz" \
     | tar -xz -C /usr/local/bin sqlc
 

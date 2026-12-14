@@ -1,0 +1,90 @@
+# The project standard's checks: scripts/check.sh, as it runs locally (docs/adr/0014). Each part's
+# tools are installed at fixed versions (downloads checked against a checksum), actions are pinned
+# to a commit, and the job can only read the repository. Changing this file needs the user's OK
+# (scripts/rule_changes.py lists it).
+name: Checks
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request cancels the run still going.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Standard checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Tool folder on PATH
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      # Go at the release docs/adr/0015 names. go install checks the tools against Go's checksum
+      # database.
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version: "1.27.5"
+          cache-dependency-path: backend/go.sum
+      - name: Go tools
+        run: |
+          go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
+          go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+          go install github.com/swaggo/swag/cmd/swag@v1.16.4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.14"
+      - name: SQL tools
+        run: |
+          curl -fsSLo sqlc.tar.gz https://github.com/sqlc-dev/sqlc/releases/download/v1.31.1/sqlc_1.31.1_linux_amd64.tar.gz
+          echo "497ae4fcdfa64c5b0c311ffe4c2bd991e43991e82e5367792ed78bc2dca27354  sqlc.tar.gz" | sha256sum -c -
+          tar -xzf sqlc.tar.gz -C "$HOME/.local/bin" sqlc
+          rm sqlc.tar.gz
+          python -m pip install sqlfluff==4.6.0
+      # Node as the other workflows use it; pnpm at the version frontend/package.json pins
+      # (packageManager).
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: "22"
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+        with:
+          package_json_file: frontend/package.json
+      - name: Front end packages
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+      - name: Shell tools
+        run: |
+          curl -fsSLo "$HOME/.local/bin/shfmt" https://github.com/mvdan/sh/releases/download/v3.14.1/shfmt_v3.14.1_linux_amd64
+          echo "76e77641faa025814b77f153b29796b8e6fa2fca03e0c76a691608b86c7ea7bf  $HOME/.local/bin/shfmt" | sha256sum -c -
+          chmod 755 "$HOME/.local/bin/shfmt"
+          curl -fsSLo shellcheck.tar.xz https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.x86_64.tar.xz
+          echo "28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754  shellcheck.tar.xz" | sha256sum -c -
+          tar -xJf shellcheck.tar.xz --strip-components=1 -C "$HOME/.local/bin" shellcheck-v0.12.0/shellcheck
+          rm shellcheck.tar.xz
+      # hadolint, pinned and checked against its published checksum. GitHub's runners have Docker
+      # Compose, which checks the compose files without building anything.
+      - name: Docker tools
+        run: |
+          curl -fsSLo "$HOME/.local/bin/hadolint" https://github.com/hadolint/hadolint/releases/download/v2.16.1/hadolint-linux-x86_64
+          echo "a61d39d96e6567f80066a978f37374116392ebae7024f1e09130eb1c96402244  $HOME/.local/bin/hadolint" | sha256sum -c -
+          chmod 755 "$HOME/.local/bin/hadolint"
+      - name: Workflow lint tools
+        run: |
+          curl -fsSLo actionlint.tar.gz https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  actionlint.tar.gz" | sha256sum -c -
+          tar -xzf actionlint.tar.gz -C "$HOME/.local/bin" actionlint
+          rm actionlint.tar.gz
+          python -m pip install zizmor==1.33.1
+      - name: Checks
+        run: scripts/check.sh

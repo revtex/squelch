@@ -13,11 +13,20 @@ ORDER BY hour_bucket ASC;
 -- time of day (a fair comparison while today is still running), this
 -- week's calls, total calls and when the newest call was made.
 SELECT
-    (SELECT COUNT(*) FROM calls c1 WHERE c1.date_time >= sqlc.arg(today_start)) AS calls_today,
-    (SELECT COUNT(*) FROM calls c4 WHERE c4.date_time >= sqlc.arg(yesterday_start) AND c4.date_time < sqlc.arg(yesterday_until)) AS calls_yesterday,
-    (SELECT COUNT(*) FROM calls c2 WHERE c2.date_time >= sqlc.arg(week_start)) AS calls_this_week,
+    (
+        SELECT COUNT(*) FROM calls AS c1
+        WHERE c1.date_time >= @today_start
+    ) AS calls_today,
+    (
+        SELECT COUNT(*) FROM calls AS c4
+        WHERE c4.date_time >= @yesterday_start AND c4.date_time < @yesterday_until
+    ) AS calls_yesterday,
+    (
+        SELECT COUNT(*) FROM calls AS c2
+        WHERE c2.date_time >= @week_start
+    ) AS calls_this_week,
     (SELECT COUNT(*) FROM calls) AS calls_total,
-    CAST((SELECT COALESCE(MAX(c3.date_time), 0) FROM calls c3) AS INTEGER) AS last_call_at;
+    (SELECT CAST(COALESCE(MAX(c3.date_time), 0) AS INTEGER) FROM calls AS c3) AS last_call_at;
 
 -- name: GetTopTalkgroups :many
 -- Returns top N busiest talkgroups (by call count) in a time range.
@@ -29,9 +38,9 @@ SELECT
     t.name AS talkgroup_name,
     s.label AS system_label,
     COUNT(*) AS call_count
-FROM calls c
-LEFT JOIN talkgroups t ON t.id = c.talkgroup_id
-LEFT JOIN systems s ON s.id = c.system_id
+FROM calls AS c
+LEFT JOIN talkgroups AS t ON c.talkgroup_id = t.id
+LEFT JOIN systems AS s ON c.system_id = s.id
 WHERE c.date_time >= ?
 GROUP BY c.talkgroup_id
 ORDER BY call_count DESC

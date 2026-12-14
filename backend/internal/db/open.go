@@ -133,7 +133,7 @@ func applyOne(ctx context.Context, db *sql.DB, name string) error {
 	}
 
 	if _, err := tx.ExecContext(ctx, upSQL); err != nil {
-		tx.Rollback() //nolint:errcheck
+		tx.Rollback()
 		return fmt.Errorf("exec migration %q: %w", name, err)
 	}
 
@@ -141,7 +141,7 @@ func applyOne(ctx context.Context, db *sql.DB, name string) error {
 		`INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)`,
 		name, time.Now().Unix(),
 	); err != nil {
-		tx.Rollback() //nolint:errcheck
+		tx.Rollback()
 		return fmt.Errorf("record migration %q: %w", name, err)
 	}
 

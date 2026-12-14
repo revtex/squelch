@@ -29,8 +29,8 @@ func seedCallAtTime(t *testing.T, q *db.Queries, dateTimeUnix int64) (systemID, 
 	ctx := context.Background()
 
 	sysID, err := q.CreateSystem(ctx, db.CreateSystemParams{
-		SystemID:     1,
-		Label:        "Test System",
+		SystemID:               1,
+		Label:                  "Test System",
 		AutoPopulateTalkgroups: 0,
 	})
 	if err != nil {
@@ -67,8 +67,8 @@ func TestIsDuplicate_NoPreviousCall(t *testing.T) {
 	ctx := context.Background()
 
 	sysID, err := q.CreateSystem(ctx, db.CreateSystemParams{
-		SystemID:     1,
-		Label:        "Test",
+		SystemID:               1,
+		Label:                  "Test",
 		AutoPopulateTalkgroups: 0,
 	})
 	if err != nil {

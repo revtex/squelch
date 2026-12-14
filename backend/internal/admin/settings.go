@@ -204,7 +204,7 @@ func (o *Operations) ConfigUpdate(ctx context.Context, params json.RawMessage, c
 	if err != nil {
 		return nil, fmt.Errorf("failed to begin transaction: %w", err)
 	}
-	defer tx.Rollback() //nolint:errcheck
+	defer tx.Rollback()
 
 	qtx := o.Queries.WithTx(tx)
 	for _, s := range settings {

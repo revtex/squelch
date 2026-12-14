@@ -39,8 +39,17 @@ linters:
     - sqlclosecheck # db/sql: Stmt/Rows close checks
     - unconvert # unnecessary type conversions
     - unparam # function params always the same value / unused returns
+    # From the project standard's Go settings (docs/STANDARD.md):
+    - errname # error types end in Error, sentinel errors start with Err
+    - exhaustive # a switch on an enum covers every value
+    - gocritic # common correctness and style mistakes
+    - nolintlint # a //nolint names the linter and says why, and is still needed
+    - usestdlibvars # net/http and time constants instead of literals
 
   settings:
+    nolintlint:
+      require-explanation: true
+      require-specific: true
     errcheck:
       # Don't require checking the error on rollback/close — common idiom.
       exclude-functions:
@@ -128,3 +137,9 @@ issues:
   # Don't cap reports at 3/50 like the default.
   max-issues-per-linter: 0
   max-same-issues: 0
+
+# golangci-lint fmt formats the code; scripts/checks/go.sh fails on any difference.
+formatters:
+  enable:
+    - gofmt
+    - goimports

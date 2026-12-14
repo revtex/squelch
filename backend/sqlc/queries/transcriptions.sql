@@ -1,5 +1,15 @@
 -- name: GetTranscriptionByCallID :one
-SELECT * FROM transcriptions WHERE call_id = ? LIMIT 1;
+SELECT
+    id,
+    call_id,
+    "text",
+    segments,
+    language,
+    model,
+    duration_ms,
+    created_at
+FROM transcriptions
+WHERE call_id = ?;
 
 -- name: CreateTranscription :one
 INSERT INTO transcriptions (
@@ -33,14 +43,18 @@ SELECT
 FROM transcriptions;
 
 -- name: TranscriptionsByLanguage :many
-SELECT COALESCE(language, 'unknown') AS lang, COUNT(*) AS cnt
+SELECT
+    COALESCE(language, 'unknown') AS lang,
+    COUNT(*) AS cnt
 FROM transcriptions
 GROUP BY language
 ORDER BY cnt DESC
 LIMIT 10;
 
 -- name: TranscriptionsByModel :many
-SELECT COALESCE(model, 'unknown') AS model_name, COUNT(*) AS cnt
+SELECT
+    COALESCE(model, 'unknown') AS model_name,
+    COUNT(*) AS cnt
 FROM transcriptions
 GROUP BY model
 ORDER BY cnt DESC

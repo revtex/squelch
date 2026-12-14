@@ -72,6 +72,11 @@ Thumbs.db
 # are tracked while local settings and session state stay ignored.
 /.claude/*
 !/.claude/skills/
+# The project standard's per-edit check hook is shared too.
+!/.claude/settings.json
 /.mcp.json
 /.playwright-mcp/
 /test-playwright.png
+
+# The project standard's Python scripts (scripts/*.py)
+__pycache__/

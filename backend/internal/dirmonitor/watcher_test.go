@@ -129,7 +129,7 @@ func TestHandleFile_PathTraversal_Rejected(t *testing.T) {
 
 	// Write the file in a directory that is NOT under watchDir.
 	evilPath := filepath.Join(otherDir, "evil.mp3")
-	os.WriteFile(evilPath, fakeAudioData(), 0644) //nolint:errcheck
+	os.WriteFile(evilPath, fakeAudioData(), 0644)
 
 	dw := db.Dirmonitor{
 		ID:        1,
@@ -163,7 +163,7 @@ func TestHandleFile_ExtensionFilter_WrongExtension_Skipped(t *testing.T) {
 	watchDir := t.TempDir()
 
 	mp3Path := filepath.Join(watchDir, "call.mp3")
-	os.WriteFile(mp3Path, fakeAudioData(), 0644) //nolint:errcheck
+	os.WriteFile(mp3Path, fakeAudioData(), 0644)
 
 	// DirMonitor only accepts .wav files.
 	dw := db.Dirmonitor{
@@ -185,7 +185,7 @@ func TestHandleFile_ExtensionFilter_LeadingDot_Accepted(t *testing.T) {
 	// nil because the .json sidecar is missing, so ingestCall is never called.
 	// This lets us verify the extension filter passes without hitting the DB.
 	wavPath := filepath.Join(watchDir, "call.wav")
-	os.WriteFile(wavPath, []byte("RIFF"), 0644) //nolint:errcheck
+	os.WriteFile(wavPath, []byte("RIFF"), 0644)
 
 	// Extension stored with a leading dot — should still match.
 	dw := db.Dirmonitor{
@@ -205,7 +205,7 @@ func TestHandleFile_NoExtensionFilter_AllFilesProcessed(t *testing.T) {
 
 	// A non-audio file — generic parser will return nil, nil → ingestCall never called.
 	txtPath := filepath.Join(watchDir, "info.txt")
-	os.WriteFile(txtPath, []byte("text"), 0644) //nolint:errcheck
+	os.WriteFile(txtPath, []byte("text"), 0644)
 
 	dw := db.Dirmonitor{
 		ID:        1,
@@ -224,7 +224,7 @@ func TestHandleFile_ParserReturnsNil_IngestNotCalled(t *testing.T) {
 
 	// Non-audio file — all parsers return nil, nil for unknown extensions.
 	xmlPath := filepath.Join(watchDir, "meta.xml")
-	os.WriteFile(xmlPath, []byte("<x/>"), 0644) //nolint:errcheck
+	os.WriteFile(xmlPath, []byte("<x/>"), 0644)
 
 	dw := db.Dirmonitor{
 		ID:        1,
@@ -355,8 +355,8 @@ func TestHandleFile_Integration_MissingSystemID_Rejected(t *testing.T) {
 	data, _ := json.Marshal(sidecar)
 	jsonPath := filepath.Join(watchDir, "zero_ids.json")
 	audioPath := filepath.Join(watchDir, "zero_ids.mp3")
-	os.WriteFile(jsonPath, data, 0644)             //nolint:errcheck
-	os.WriteFile(audioPath, fakeAudioData(), 0644) //nolint:errcheck
+	os.WriteFile(jsonPath, data, 0644)
+	os.WriteFile(audioPath, fakeAudioData(), 0644)
 
 	dw := db.Dirmonitor{ID: 1, Directory: watchDir, Type: "trunk-recorder"}
 	svc := &Service{queries: queries, processor: processor, hub: nil}
@@ -392,8 +392,8 @@ func TestIngestCall_SDRTrunk_SystemLabelResolvesSystem(t *testing.T) {
 	// Existing system (as commonly configured from UI) is identified by label.
 	const systemLabel = "Ohio MARCS-IP - Lake County"
 	systemDBID, err := queries.CreateSystem(ctx, db.CreateSystemParams{
-		SystemID:     1,
-		Label:        systemLabel,
+		SystemID:               1,
+		Label:                  systemLabel,
 		AutoPopulateTalkgroups: 1,
 	})
 	if err != nil {
@@ -476,8 +476,8 @@ func TestHandleFile_Integration_AutoPopulate(t *testing.T) {
 			audioPath = filepath.Join(watchDir, "callB.mp3")
 		}
 
-		os.WriteFile(jsonPath, data, 0644)             //nolint:errcheck
-		os.WriteFile(audioPath, fakeAudioData(), 0644) //nolint:errcheck
+		os.WriteFile(jsonPath, data, 0644)
+		os.WriteFile(audioPath, fakeAudioData(), 0644)
 
 		dw := db.Dirmonitor{ID: int64(i + 1), Directory: watchDir, Type: "trunk-recorder"}
 		svc := &Service{queries: queries, processor: processor, hub: nil}
@@ -530,7 +530,7 @@ func TestHandleFile_Symlink_Escaping_Rejected(t *testing.T) {
 
 	// Create a real file outside the watch directory.
 	secretFile := filepath.Join(secretDir, "secret.mp3")
-	os.WriteFile(secretFile, fakeAudioData(), 0644) //nolint:errcheck
+	os.WriteFile(secretFile, fakeAudioData(), 0644)
 
 	// Create a symlink inside watchDir pointing to the secret file.
 	linkPath := filepath.Join(watchDir, "evil.mp3")

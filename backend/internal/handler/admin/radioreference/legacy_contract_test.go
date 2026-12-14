@@ -3,7 +3,6 @@ package radioreference_test
 // Phase N-0 — legacy contract freeze for the admin/radioreference handler package.
 //
 // Pins POST /api/admin/radioreference/preview/csv response envelope.
-// Plan reference: docs/plans/native-api-design-plan.md §4.1.
 
 import (
 	"bytes"

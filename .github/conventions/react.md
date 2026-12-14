@@ -27,7 +27,8 @@ shared rules and [PROJECT_LAYOUT.md](../PROJECT_LAYOUT.md) for structure.
 - `lucide-react` for icons (stroke-based, tree-shakeable — never ship the full icon pack)
 - Service Worker (`frontend/sw.ts`) for PWA app-shell caching + Web Push handling
 - Vitest + React Testing Library + `@testing-library/user-event` + jsdom for unit tests
-- ESLint 9 with `typescript-eslint`, `react-hooks`, `react-refresh` plugins; `--max-warnings 0` is the bar
+- Prettier formats every file (`pnpm format`, checked by `pnpm format:check` and `make lint`); settings in `.prettierrc.json`, printWidth 100
+- ESLint 10 with `typescript-eslint`, `react-hooks`, `react-refresh` plugins; `--max-warnings 0` is the bar
 - pnpm as the package manager
 
 ## Conventions

@@ -31,7 +31,7 @@ func IsDuplicate(ctx context.Context, queries *db.Queries, systemID, talkgroupID
 	if err != nil {
 		return false, err
 	}
-	if hasAtTimestamp != 0 {
+	if hasAtTimestamp {
 		return true, nil
 	}
 
@@ -55,7 +55,7 @@ func IsDuplicate(ctx context.Context, queries *db.Queries, systemID, talkgroupID
 		}
 		return false, err
 	}
-	isDup := found != 0
+	isDup := found
 	slog.Debug("audio: duplicate check result", "system", systemID, "talkgroup", talkgroupID, "is_duplicate", isDup)
 	return isDup, nil
 }

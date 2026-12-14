@@ -16,7 +16,7 @@ shared rules and [PROJECT_LAYOUT.md](../PROJECT_LAYOUT.md) for structure.
 
 ## Tech Stack
 
-- Go 1.26
+- Go 1.27
 - Gin HTTP framework
 - modernc.org/sqlite (pure Go SQLite driver, no CGO)
 - sqlc for type-safe query generation

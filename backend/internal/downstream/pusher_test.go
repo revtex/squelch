@@ -430,7 +430,7 @@ func TestPushCall_MultipartContainsRequiredFields(t *testing.T) {
 		ct := r.Header.Get("Content-Type")
 		_, params, err := mime.ParseMediaType(ct)
 		if err != nil {
-			http.Error(w, "bad content-type", 400)
+			http.Error(w, "bad content-type", http.StatusBadRequest)
 			return
 		}
 		reader := multipart.NewReader(r.Body, params["boundary"])
@@ -440,7 +440,7 @@ func TestPushCall_MultipartContainsRequiredFields(t *testing.T) {
 				break
 			}
 			if err != nil {
-				http.Error(w, err.Error(), 400)
+				http.Error(w, err.Error(), http.StatusBadRequest)
 				return
 			}
 			data, _ := io.ReadAll(part)

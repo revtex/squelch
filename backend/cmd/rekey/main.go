@@ -305,7 +305,7 @@ func rewrite(ctx context.Context, db *sql.DB, pending []candidate, passphrase st
 	if err != nil {
 		return fmt.Errorf("begin: %w", err)
 	}
-	defer tx.Rollback() //nolint:errcheck // no-op once committed
+	defer tx.Rollback()
 
 	for _, c := range pending {
 		plain, err := decryptLegacy(c.value, passphrase)

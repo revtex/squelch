@@ -41,8 +41,12 @@ recorder config works with a URL change. See [Coming from rdio-scanner](#coming-
 ```bash
 git clone https://github.com/revtex/squelch.git
 cd squelch
+mkdir -p data && sudo chown 1001:1001 data
 docker compose up -d
 ```
+
+The server runs as UID 1001 inside the container, so it needs a `data` folder
+that account owns.
 
 Then open **<http://localhost:3022>** and follow the first-run setup to create
 your admin account.

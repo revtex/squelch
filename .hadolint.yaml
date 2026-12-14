@@ -1,0 +1,3 @@
+# hadolint settings: every finding fails the check. Changing this file needs the user's OK
+# (scripts/rule_changes.py lists it).
+failure-threshold: style

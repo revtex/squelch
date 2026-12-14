@@ -32,8 +32,13 @@ If you have Docker installed, you can be up and running in a couple of minutes.
 
    ```bash
    mkdir -p squelch/data
+   sudo chown 1001:1001 squelch/data
    cd squelch
    ```
+
+   The server runs as `appuser` (UID and GID 1001) inside the container, so the
+   folder must belong to that account. If Docker creates it for you, it belongs
+   to root and Squelch cannot write to it.
 
 2. Create a file called `docker-compose.yml` with this content:
 
@@ -248,6 +253,12 @@ Once you're logged in, head to **Admin → Systems** to set up your first trunke
 The `./data` folder you mounted in the compose file holds everything Squelch needs to remember: the SQLite database (`squelch.db`), the server log file (`squelch.log`, written alongside the database), and the audio recordings (`recordings/`). Anything else Squelch creates — cached transcription models, temporary files — lives inside the container and can be thrown away without losing your data.
 
 Keep that `./data` folder safe, and you can reinstall, upgrade, or move to a new machine without losing anything.
+
+The folder, and everything in it, must belong to UID and GID 1001, the `appuser` account the server runs as. Squelch does not change ownership itself. After restoring a backup or copying the folder from another machine, give it back to that account:
+
+```bash
+sudo chown -R 1001:1001 data
+```
 
 ---
 
@@ -596,8 +607,8 @@ reads the same file when you need it.
    openssl rand -hex 32 > squelch-encryption.key
    ```
 
-2. Make it readable by the container. Squelch drops privileges to `appuser`
-   (uid/gid **1001**) before it reads anything, so a key file owned only by you
+2. Make it readable by the container. Squelch runs as `appuser`
+   (uid/gid **1001**) inside the container, so a key file owned only by you
    will fail with `permission denied` and the container will restart-loop:
 
    ```bash

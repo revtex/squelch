@@ -22,7 +22,7 @@ Where this page and those disagree, they win.
 
 ## Setting up
 
-You need **Go 1.26**, **Node 22**, and **pnpm 10**. The frontend uses pnpm, not
+You need **Go 1.27**, **Node 22**, and **pnpm 10**. The frontend uses pnpm, not
 npm.
 
 The quickest path is the dev container: open the repo in a container-aware
@@ -57,7 +57,7 @@ All of these run from the repo root.
 make dev        # air (Go hot-reload) + Vite dev server together
 make build      # frontend build → embed into the Go binary → ./build/squelch
 make test       # go test ./... + vitest --run
-make lint       # golangci-lint + eslint (--max-warnings 0)
+make lint       # golangci-lint + eslint (--max-warnings 0) + prettier --check
 make generate   # regenerate database code — run after any .sql change
 make migrate    # apply database migrations
 make clean      # remove build artifacts, generated swagger, local data/db
@@ -96,7 +96,8 @@ cd frontend && npx tsc --noEmit
    notice. CI blocks merges into `main` without one; label the PR
    `skip-changelog` for pure internal, CI, or typo changes.
 6. **Update `docs/`** if user-facing behavior changed.
-7. **Run `make test` and `make lint`** before opening the PR.
+7. **Run `make test` and `make lint`** before opening the PR. If `make lint`
+   reports frontend formatting, run `pnpm format` in `frontend/`.
 
 ### Commit messages
 

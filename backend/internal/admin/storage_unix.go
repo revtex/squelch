@@ -11,6 +11,6 @@ func volumeSpace(path string) (total, free uint64) {
 	if err := syscall.Statfs(path, &st); err != nil {
 		return 0, 0
 	}
-	bsize := uint64(st.Bsize) //nolint:unconvert // Bsize is int64 on some platforms
+	bsize := uint64(st.Bsize)
 	return st.Blocks * bsize, st.Bavail * bsize
 }
