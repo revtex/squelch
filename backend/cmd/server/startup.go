@@ -64,24 +64,34 @@ func (p *program) run() error {
 			return err
 		}
 	}
-	s.runUntilStopped(p)
-	return nil
+	return s.runUntilStopped(p)
 }
 
-// runUntilStopped starts the services in order, serves, and shuts down on a signal or a
-// server error. Long-lived components stop when its context ends. The steps that take no
-// context build or reload services from stored settings without starting anything.
-func (s *server) runUntilStopped(p *program) {
+// runUntilStopped starts the services in order, serves, and shuts down on Stop, a signal or a
+// server error; it returns the server error. Long-lived components stop when its context ends.
+// The steps that take no context build or reload services from stored settings without
+// starting anything.
+func (s *server) runUntilStopped(p *program) error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
-	p.stop = stop
+	go stopOn(ctx, p.stopping, stop)
 	s.startAudioServices(ctx)
 	s.enableTranscription()
 	s.startCallServices(ctx)
 	s.newForwarding()
 	s.startServices(ctx)
-	srv, tlsSrv := s.serve(ctx, stop)
+	srv, tlsSrv, err := s.serve(ctx, stop)
 	s.shutdown(srv, tlsSrv)
+	return err
+}
+
+// stopOn cancels the run when stopping closes, and returns when the run's context ends.
+func stopOn(ctx context.Context, stopping <-chan struct{}, stop context.CancelFunc) {
+	select {
+	case <-stopping:
+		stop()
+	case <-ctx.Done():
+	}
 }
 
 // applyTimezone sets the zone recorder timestamps are read in.

@@ -33,6 +33,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Stopping Squelch now shuts it down cleanly.** On Ctrl-C, `systemctl stop`
+  or `docker stop`, the process used to end at once: requests in progress were
+  cut off, the database was not closed, and Downstream and Trunk Recorder MQTT
+  connections were dropped. It now gives requests up to ten seconds to finish,
+  stops those services, closes the database, and logs
+  `server: shutdown complete`.
+- **A server that cannot listen now exits.** When its port was already in use,
+  Squelch logged the error, then kept running without serving anything. It now
+  exits with status 1, so systemd or Docker can report it or restart it.
+- **The HTTP to HTTPS redirect goes to the HTTPS port.** With `--ssl-listen`
+  on a port other than 443, the redirect kept the HTTP port and pointed at a
+  server that does not speak HTTPS.
+- **The start-up banner says Squelch**, not the project's old name.
 - **Default groups and tags you delete stay deleted.** Squelch put back every
   missing default group and tag each time it started. It now adds them once,
   to a new database, and an upgraded install keeps what you removed.

@@ -26,6 +26,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"time"
 
 	"github.com/kardianos/service"
 	"github.com/revtex/squelch/internal/cli"
@@ -134,28 +135,43 @@ func word(args []string, i int) string {
 	return ""
 }
 
-// program implements the kardianos/service.Interface.
+// stopWait is how long Stop waits for the graceful shutdown before letting the process end:
+// the servers get ten seconds to finish their requests, and the services a little more.
+const stopWait = 30 * time.Second
+
+// program implements the kardianos/service.Interface. Start makes both channels before the
+// run starts, so Stop, which kardianos calls on SIGINT or SIGTERM or a service stop, can use
+// them without a race.
 type program struct {
-	cfg  *config.Config
-	stop func()
+	cfg      *config.Config
+	stopping chan struct{} // closed by Stop: the run shuts down
+	done     chan struct{} // closed when the run has shut down
 }
 
 func (p *program) Start(_ service.Service) error {
+	p.stopping = make(chan struct{})
+	p.done = make(chan struct{})
 	go p.runOrExit()
 	return nil
 }
 
+// Stop asks the run to shut down and waits for it, so the servers drain, the services stop and
+// the database closes before kardianos returns from Run and the process ends.
 func (p *program) Stop(_ service.Service) error {
-	if p.stop != nil {
-		p.stop()
+	close(p.stopping)
+	select {
+	case <-p.done:
+	case <-time.After(stopWait):
+		slog.Warn("server: shutdown is taking too long; exiting", "waited", stopWait)
 	}
 	return nil
 }
 
-// runOrExit runs the server. A failed start exits with status 1, after run's deferred cleanup
-// (the log file, the database) has run.
+// runOrExit runs the server. A run that fails, to start or later (a listener that cannot
+// bind), exits with status 1 after run's deferred cleanup (the log file, the database) has run.
 func (p *program) runOrExit() {
 	if err := p.run(); err != nil {
 		os.Exit(1)
 	}
+	close(p.done)
 }

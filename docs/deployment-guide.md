@@ -1045,7 +1045,9 @@ Requirements:
 - **DNS** must point the domain to the server's public IP
 - The domain passed to `--ssl-auto-cert` must match the DNS record exactly
 
-In both TLS modes, non-challenge HTTP traffic is redirected to HTTPS.
+In both TLS modes, non-challenge HTTP traffic is redirected to HTTPS, on the
+same host name and the port HTTPS listens on (`--ssl-listen`; left out of the
+address when it is 443).
 
 #### Adding TLS After Setup
 

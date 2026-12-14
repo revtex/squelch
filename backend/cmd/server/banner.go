@@ -128,7 +128,7 @@ type startupBannerData struct {
 // slog.Info("server: startup complete", ...) for log aggregation.
 func printStartupBanner(d startupBannerData) {
 	var b strings.Builder
-	b.WriteString(bannerBox("O P E N S C A N N E R   v" + d.Version))
+	b.WriteString(bannerBox("S Q U E L C H   v" + d.Version))
 	for _, row := range bannerRows(d) {
 		b.WriteString("  " + row[0] + row[1] + "\n")
 	}

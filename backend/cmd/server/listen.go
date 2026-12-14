@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"net"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/revtex/squelch/internal/config"
@@ -13,8 +15,9 @@ import (
 )
 
 // serve starts the HTTP server, and the TLS server when one is configured, and blocks until
-// a signal or a server error. It returns the servers for shutdown; tlsSrv may be nil.
-func (s *server) serve(ctx context.Context, stop context.CancelFunc) (srv, tlsSrv *http.Server) {
+// the run is stopped or a server fails. It returns the servers for shutdown (tlsSrv may be
+// nil) and the server error, if that is what ended it.
+func (s *server) serve(ctx context.Context, stop context.CancelFunc) (srv, tlsSrv *http.Server, err error) {
 	// Fatal server errors, from either server, end the run.
 	serverErr := make(chan error, 2)
 	srv = s.startHTTPServer(serverErr)
@@ -24,11 +27,11 @@ func (s *server) serve(ctx context.Context, stop context.CancelFunc) (srv, tlsSr
 	select {
 	case <-ctx.Done():
 		slog.Info("shutting down server...")
-	case err := <-serverErr:
+	case err = <-serverErr:
 		slog.Error("server error", "error", err)
 		stop()
 	}
-	return srv, tlsSrv
+	return srv, tlsSrv, err
 }
 
 // newHTTPServer is an HTTP server with Squelch's timeouts.
@@ -57,9 +60,10 @@ func listenInBackground(listen func() error, errCh chan<- error) {
 func (s *server) startHTTPServer(errCh chan<- error) *http.Server {
 	var handler http.Handler = s.router
 	if sslEnabled(s.cfg) {
+		tlsAddr := s.tlsAddr()
 		handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			// G710: the plain-HTTP to HTTPS bounce; the Host header only redirects the sender's own request.
-			http.Redirect(w, r, "https://"+r.Host+r.RequestURI, http.StatusMovedPermanently) //nolint:gosec // G710: see above
+			http.Redirect(w, r, httpsURL(r.Host, tlsAddr, r.RequestURI), http.StatusMovedPermanently) //nolint:gosec // G710: see above
 		})
 	}
 	srv := newHTTPServer(s.cfg.Listen, handler)
@@ -68,6 +72,23 @@ func (s *server) startHTTPServer(errCh chan<- error) *http.Server {
 		return srv.ListenAndServe()
 	}, errCh)
 	return srv
+}
+
+// httpsURL is where a plain-HTTP request for uri on host goes: the same host name, on the HTTPS
+// server's port, which the URL leaves out when it is 443.
+func httpsURL(host, tlsAddr, uri string) string {
+	name, _, err := net.SplitHostPort(host)
+	if err != nil {
+		name = strings.Trim(host, "[]") // no port in the Host header
+	}
+	_, port, err := net.SplitHostPort(tlsAddr)
+	if err != nil || port == "443" || port == "" {
+		if strings.Contains(name, ":") {
+			name = "[" + name + "]"
+		}
+		return "https://" + name + uri
+	}
+	return "https://" + net.JoinHostPort(name, port) + uri
 }
 
 // startTLS starts the HTTPS server: with Let's Encrypt when auto-cert is set, or with the
