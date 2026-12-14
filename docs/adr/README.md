@@ -62,6 +62,6 @@ to fill in the alternatives — do not reconstruct them:
   family rotation.
 - Bulletproof React, a single shared RTK Query `api`, and WebSocket frames
   parsed into Redux by middleware rather than by components.
-- Two WebSocket channels (`/ws` for listeners, `/api/admin/ws` for admin).
+- Two WebSocket channels (`/api/v1/ws/listener` for listeners, `/api/v1/ws/admin` for admin).
 - Trunk Recorder integration over MQTT status only, with audio staying on the
   existing ingest path.

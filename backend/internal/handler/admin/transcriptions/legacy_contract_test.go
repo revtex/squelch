@@ -4,7 +4,6 @@ package transcriptions_test
 //
 // Pins GET /api/admin/transcriptions/status response envelope:
 // {enabled, url, model, diarize, totalTranscriptions, whisperAvailable}.
-// Plan reference: docs/plans/native-api-design-plan.md §4.1.
 
 import (
 	"context"

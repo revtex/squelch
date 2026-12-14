@@ -18,7 +18,7 @@ Each component owns the paths listed (folders or files) and may use only the com
 | `ipblock` | `backend/internal/ipblock` | blocked and trusted addresses | `config`, `db` |
 | `forwarding` | `backend/internal/downstream`, `backend/internal/webhook` | sending calls on to downstream servers and webhooks | `audio`, `auth`, `db`, `support` |
 | `trmqtt` | `backend/internal/trmqtt` | Trunk Recorder status over MQTT | `auth`, `db` |
-| `secrets` | `backend/internal/secrets` | encrypting stored secrets at start-up and checking the key | `auth`, `db` |
+| `secrets` | `backend/internal/secrets` | checking at start-up that every stored secret decrypts under the key | `auth`, `db` |
 | `stream` | `backend/internal/stream` | the server-side background audio stream | `connections` |
 | `http-shared` | `backend/internal/handler/shared` | the HTTP error envelope, request helpers and DTOs both API surfaces use | `auth`, `db` |
 | `middleware` | `backend/internal/middleware` | authentication, rate limits, IP blocks, deprecation headers, the v1 error envelope | `auth`, `db`, `http-shared`, `ipblock` |
@@ -48,8 +48,9 @@ file naming, and then takes the same path as an upload from step 2.
 serves the same calls as one continuous audio stream.
 
 **An admin changes something.** The admin pages call `/api/v1/admin/*` (`http`) or send an
-operation over `/api/v1/ws/admin` (`ws`). Both run the same code in `admin`, which writes to
-the database and announces the change to every open admin page.
+operation over `/api/v1/ws/admin` (`ws`). Most admin work goes over the socket into `admin`,
+which writes to the database and announces the change to every open admin page; the HTTP
+routes cover file uploads, Trunk Recorder Instances and a few reports.
 
 ## Decisions
 

@@ -90,16 +90,17 @@ many. Audio never arrives this way — MQTT carries status only.
 **Setting** — a unit of application configuration. **All application
 configuration lives in the database** (`settings`), not in files. Only
 server-level concerns — listen address, database path, TLS, encryption key —
-come from CLI, environment, or INI.
+come from CLI flags, environment variables, or the JSON config file.
 
-**Janitor** — the background sweep that ages out recordings and enforces the
-disk-size cap.
+**Pruner** — the hourly background sweep (`audio.PruneLoop`) that deletes
+Calls, and their audio, older than the `pruneDays` setting, keeping any Call
+that is bookmarked or shared. There is no disk-size cap.
 
 ## Cross-cutting
 
 **enc::** — the prefix marking a secret encrypted at rest with AES-256-GCM. Its
-key-derivation inputs are frozen and must never be renamed; see
-`docs/adr/0003-secrets-at-rest.md`.
+key-derivation inputs change only through `squelch-rekey`, which re-encrypts
+every stored secret; see `docs/adr/0006-rotate-key-derivation-with-an-external-tool.md`.
 
 **v1 / legacy** — the two HTTP surfaces. `/api/v1/*` is canonical and is what
 the SPA uses; `/api/*` is deprecated and exists only for Recorder

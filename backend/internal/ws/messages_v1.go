@@ -1,8 +1,7 @@
 // Package ws — native (v1) WebSocket message constructors.
 //
-// These produce the JSON-object framed messages described in
-// docs/plans/native-api-design-plan.md §4.2. They live alongside the
-// legacy 3-letter array-framed constructors in messages.go; the per-client
+// These produce the JSON-object framed messages of the v1 channels. They live
+// alongside the legacy 3-letter array-framed constructors in messages.go; the per-client
 // encoder selection happens at connect time based on which handler accepted
 // the upgrade (legacy /ws, /api/ws, /api/admin/ws vs native
 // /api/v1/ws/listener, /api/v1/ws/admin).
@@ -159,7 +158,7 @@ func NewAdminResponseV1(reqID string, data any) ([]byte, error) {
 
 // NativeErrorEnvelope mirrors the REST error envelope's error object so the
 // frontend can share a single discriminator across REST and WS error
-// surfaces (plan §7).
+// surfaces.
 type NativeErrorEnvelope struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`

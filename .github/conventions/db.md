@@ -7,18 +7,18 @@ shared rules and [PROJECT_LAYOUT.md](../PROJECT_LAYOUT.md) for structure.
 
 ## Working in this area
 
-- Before adding or modifying a query, read the matching schema file under `backend/sqlc/schema/` and cross-check with the latest migration under `backend/migrations/`.
+- Before adding or modifying a query, read the table in `backend/sqlc/schema/schema.sql` and cross-check with the latest migration under `backend/migrations/`.
 - Before adding an index or column, Grep the query files to understand existing access patterns — do not add indexes speculatively. Prefer the Grep tool over shell search.
 - After editing `.sql` files, run `cd backend/sqlc && sqlc generate`. Then `go vet ./...` to confirm the generated code compiles with callers.
-- Migrations are append-only (this project condensed to 19 files while unreleased; new migrations from here are strictly additive). Never rewrite existing migrations.
+- Migrations are append-only. Never rewrite existing migrations.
 - Keep output focused: the files touched as clickable links, any new indexes/queries added, and any schema concerns (denormalization, nullability, cascade behavior).
 
 ## Tech Stack
 
 - SQLite via `modernc.org/sqlite` (pure Go driver, no CGO)
-- sqlc v1.27+ with `version: "2"` config for type-safe query code generation
-- `golang-migrate` for migration management at runtime
-- Migration files: numbered sequential SQL files (`001_*.sql`, `002_*.sql`, ...) embedded via `go:embed` in `backend/migrations/migrations.go`
+- sqlc 1.31.1 (pinned, docs/adr/0015) with `version: "2"` config for type-safe query code generation
+- Squelch's own migration runner in `backend/internal/db/open.go` (docs/adr/0012): `db.Open` applies, in file-name order, every file not yet recorded in the `schema_migrations` table, running its `-- +migrate Up` section in one transaction
+- Migration files: numbered sequential SQL files (`001_*.sql`, `002_*.sql`, ...), each with `-- +migrate Up` and `-- +migrate Down` sections, embedded via `go:embed` in `backend/migrations/migrations.go`
 - SQLite connection pragmas set on every open: `PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON` (see `backend/internal/db/open.go`)
 
 ## File Layout
@@ -26,21 +26,22 @@ shared rules and [PROJECT_LAYOUT.md](../PROJECT_LAYOUT.md) for structure.
 ```
 backend/
   migrations/
-    migrations.go                 ← go:embed registration for golang-migrate
+    migrations.go                 ← `migrations.FS`: go:embed of every *.sql for the runner in internal/db/open.go
     001_create_users.sql          ← sequential, append-only once released
     002_create_app_state.sql
     ... (one table or feature per file)
-    019_create_refresh_tokens.sql
+    032_transcription_auto_retries.sql
   sqlc/
     sqlc.yaml                     ← sqlc v2 config (engine, paths, overrides)
     schema/
-      schema.sql                  ← final-state schema for sqlc type inference (NOT a migration)
+      schema.sql                  ← final-state schema for sqlc type inference, kept by hand (NOT a migration)
     queries/
       users.sql
       settings.sql
       ... (one file per table; matches the table name)
-  internal/db/                    ← sqlc-generated code — do not edit manually
-    open.go                       ← connection + migration runner
+  internal/db/                    ← sqlc-generated code — do not edit manually (open.go and the tests excepted)
+    open.go                       ← connection + migration runner (hand-written)
+    migrations_test.go            ← Down-then-Up round trip; schema.sql checked against the migrations
     models.go                     ← generated: row structs
     querier.go                    ← generated: Querier interface
     *.sql.go                      ← generated: one file per query file
@@ -73,32 +74,36 @@ backend/
   - `emit_empty_slices: true` — `:many` returns `[]T{}` not `nil` on zero rows
   - `emit_prepared_queries: false` — no prepared statements (modernc.org/sqlite prepare cost is negligible)
   - `emit_exact_table_names: false` — `talkgroups` → `Talkgroup` (singular, idiomatic Go)
-- Overrides: sensitive fields use `json:"-"` to prevent accidental API leaks (e.g., `users.password_hash`, `api_keys.key_hash`, `refresh_tokens.token_hash`)
+- Overrides: sensitive fields use `json:"-"` to prevent accidental API leaks. The only override today is `users.password_hash`; `api_keys.key` (the key hash) and `refresh_tokens.token_hash` serialise under their column names, so never return those rows directly
 - Regenerate after any `.sql` edit: `cd backend/sqlc && sqlc generate`. Never hand-edit `internal/db/*.sql.go`
 
 ## Tables
 
-| Table                | Purpose                                                                                        |
-| -------------------- | ---------------------------------------------------------------------------------------------- |
-| `users`              | Admin and listener accounts (bcrypt password hash, role, `passwordNeedChange` flag)            |
-| `app_state`          | Single row — `setup_complete` flag for first-run detection                                     |
-| `settings`           | Key-value store for all app configuration (everything configurable lives here — not files)     |
-| `groups`             | Talkgroup grouping categories                                                                  |
-| `tags`               | Talkgroup tag labels                                                                           |
-| `systems`            | Radio systems (county, agency, etc.)                                                           |
-| `talkgroups`         | Per-system talkgroups with group/tag FKs, LED color, blacklist JSON                            |
-| `units`              | Per-system radio unit IDs and labels                                                           |
-| `calls`              | Ingested radio calls — audio on filesystem, metadata in DB                                     |
-| `api_keys`           | Hashed keys (`key_hash`) for call upload authentication; per-key rate limit                    |
-| `dirmonitors`        | Filesystem directory watchers for auto-ingest (renamed from `dirwatches` in migration 022)     |
-| `downstreams`        | Remote Squelch instances to forward calls to (API key encrypted at rest)                   |
-| `logs`               | Server log entries (structured, queryable from admin UI)                                       |
-| `bookmarks`          | User bookmarks on calls (authenticated users) and session-based bookmarks (public listeners)   |
-| `webhooks`           | Webhook endpoints for call notifications (secret encrypted at rest)                            |
-| `push_subscriptions` | Web Push subscription registrations (per-user; stores endpoint + keys)                         |
-| `transcriptions`     | Whisper transcription results linked to calls (one-to-one with `calls`)                        |
-| `shared_links`       | Shareable public call links with optional expiry                                               |
-| `refresh_tokens`     | Refresh token families — token stored as SHA-256 hash; family rotation enables reuse detection |
+| Table                | Purpose                                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `users`              | Admin and listener accounts (bcrypt password hash, role, `passwordNeedChange` flag)                           |
+| `app_state`          | Single row — `setup_complete` flag for first-run detection                                                    |
+| `settings`           | Key-value store for all app configuration (everything configurable lives here — not files)                    |
+| `groups`             | Talkgroup grouping categories                                                                                 |
+| `tags`               | Talkgroup tag labels                                                                                          |
+| `systems`            | Radio systems (county, agency, etc.)                                                                          |
+| `talkgroups`         | Per-system talkgroups with group/tag FKs, LED color, blacklist JSON                                           |
+| `units`              | Per-system radio unit IDs and labels                                                                          |
+| `calls`              | Ingested radio calls — audio on filesystem, metadata in DB                                                    |
+| `api_keys`           | Call upload keys, stored hashed in `key` (`auth.HashAPIKey`); per-key rate limit, rotation grace              |
+| `dirmonitors`        | Filesystem directory watchers for auto-ingest                                                                 |
+| `downstreams`        | Remote Squelch instances to forward calls to (API key encrypted at rest)                                      |
+| `logs`               | Audit and event entries (admin actions, auth events, delivery and dirmonitor failures), shown in Admin → Logs |
+| `bookmarks`          | User bookmarks on calls (authenticated users) and session-based bookmarks (public listeners)                  |
+| `webhooks`           | Webhook endpoints for call notifications (secret encrypted at rest)                                           |
+| `push_subscriptions` | Web Push subscription registrations (endpoint + keys); no query file or code uses it yet                      |
+| `transcriptions`     | Whisper transcription results linked to calls (one-to-one with `calls`)                                       |
+| `shared_links`       | Shareable public call links with optional expiry                                                              |
+| `refresh_tokens`     | Refresh token families — token stored as SHA-256 hash; family rotation enables reuse detection                |
+| `connection_log`     | Connection history (listener and admin WebSockets, BKGND streams)                                             |
+| `tr_instances`       | Trunk Recorder MQTT Instances (broker password encrypted at rest in `password_enc`)                           |
+| `ip_blocks`          | Admin address blocks (CIDR, optional expiry)                                                                  |
+| `transcription_jobs` | One transcription job per Call: status, error, model, retries                                                 |
 
 ## Key Indexes
 
@@ -118,15 +123,16 @@ Indexes are added inside the originating migration. Do not add an index speculat
 
 ## Migration Workflow
 
-1. Pick the next sequential number: `NNN_short_snake_case_description.sql` (e.g., `020_add_call_retention_days.sql`). Only use the next integer — no re-use, no gaps.
+1. Pick the next sequential number: `NNN_short_snake_case_description.sql` (e.g., `033_add_call_retention_days.sql`). Only use the next integer — no re-use, no gaps.
 2. Write idempotent SQL:
    - `CREATE TABLE IF NOT EXISTS ...`
    - `CREATE INDEX IF NOT EXISTS ...`
-   - Column adds: `ALTER TABLE t ADD COLUMN c TYPE DEFAULT v;` — SQLite cannot conditionally add a column, so use migration versioning (golang-migrate will skip if already applied) rather than `IF NOT EXISTS` on columns
+   - Column adds: `ALTER TABLE t ADD COLUMN c TYPE DEFAULT v;` — SQLite cannot conditionally add a column, so rely on migration versioning (the runner records each applied file in `schema_migrations` and never runs it again) rather than `IF NOT EXISTS` on columns
    - Column renames/drops on SQLite require the table-rewrite pattern: create new table, copy data, drop old, rename — include all of it in one migration
+   - Write a `-- +migrate Down` section that undoes the Up section (`TestMigrations_DownThenUpAgain` runs every one)
 3. Migrations are embedded via `go:embed` in `backend/migrations/migrations.go`; no extra registration is needed
 4. Never modify a committed migration file. If a migration is wrong, add a new migration that corrects it
-5. Update `backend/sqlc/schema/schema.sql` to match the new final-state schema — sqlc uses this for type inference, not the migration files
+5. Update `backend/sqlc/schema/schema.sql` to match the new final-state schema — sqlc uses this for type inference, not the migration files; `TestSchemaSQL_MatchesMigrations` in `backend/internal/db/migrations_test.go` fails on any difference
 6. Regenerate and verify:
    - `cd backend/sqlc && sqlc generate`
    - `cd backend && go vet ./... && go build ./...`
@@ -154,20 +160,21 @@ Indexes are added inside the originating migration. Do not add an index speculat
 - Index every foreign key that's used in a `WHERE` clause (SQLite does not auto-index FKs)
 - Composite index column order matches the leading columns of the query `WHERE` / `ORDER BY`
 - For `ORDER BY date_time DESC LIMIT N` style queries, an index on `(date_time)` or a composite starting with `date_time` is required
-- For lookups-then-filter (`WHERE token_hash = ? AND revoked_at IS NULL`), the equality column goes first
+- For lookups-then-filter (`WHERE token_hash = ? AND revoked = 0`), the equality column goes first
 - `UNIQUE` indexes double as integrity constraints — prefer them for natural keys (e.g., `(system_id, unit_id)` on `units`)
 - Full-text search over `transcriptions.text`: currently a simple `LIKE` with `idx_transcriptions_text`; if traffic grows, FTS5 virtual table is the next step
 
 ## Encryption-at-Rest
 
-- Covered fields: `downstreams.api_key`, `webhooks.secret`, `settings['vapidPrivateKey']`, any future secret-bearing column
+- Covered fields: `downstreams.api_key`, `webhooks.secret`, `tr_instances.password_enc`, `settings['vapidPrivateKey']`, `settings['jwtSecret']`, any future secret-bearing column
 - Storage format: `enc::<base64(nonce||ciphertext||tag)>` — the `enc::` prefix is how the app recognizes encrypted values
 - The DB schema does not need to be aware — columns are plain `TEXT`. The app layer encrypts on write and decrypts on read
 - When adding a new secret-bearing column, ensure:
   - The column stores `TEXT` (not `BLOB` — encrypted values are base64-encoded text)
   - The Go write path encrypts before `UpsertX`
   - The Go read path decrypts after `GetX`
-  - Startup migration auto-encrypts any pre-existing plaintext value in the column
+  - Startup migration auto-encrypts any pre-existing plaintext value in the column (`migrateSecrets` in `backend/cmd/server/main.go`)
+  - The startup check `secrets.CheckReadable` refuses to start when a value in the column won't decrypt
   - Config import validates that `enc::` values decrypt with the current key before applying
 
 ## Testing the Database Layer
@@ -184,7 +191,7 @@ Run before reporting a DB-layer task done:
 - `cd backend/sqlc && sqlc generate` — after any `.sql` edit
 - `cd backend && go vet ./...` — after generation
 - `cd backend && go build ./...` — confirm compilation
-- `cd backend && go test ./internal/db/... ./internal/api/... ./internal/dirmonitor/...` — anything that touches the query surface
+- `cd backend && go test ./internal/db/... ./internal/admin/... ./internal/handler/... ./internal/dirmonitor/...` — anything that touches the query surface
 
 ## When You Should Push Back
 

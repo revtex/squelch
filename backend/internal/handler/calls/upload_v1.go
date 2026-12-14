@@ -2,8 +2,7 @@
 //
 // Differs from the legacy /api/call-upload handler in three ways:
 //
-//  1. Multipart field names are the canonical native set per
-//     docs/plans/native-api-design-plan.md §5: systemId, talkgroupId,
+//  1. Multipart field names are the canonical native set: systemId, talkgroupId,
 //     startedAt, frequencyHz, durationMs, unitId, talkerAlias, etc.
 //     The legacy aliases (system, talkgroup, dateTime, frequency, duration,
 //     source) are NOT accepted on v1.

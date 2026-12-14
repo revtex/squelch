@@ -11,14 +11,14 @@ shared rules and [PROJECT_LAYOUT.md](../PROJECT_LAYOUT.md) for structure.
 - Use the existing fixture helpers (`backend/internal/handler/routes/testhelpers_test.go` has `newTestDB`, `newTestEngine`, `seedAdminUser`, etc.). Do not invent new harness patterns when one already exists.
 - Write tests that would have caught the bug or regression being described. Cover the happy path, one realistic error path, and the edge case the change introduces.
 - Run the tests you wrote. Go: `cd backend && go test ./internal/<pkg>/...`. Frontend: `cd frontend && pnpm test <file>`. Report pass/fail with an output snippet.
-- Keep tests fast and hermetic: `t.TempDir()` for files, `:memory:` SQLite for DB, `vi.mock` / `msw` for frontend API mocks. Never hit the network or real FS outside `t.TempDir()`.
+- Keep tests fast and hermetic: `t.TempDir()` for files, `:memory:` SQLite for DB, `vi.mock` (or `vi.spyOn(globalThis, "fetch")`) for frontend API mocks. Never hit the network or real FS outside `t.TempDir()`.
 - Prefer the Grep and Glob tools over shell search.
 - Keep output focused: list the tests added as clickable file links and the test run result.
 
 ## Tech Stack
 
 - **Go:** stdlib `testing`, `net/http/httptest`, table-driven style, `modernc.org/sqlite` `:memory:`, `github.com/gin-gonic/gin` (set to `gin.TestMode` in `init()`)
-- **Frontend:** Vitest 3, `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`, `jsdom` environment (see `frontend/vite.config.ts`), setup file `frontend/src/test-setup.ts`
+- **Frontend:** Vitest 4, `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`, `jsdom` environment (see `frontend/vite.config.ts`), setup file `frontend/src/test-setup.ts`
 - **Mocks:** `vi.mock` for hooks and modules; `vi.fn()` for spies; test components rendered inside a `<Provider store={...}>` + `<MemoryRouter>` wrapper
 
 ## Go Testing Conventions
@@ -52,7 +52,7 @@ Located in [backend/internal/handler/routes/testhelpers_test.go](../../backend/i
 - `newTestDB(t)` — returns `(*sql.DB, *db.Queries)` with all migrations applied in `:memory:`
 - `newTestEngine(t)` — returns `(*gin.Engine, *db.Queries)` with all routes registered
 - `seedAdminUser(t, queries, username, password)` — returns `int64` user ID
-- Similar helpers exist for API keys, systems, talkgroups, and calls — read the file before adding new ones
+- Other seed helpers sit in the test file that first needed them: `seedAPIKey` and `newTestEngineWithCalls` in `calls_test.go`, `seedSystem` in `admin_test.go`, `seedTalkgroup` in `radioreference_test.go`, `seedListenerUser` and `seedCall` in `bookmarks_test.go`, `seedCallWithSystem` and `seedSharedLink` in `share_test.go`, `newTestEngineWithAudio` and `seedAudioCall` in `audio_test.go` — search them before adding new ones
 
 ## Frontend Testing Conventions (Vitest + RTL)
 
@@ -78,7 +78,7 @@ Located in [backend/internal/handler/routes/testhelpers_test.go](../../backend/i
     </Provider>,
   );
   ```
-- Mock hooks that touch the outside world: `vi.mock("@/shared/hooks/useTheme", () => ({ useTheme: () => ({ isDark: true, toggle: vi.fn() }) }))`
+- Mock hooks that touch the outside world: `vi.mock("@/shared/hooks/useTheme", () => ({ useTheme: () => ({ theme: "squelch-midnight", label: "Midnight", setTheme: vi.fn(), themes: [] }) }))`
 - Mock the WebSocket client in `src/shared/services/ws/client.ts` (or `adminClient.ts` for admin surfaces) for any test whose component subscribes to WS events
 - Mock RTK Query via `vi.mock("@/app/api")` or by pre-seeding the RTK Query cache in `preloadedState`
 - Assertions: prefer `screen.getByRole`, `screen.getByLabelText`, `screen.getByText` over container queries or test IDs
@@ -132,24 +132,33 @@ These surfaces have implementation and no test file of their own. Re-derive the
 list rather than trusting it — it is a snapshot, not a contract.
 
 ```bash
-# Go packages with no *_test.go
+# Go packages with no *_test.go (run in bash)
 for d in $(find backend/internal backend/cmd -type d); do
   ls "$d"/*.go >/dev/null 2>&1 || continue
   ls "$d"/*_test.go >/dev/null 2>&1 || echo "$d"
 done
+
+# Frontend files with no colocated test (run in bash)
+find frontend/src \( -name '*.ts' -o -name '*.tsx' \) ! -name '*.test.*' ! -name 'index.ts' |
+  while read -r f; do b="${f%.*}"; [ -e "$b.test.ts" ] || [ -e "$b.test.tsx" ] || echo "$f"; done
 ```
 
-**Backend:** `internal/cli`, `internal/logging`, `internal/seed`,
+**Backend:** `internal/cli`, `internal/seed`, `internal/static`,
 `internal/handler/health`, `internal/handler/setup`, `cmd/migrate`. Some of
 these are exercised indirectly through `internal/handler/routes` — check before
 concluding a path is untested.
 
-**Frontend:** `features/scanner/components/DisplayPanel.tsx`,
-`features/scanner/hooks/useAudioPlayer.ts`,
-`features/scanner/hooks/useScanner.ts`, and the admin sub-features
-`dir-monitor`, `downstreams`, `groups-tags`, `logs`, `options`,
-`radio-reference`, `shared-links`, `tools`, `transcription`, `webhooks`, plus
-the `_shell` chrome.
+**Frontend:** `features/scanner/Scanner.tsx`,
+`features/scanner/shareSlice.ts`, `features/scanner/components/DisplayPanel.tsx`,
+`ShareCallButton.tsx`, `ThemePicker.tsx` and `KeypadBeepsPicker.tsx`,
+`features/scanner/hooks/useAudioPlayer.ts`, `useScanner.ts`, `useActiveUnit.ts`
+and `usePlaybackPosition.ts`, `shared/hooks/useWebSocket.ts`,
+`shared/services/audio/beep.ts`, `shared/services/download/filename.ts`, and
+`app/store.ts`. Every admin sub-feature except `dashboards` (a redirect) has
+tests, usually one panel test that drives its tabs, forms and details; most
+`_shell` primitives and hooks are covered only through those panel tests
+(`CommandPalette`, `DataTable`, `DetailsPanel`, `format`, `useToast` and
+`useWsQuery` have their own).
 
 ## Coverage Expectations for New Work
 

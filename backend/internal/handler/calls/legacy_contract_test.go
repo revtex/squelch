@@ -4,9 +4,8 @@ package calls_test
 //
 // These tests pin today's wire format on the rdio-scanner-shaped legacy REST
 // surface so the upcoming /api/v1/* native API work cannot drift the legacy
-// shape without breaking a regression. Plan reference:
-// docs/plans/native-api-design-plan.md §4.1 (REST endpoints) and §5
-// (multipart call-upload field map).
+// shape without breaking a regression, including the multipart call-upload
+// field map.
 //
 // Test-only file. No production code is touched.
 

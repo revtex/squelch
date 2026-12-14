@@ -243,9 +243,6 @@ func TestNewMAXMessage(t *testing.T) {
 // array-framed wire shape (element order, key order, opcode, type
 // representation) breaks this test loudly so the upcoming /api/v1/* native API
 // work cannot accidentally drift the legacy surface.
-//
-// Plan reference: docs/plans/native-api-design-plan.md §4.2 (WebSocket
-// surface) — the tabled "Legacy command" column is what these bytes pin.
 func TestLegacyWireFormat_ByteEqual(t *testing.T) {
 	tests := []struct {
 		name string
@@ -404,8 +401,6 @@ func TestLegacyWireFormat_ByteEqual(t *testing.T) {
 // the volatile "at" timestamp. The constructor stamps time.Now().Unix() into
 // the payload, so we round-trip through the parser and assert the stable
 // keys byte-for-byte while only requiring "at" to be a positive integer.
-//
-// Plan reference: docs/plans/native-api-design-plan.md §4.2 — ADM_EVT row.
 func TestLegacyWireFormat_ADMEVT_ByteEqual(t *testing.T) {
 	data, err := NewADMEVTMessage("systems.updated", map[string]any{"id": float64(1)})
 	if err != nil {

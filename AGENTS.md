@@ -101,15 +101,22 @@ When the user requests a durable behavior change, record it here or in the relev
 
 ## Child DOX Index
 
-No child AGENTS.md yet. The project's own rules, which this file doesn't repeat:
-
 | Path | What it covers |
 | --- | --- |
-| [CLAUDE.md](CLAUDE.md) | Commands, architecture in brief, the rules easiest to get wrong, changelog and releases |
-| [.github/PROJECT_LAYOUT.md](.github/PROJECT_LAYOUT.md) | Directory layout, package boundaries, file-split heuristics, naming |
-| [.github/CONVENTIONS.md](.github/CONVENTIONS.md) | Tech stack, the numbered security rules, change ordering |
-| [.github/conventions/](.github/conventions/) | Per-domain rules: go, react, db, docs, reviewer, testing, cleanup |
-| [CONTEXT.md](CONTEXT.md) | The domain model and its vocabulary |
-| [docs/adr/](docs/adr/README.md) | Architecture decisions and why |
+| [backend/AGENTS.md](backend/AGENTS.md) | The Go module: the server, its tools, migrations, SQL and every internal package |
+| [frontend/AGENTS.md](frontend/AGENTS.md) | The React front end: tooling, the service worker and `src/` |
+| [scripts/AGENTS.md](scripts/AGENTS.md) | The standard's checks (`check.sh`, the per-edit hook) and Squelch's check parts |
+| [docs/AGENTS.md](docs/AGENTS.md) | User guides, architecture, features, ADRs, research and the standard |
+| [.github/AGENTS.md](.github/AGENTS.md) | Conventions, layout, workflows, rulesets and the PR template |
 
-Other docs: [README.md](README.md) (use and install), [docs/architecture.md](docs/architecture.md) (how the parts fit), [docs/features.md](docs/features.md) (feature checklist), [docs/STANDARD.md](docs/STANDARD.md) (the base standard).
+Rules kept in their own files, which the child docs point to rather than repeat: [CLAUDE.md](CLAUDE.md) (commands, architecture in brief, the rules easiest to get wrong), [.github/PROJECT_LAYOUT.md](.github/PROJECT_LAYOUT.md), [.github/CONVENTIONS.md](.github/CONVENTIONS.md) (with the numbered Security Rules), [.github/conventions/](.github/conventions/), [CONTEXT.md](CONTEXT.md) (the domain vocabulary) and [docs/adr/](docs/adr/README.md).
+
+Owned here, at the root:
+
+- `README.md` (what Squelch is, install, use), `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE`, `CONTEXT.md`, `CLAUDE.md` (imports this file).
+- `Makefile`: `make dev`, `build`, `test`, `lint`, `generate`, `migrate`, `clean`, delegating to `backend/` and `frontend/`.
+- `Dockerfile` and `entrypoint.sh`: the Alpine image, run as `appuser` (docs/adr/0013); `.dockerignore`.
+- Compose files: `docker-compose.yml` (Squelch, with the go-whisper transcription sidecar), `docker-compose.squelch.yml` (Squelch with a bundled Mosquitto MQTT broker for the Trunk Recorder dashboard), `docker-compose.whisper-nvidia.yml` (go-whisper on an NVIDIA GPU), and `mosquitto/` (a standalone broker's compose file and the broker config).
+- Tool settings: `.editorconfig`, `.gitattributes`, `.gitignore`, `.hadolint.yaml`, `.shellcheckrc`, `.sqlfluff`, `.vscode/settings.json`, `.claude/settings.json` (the per-edit hook).
+- `.devcontainer/`: the dev container with every tool at its pinned version.
+- `.claude/skills/`: the packaged workflows listed in `CLAUDE.md`; `security-audit/` is vendored (its own `LICENSE`) and re-copied from upstream on purpose, never edited here.

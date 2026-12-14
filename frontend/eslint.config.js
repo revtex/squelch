@@ -65,8 +65,8 @@ export default tseslint.config(
       "no-promise-executor-return": "error",
       "require-atomic-updates": "off", // too many false positives with async effects
 
-      // Bulletproof-style feature boundaries. See docs/plans/frontend-features-migration-plan.md.
-      // Direction: pages/ → features/ → shared/ → app/. Sibling features may only cross via barrels.
+      // Bulletproof-style feature boundaries: a feature is reached only through its barrel
+      // (index.ts), and admin sub-features only through theirs.
       "no-restricted-imports": [
         "error",
         {

@@ -1,7 +1,8 @@
 # mosquitto/config
 
 Static configuration for the optional bundled MQTT broker, used by
-[`../docker-compose.yml`](../docker-compose.yml).
+[`../../docker-compose.squelch.yml`](../../docker-compose.squelch.yml) and the
+standalone [`../docker-compose.yml`](../docker-compose.yml).
 
 | File             | Purpose                                                                                                                                                                          |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

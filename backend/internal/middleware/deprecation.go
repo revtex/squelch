@@ -4,8 +4,6 @@
 // on every response of the route it wraps, records a per-request entry into a
 // 24-hour ring buffer for the admin "legacy-usage" report, and emits a
 // structured slog warn line for operators. Functional behaviour is unchanged.
-//
-// See docs/plans/native-api-design-plan.md §10 "Phase N-3".
 package middleware
 
 import (

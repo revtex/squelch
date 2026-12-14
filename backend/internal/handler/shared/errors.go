@@ -9,8 +9,6 @@
 //	    "details": { ... } // optional, endpoint-specific
 //	  }
 //	}
-//
-// See docs/plans/native-api-design-plan.md §7 for the full contract.
 package shared
 
 import (

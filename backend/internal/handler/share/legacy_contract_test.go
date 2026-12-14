@@ -5,7 +5,6 @@ package share_test
 // Pins today's wire format for the rdio-scanner-shaped share endpoints under
 // /api/calls/:id/share, /api/shared/:token and /api/shared/:token/audio so
 // the upcoming /api/v1/* native API work cannot drift the legacy surface.
-// Plan reference: docs/plans/native-api-design-plan.md §4.1.
 
 import (
 	"context"

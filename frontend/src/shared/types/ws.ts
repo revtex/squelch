@@ -1,5 +1,4 @@
 // WS framing types — native v1 protocol (JSON-object frames).
-// See docs/plans/native-api-design-plan.md §4.2.
 
 import type { Call, TranscriptionSegment } from "@/features/scanner";
 import type { SystemConfig } from "@/shared/types/config";
@@ -105,7 +104,7 @@ export interface WsAdminEvent {
   data: unknown;
 }
 
-// Mirrors the REST error envelope shape (plan §7).
+// Mirrors the REST error envelope shape.
 export interface WsAdminError {
   code: string;
   message: string;

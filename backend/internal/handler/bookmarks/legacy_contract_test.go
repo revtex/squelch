@@ -3,8 +3,7 @@ package bookmarks_test
 // Phase N-0 — legacy contract freeze for the bookmarks package.
 //
 // Pins today's wire format for /api/bookmarks, /api/bookmarks/calls and
-// POST /api/bookmarks (toggle). Plan reference:
-// docs/plans/native-api-design-plan.md §4.1.
+// POST /api/bookmarks (toggle).
 
 import (
 	"bytes"

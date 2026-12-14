@@ -1,0 +1,37 @@
+# backend/internal/dirmonitor
+
+## Purpose
+
+Dirmonitors: watch the folders Recorders write into, read each recording's metadata from the Recorder's own file naming or sidecar, and ingest it as a Call. Component `dirmonitor` in `docs/architecture.md`; `status/` is part of component `support`.
+
+## Ownership
+
+- `watcher.go`: `Service` (`NewService`, `Start`, `Reload`, `Status`, `Forget`): one goroutine per active `dirmonitors` row, by fsnotify with a per-file debounce of at least 2 s, or by polling every `delay` ms (at least 500); `handleFile` (confinement, extension filter, parser, mask, size and timestamp checks); `ingestCall`, the upload pipeline without HTTP (resolve or auto-create System and Talkgroup, blacklist, duplicate check, store through `audio.Processor`, insert, `BroadcastCAL`, downstream notify, transcription, then delete the source and sidecar when `delete_after` is set); `openWithinDir`.
+- `parsers.go`: `ParsedCall`, `ParseFunc` and `parserForType`, one parser per `type`: `trunk-recorder` (JSON sidecar plus its audio), `sdrtrunk` (ID3 tags, else `<system>_<talkgroup>_<unix>` file names), `rtlsdr-airband`, `dsdplus`, `proscan`, and the generic fallback.
+- `mask.go`: `ParseMask` (a `#TOKEN` mask such as `#DATE_#TIME_#TG` read against a file name; also the admin's mask tester, wired in `cmd/server`), `ApplyMaskValues`, and `ExpandMask`/`TokensFromCall`, which only tests use.
+- `status/status.go`: `Tracker` and `Snapshot`: each monitor's state (`watching`, `polling`, `stopped`), last error, last file and its result, and Calls ingested in 24 h, for the admin.
+- `*_test.go`: internal-package tests; `companion_confinement_test.go` covers sidecar and audio siblings that escape the folder.
+
+## Local Contracts
+
+- Every file is resolved through symlinks and must lie inside the watched folder, the companion files a parser picks included (`openWithinDir`, through `os.OpenRoot`); deletes go through an `os.Root` of the folder (Security Rule 6).
+- A parser returns `(nil, nil)` to skip a file (for example a sidecar whose audio hasn't arrived) and reads only files; it never touches the database.
+- A mask fills only fields the parser left empty, except the date and time, which it replaces when it has both `#DATE` and `#TIME`.
+- `ingestCall` keeps in step with the upload handlers in `internal/handler/calls` (`upload.go`, `upload_v1.go`): the same checks, settings and broadcasts. This package may not import `internal/handler`, so it keeps its own copies of helpers such as `resolveGroupID`.
+- Each monitor's goroutine recovers from a panic, so one bad file can't stop the service. `Reload` is serialised and restarts every watcher under the application context from `Start`, never a request's.
+- `status` imports nothing from the project, so `internal/admin` can read it without importing the watcher; a nil `Tracker` records nothing.
+
+## Work Guidance
+
+- Go rules: `.github/conventions/go.md`; tests use `t.TempDir()` for every folder (`.github/conventions/testing.md`).
+- A new Recorder type is a `parse<Name>` function in `parsers.go`, a case in `parserForType`, and parser tests in `parsers_test.go`.
+- `watcher.go` and `parsers.go` are over the 450-line limit and on the baseline: split by responsibility (one file per parser, say) rather than adding to them.
+
+## Verification
+
+- `cd backend && go test ./internal/dirmonitor/...`
+- `scripts/check.sh` for everything.
+
+## Child DOX Index
+
+None.

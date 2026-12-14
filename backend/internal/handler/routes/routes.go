@@ -225,10 +225,9 @@ func RegisterRoutes(r *gin.Engine, deps Deps) {
 		swaggerDocs.GET("/*any", dep("/api/v1/admin/docs/*any"), ginSwagger.WrapHandler(swaggerFiles.Handler))
 	}
 
-	// WebSocket endpoints.
-	// /api/ws is the canonical Squelch listener route. /ws is a temporary
-	// compatibility alias that delegates to the same handler so existing
-	// rdio-scanner-shaped clients keep working during the legacy-API transition.
+	// Legacy WebSocket endpoints, deprecated in favour of /api/v1/ws/listener and
+	// /api/v1/ws/admin. /api/ws and /ws share the listener handler so existing
+	// rdio-scanner-shaped clients keep working.
 	listenerWS := wsHandler(ws.HandleListenerWS(deps.Hub, deps.Queries))
 	r.GET("/api/ws", dep("/api/v1/ws/listener"), listenerWS)
 	r.GET("/ws", dep("/api/v1/ws/listener"), listenerWS)
@@ -240,7 +239,7 @@ func RegisterRoutes(r *gin.Engine, deps Deps) {
 	r.GET("/api/v1/ws/listener", wsHandler(ws.HandleListenerWSv1(deps.Hub, deps.Queries)))
 	r.GET("/api/v1/ws/admin", wsHandler(ws.HandleAdminWSv1(deps.Hub, deps.Queries)))
 
-	// ----- Native API (Phase N-1, plan §4.1) ---------------------------------
+	// ----- Native API (/api/v1) ------------------------------------------------
 	// All v1 routes carry the V1Marker so version-aware middleware can branch,
 	// and the V1ErrorEnvelope rewriter normalises any 4xx/5xx body emitted by
 	// shared handlers into the native {error:{code,message,details}} shape.
@@ -273,8 +272,8 @@ func RegisterRoutes(r *gin.Engine, deps Deps) {
 		v1Auth.POST("/auth/logout", middleware.MaxBodySize(1<<20), authH.PostLogout)
 		v1Auth.PUT("/auth/password", middleware.MaxBodySize(1<<20), authH.PutPassword)
 		v1Auth.GET("/auth/me", authH.GetMe)
-		// /api/auth/tg-selection is renamed to /api/v1/listener/tg-selection
-		// per plan §4.1; the handler body is reused unchanged.
+		// /api/auth/tg-selection is renamed to /api/v1/listener/tg-selection;
+		// the handler body is reused unchanged.
 		v1Auth.GET("/listener/tg-selection", authH.GetTGSelection)
 		v1Auth.PUT("/listener/tg-selection", middleware.MaxBodySize(1<<20), authH.PutTGSelection)
 		// A listener's own client settings, kept against the account so they

@@ -6,8 +6,8 @@ Squelch is a modern web-based radio call manager — a reimplementation of rdio-
 
 ## Tech Stack
 
-- **Backend:** Go 1.27, Gin, coder/websocket, modernc.org/sqlite, sqlc, golang-jwt, bcrypt, golang-migrate, kardianos/service, log/slog, go:embed, webpush-go, swaggo
-- **Frontend:** React 18, TypeScript (strict), Vite 6, Tailwind CSS 4 (@tailwindcss/vite), DaisyUI 5 (dark/light themes), Redux Toolkit, RTK Query, React Router 7, @tanstack/react-virtual, lucide-react, Service Worker (PWA + push notifications)
+- **Backend:** Go 1.27, Gin, coder/websocket, modernc.org/sqlite, sqlc, golang-jwt, bcrypt, Squelch's own migration runner (`internal/db/open.go`), kardianos/service, log/slog, go:embed, swaggo
+- **Frontend:** React 18, TypeScript (strict), Vite 6, Tailwind CSS 4 (@tailwindcss/vite), DaisyUI 5 (dark/light themes), Redux Toolkit, RTK Query, React Router 7, @tanstack/react-virtual, lucide-react, a web app manifest (installable to the home screen; no service worker is registered)
 - **Database:** SQLite (WAL mode) — all application configuration is stored in the DB
 - **Server config:** CLI flags, environment variables, or an optional JSON config file (for listen address, DB path, TLS, encryption key). The encryption key is the exception: flag, key file, or environment variable only — never the config file.
 - **Audio:** Files stored on filesystem, FFmpeg for conversion (4 modes: disabled/enabled/norm/loudnorm), bounded worker pool
@@ -20,7 +20,7 @@ Squelch is a modern web-based radio call manager — a reimplementation of rdio-
 squelch/
   backend/             ← Go backend
   frontend/            ← React frontend
-  docs/                ← Documentation (user guides + design plans)
+  docs/                ← Documentation (user guides, architecture, ADRs, research notes)
   .github/conventions/ ← Per-domain conventions (go, react, db, docs, reviewer, testing, cleanup)
   .devcontainer/       ← Codespaces / dev container setup (ripgrep, Go, Node, pnpm, sqlc, migrate, swag, air)
 ```
@@ -44,20 +44,20 @@ testing, cleanup). Read the relevant one before non-trivial work in that area.
 
 ## Coding Conventions (high level)
 
-Full layout, package boundaries, file-split heuristics, and naming rules live in [PROJECT_LAYOUT.md](PROJECT_LAYOUT.md). Detailed per-domain conventions live in the individual agent files. The non-negotiables for every surface of the app:
+Full layout, package boundaries, file-split heuristics, and naming rules live in [PROJECT_LAYOUT.md](PROJECT_LAYOUT.md). Detailed per-domain conventions live in `.github/conventions/`. The non-negotiables for every surface of the app:
 
 ### Go
 
 - All errors returned, never panicked in HTTP handlers
 - Gin handlers use typed response structs
 - SQL via sqlc only — no raw string queries
-- JWT in `Authorization: Bearer` header; API keys in `X-API-Key` header
+- JWT in `Authorization: Bearer` header; API keys in `Authorization: Bearer` on `/api/v1`, `X-API-Key` header on the legacy upload routes
 - Tests are table-driven, use `httptest` for API tests
 - Use `log/slog` for all logging — never `log.Println` or `fmt.Println`
-- Use `context.Context` propagation; graceful shutdown via `context.WithCancel`
+- Use `context.Context` propagation; graceful shutdown via a root context cancelled on SIGINT/SIGTERM (`signal.NotifyContext`)
 - External processes: arg slice to `exec.CommandContext` — never shell strings
 - HTTP clients that reach external URLs disable redirect following (SSRF defense)
-- Every public `/api/*` endpoint has swaggo annotations; regenerate with `make swag`
+- Every public `/api/*` endpoint has swaggo annotations; `make build` runs `swag init` to regenerate the gitignored `backend/docs/`
 
 ### TypeScript / React
 

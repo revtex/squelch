@@ -5,8 +5,7 @@ package auth_test
 // Pins today's wire format for /api/auth/login, /api/auth/refresh,
 // /api/auth/logout, /api/auth/password, /api/auth/me, /api/auth/tg-selection
 // (GET + PUT) and the os_session cookie issuance / clearance behaviour the
-// frontend relies on. Plan reference:
-// docs/plans/native-api-design-plan.md §4.1 (auth row group).
+// frontend relies on.
 
 import (
 	"bytes"
