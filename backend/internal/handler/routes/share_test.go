@@ -155,3 +155,38 @@ func TestGetCallAudio_AllowedWithPublicAccess(t *testing.T) {
 		t.Fatalf("expected non-401 with publicAccess, got 401 (body: %s)", w.Body.String())
 	}
 }
+
+// The v1 surface hands out the v1 audio address, so the shared-call page never
+// touches the deprecated /api paths.
+func TestGetSharedCallByToken_V1AudioURL(t *testing.T) {
+	engine, queries := newTestEngineWithCalls(t)
+	callID := seedCallWithSystem(t, queries)
+	userID := seedAdminUser(t, queries, "sharer", "password123")
+	token := seedSharedLink(t, queries, callID, userID)
+
+	w := httptest.NewRecorder()
+	engine.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/v1/shared/"+token, nil))
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d (body: %s)", w.Code, w.Body.String())
+	}
+	var resp share.ShareResponse
+	if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
+		t.Fatalf("decode response: %v", err)
+	}
+	if want := "/api/v1/shared/" + token + "/audio"; resp.AudioURL != want {
+		t.Errorf("AudioURL = %q, want %q", resp.AudioURL, want)
+	}
+
+	// The seeded Call has no file on disk, so both answer alike; the v1 one
+	// just isn't marked deprecated.
+	v1, legacy := httptest.NewRecorder(), httptest.NewRecorder()
+	engine.ServeHTTP(v1, httptest.NewRequest(http.MethodGet, resp.AudioURL, nil))
+	engine.ServeHTTP(legacy, httptest.NewRequest(http.MethodGet, "/api/shared/"+token+"/audio", nil))
+	if v1.Code != legacy.Code {
+		t.Errorf("GET %s: %d, want %d as on the legacy path", resp.AudioURL, v1.Code, legacy.Code)
+	}
+	if v1.Header().Get("Deprecation") != "" || legacy.Header().Get("Deprecation") == "" {
+		t.Errorf("Deprecation: v1 %q, legacy %q; want only the legacy path marked",
+			v1.Header().Get("Deprecation"), legacy.Header().Get("Deprecation"))
+	}
+}

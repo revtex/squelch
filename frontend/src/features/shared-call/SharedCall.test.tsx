@@ -115,6 +115,20 @@ describe("SharedCall", () => {
     vi.restoreAllMocks();
   });
 
+  it("plays and downloads from the v1 audio address, and still takes the legacy one", () => {
+    for (const audioUrl of ["/api/v1/shared/abc-123-def/audio", "/api/shared/abc-123-def/audio"]) {
+      mockUseParams.mockReturnValue({ token: "abc-123-def" });
+      mockUseGetSharedCallQuery.mockReturnValue({
+        data: { token: "abc-123-def", dateTime: 1700000000, duration: 5000, audioUrl },
+        isLoading: false,
+        isError: false,
+      });
+      const view = render(<SharedCall />);
+      expect(screen.getByRole("link", { name: /download/i })).toHaveAttribute("href", audioUrl);
+      view.unmount();
+    }
+  });
+
   it("falls back when API returns an unsafe audio URL", () => {
     mockUseParams.mockReturnValue({ token: "abc-123-def" });
     mockUseGetSharedCallQuery.mockReturnValue({

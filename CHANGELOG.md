@@ -73,6 +73,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **On a system's Units tab, Import and Export now work on units.** They read
   **Import units** and **Export units**; before, they always imported and
   exported talkgroups, whichever tab was open.
+- **A shared call's page now plays its audio from `/api/v1/shared/<token>/audio`.**
+  `GET /api/v1/shared/<token>` gave the deprecated `/api/shared/...` address
+  as `audioUrl`, so every shared-call view used a deprecated endpoint and
+  logged a warning. The deprecated `GET /api/shared/<token>` still gives the
+  old address, so older clients see no change.
 - **Screen readers can tell the Backup & import page's Import and Export
   buttons apart.** Each is now named for its data, such as "Import units" or
   "Export all talkgroups", instead of four buttons all called "Import".

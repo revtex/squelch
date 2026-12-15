@@ -13,13 +13,16 @@ function formatDate(unix: number): string {
   return new Date(unix * 1000).toLocaleString();
 }
 
+/** The v1 address the server hands out now, and the deprecated one older servers sent. */
+const SHARED_AUDIO_PREFIXES = ["/api/v1/shared/", "/api/shared/"];
+
 function getSafeSharedAudioUrl(raw: string): string | null {
   if (typeof raw !== "string" || raw.length === 0) return null;
 
   try {
     const parsed = new URL(raw, window.location.origin);
     if (parsed.origin !== window.location.origin) return null;
-    if (!parsed.pathname.startsWith("/api/shared/")) return null;
+    if (!SHARED_AUDIO_PREFIXES.some((p) => parsed.pathname.startsWith(p))) return null;
     if (!parsed.pathname.endsWith("/audio")) return null;
     if (parsed.pathname.includes("\\")) return null;
     return `${parsed.pathname}${parsed.search}`;

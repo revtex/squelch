@@ -359,7 +359,7 @@ func (h *Handler) GetSharedCallByToken(c *gin.Context) {
 		Frequency:      sl.Frequency.Int64,
 		Duration:       sl.Duration.Int64,
 		Source:         sl.Source.Int64,
-		AudioURL:       fmt.Sprintf("/api/shared/%s/audio", sl.Token),
+		AudioURL:       sharedAudioURL(c, sl.Token),
 	}
 
 	// Fetch transcript if available.
