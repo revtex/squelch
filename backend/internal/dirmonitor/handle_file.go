@@ -28,16 +28,31 @@ type fileJob struct {
 
 // handleFile applies security checks, the extension filter, and calls the
 // appropriate parser before handing off to ingestCall.
+// A file of a recording that is being handled, or was just handled through its other file,
+// is left alone.
 func (s *Service) handleFile(ctx context.Context, dw db.Dirmonitor, filePath string) {
-	job, ok := s.prepare(dw, filePath)
-	if !ok {
+	if s.claims.taken(dw.ID, filePath) {
+		slog.Debug("dirmonitor: recording already handled", "id", dw.ID, "file", filePath)
 		return
 	}
+	job, ok := s.prepare(dw, filePath)
+	if !ok || !s.claims.claim(dw.ID, job.files()) {
+		return
+	}
+	defer s.claims.release(dw.ID, job.files(), job.parsed.SidecarPath != "")
 	if reason := checkAudio(job); reason != "" {
 		s.status.Seen(dw.ID, filePath, reason, 0)
 		return
 	}
 	s.ingestJob(ctx, job)
+}
+
+// files are the recording's files: its audio, and its sidecar when it has one.
+func (j *fileJob) files() []string {
+	if j.parsed.SidecarPath == "" {
+		return []string{j.parsed.AudioFilePath}
+	}
+	return []string{j.parsed.AudioFilePath, j.parsed.SidecarPath}
 }
 
 // prepare confines, filters and parses the file, then applies the mask.

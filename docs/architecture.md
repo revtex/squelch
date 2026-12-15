@@ -74,3 +74,9 @@ also lists the ones still to be written. Known debt against this table:
   folder monitors read their input into an `ingest.Call`; `ingest` alone resolves the System
   and Talkgroup, applies the blacklist and duplicate check, stores and inserts the Call, and
   tells listeners, Downstreams, Webhooks and transcription.
+- **Creating a row a Call names tolerates a Call creating it at the same moment.** When
+  ingest's insert of a System, Talkgroup, Group or Tag fails, it looks the row up again and
+  uses it, rather than taking a lock across uploads. Folder monitors also claim a recording's
+  files while handling it, keeping a pair (audio and sidecar) claimed for a minute, so Trunk
+  Recorder's two files make one Call. They also find or create a System from its label one at
+  a time, since labels are not unique in the database.

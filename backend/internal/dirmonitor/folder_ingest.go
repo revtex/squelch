@@ -112,10 +112,29 @@ func (s *Service) resolveIDs(ctx context.Context, parsed *ParsedCall) error {
 	return nil
 }
 
+// systemCreateAttempts bounds the tries at creating a System from a label: another recording
+// can take the same free System ID at the same moment.
+const systemCreateAttempts = 3
+
+// errSystemCreate marks a failed insert of a System created from a label.
+var errSystemCreate = errors.New("auto-create system")
+
 // systemByLabel sets the System ID of the System labelled parsed.SystemLabel, creating that
-// System when autoPopulateSystems is on.
+// System when autoPopulateSystems is on. One label is resolved at a time: else two recordings
+// naming a new System could both miss it and create it twice, under different IDs.
 func (s *Service) systemByLabel(ctx context.Context, parsed *ParsedCall) error {
 	label := strings.TrimSpace(parsed.SystemLabel)
+	s.labelMu.Lock()
+	defer s.labelMu.Unlock()
+	err := s.findOrCreateSystem(ctx, parsed, label)
+	for try := 1; try < systemCreateAttempts && errors.Is(err, errSystemCreate); try++ {
+		err = s.findOrCreateSystem(ctx, parsed, label)
+	}
+	return err
+}
+
+// findOrCreateSystem is one try: the System labelled label, else a new one.
+func (s *Service) findOrCreateSystem(ctx context.Context, parsed *ParsedCall, label string) error {
 	system, err := s.queries.GetSystemByLabel(ctx, label)
 	switch {
 	case err == nil:
@@ -141,7 +160,7 @@ func (s *Service) createSystemFromLabel(ctx context.Context, parsed *ParsedCall,
 	}
 	id, err := s.queries.CreateSystem(ctx, db.CreateSystemParams{SystemID: next, Label: label, AutoPopulateTalkgroups: 1})
 	if err != nil {
-		return fmt.Errorf("auto-create system %q: %w", label, err)
+		return fmt.Errorf("%w %q: %w", errSystemCreate, label, err)
 	}
 	slog.Info("dirmonitor: auto-populated system from label", "system_label", label, "system_id", next, "db_id", id)
 	s.hub.BroadcastCFG(ctx)

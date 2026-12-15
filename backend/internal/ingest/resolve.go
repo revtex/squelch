@@ -46,11 +46,22 @@ func (r *run) createSystem(ctx context.Context) error {
 		SystemID: c.SystemID, Label: label, AutoPopulateTalkgroups: 1,
 	})
 	if err != nil {
-		return fmt.Errorf("auto-create system %d: %w", c.SystemID, err)
+		return r.systemCreatedMeanwhile(ctx, fmt.Errorf("auto-create system %d: %w", c.SystemID, err))
 	}
 	r.log("ingest: auto-populated system", "system_id", c.SystemID, "label", label, "db_id", id)
 	r.system = db.System{ID: id, SystemID: c.SystemID, Label: label, AutoPopulateTalkgroups: 1}
 	r.deps.Hub.BroadcastCFG(ctx)
+	return nil
+}
+
+// systemCreatedMeanwhile uses the System when another Call created it while this one was
+// creating it too; else it returns failed, the create's error.
+func (r *run) systemCreatedMeanwhile(ctx context.Context, failed error) error {
+	system, err := r.deps.Queries.GetSystemBySystemID(ctx, r.call.SystemID)
+	if err != nil {
+		return failed
+	}
+	r.system = system
 	return nil
 }
 
@@ -87,13 +98,27 @@ func (r *run) createTalkgroup(ctx context.Context) error {
 	}
 	id, err := q.CreateTalkgroup(ctx, p)
 	if err != nil {
-		return fmt.Errorf("auto-create talkgroup %d: %w", c.TalkgroupID, err)
+		return r.talkgroupCreatedMeanwhile(ctx, fmt.Errorf("auto-create talkgroup %d: %w", c.TalkgroupID, err))
 	}
 	r.log("ingest: auto-populated talkgroup",
 		"system_id", r.system.SystemID, "talkgroup_id", c.TalkgroupID, "label", p.Label.String, "db_id", id)
 	r.talkgroup = db.Talkgroup{ID: id, SystemID: r.system.ID, TalkgroupID: c.TalkgroupID,
 		Label: p.Label, Name: p.Name, GroupID: p.GroupID, TagID: p.TagID}
 	r.deps.Hub.BroadcastCFG(ctx)
+	return nil
+}
+
+// talkgroupCreatedMeanwhile uses the Talkgroup, filling its empty fields from this Call, when
+// another Call created it while this one was creating it too; else it returns failed.
+func (r *run) talkgroupCreatedMeanwhile(ctx context.Context, failed error) error {
+	tg, err := r.deps.Queries.GetTalkgroupBySystemAndTGID(ctx, db.GetTalkgroupBySystemAndTGIDParams{
+		SystemID: r.system.ID, TalkgroupID: r.call.TalkgroupID,
+	})
+	if err != nil {
+		return failed
+	}
+	r.talkgroup = tg
+	r.backfill(ctx)
 	return nil
 }
 
@@ -160,30 +185,42 @@ func isBlacklisted(blacklistsJSON sql.NullString, talkgroupID int64) bool {
 // ResolveGroupID returns the ID of the Group labelled label, creating it when there is none.
 // It returns an invalid value, and logs why, when the lookup or the insert fails.
 func ResolveGroupID(ctx context.Context, q db.Querier, label string) sql.NullInt64 {
-	g, err := q.GetGroupByLabel(ctx, label)
-	if err == nil {
-		return sql.NullInt64{Int64: g.ID, Valid: true}
+	lookup := func(ctx context.Context, l string) (int64, error) {
+		g, err := q.GetGroupByLabel(ctx, l)
+		return g.ID, err
 	}
-	return labelTable{"group", q.CreateGroup}.create(ctx, label, err)
+	return labelTable{"group", lookup, q.CreateGroup}.resolve(ctx, label)
 }
 
 // ResolveTagID returns the ID of the Tag labelled label, creating it when there is none.
 // It returns an invalid value, and logs why, when the lookup or the insert fails.
 func ResolveTagID(ctx context.Context, q db.Querier, label string) sql.NullInt64 {
-	t, err := q.GetTagByLabel(ctx, label)
-	if err == nil {
-		return sql.NullInt64{Int64: t.ID, Valid: true}
+	lookup := func(ctx context.Context, l string) (int64, error) {
+		t, err := q.GetTagByLabel(ctx, l)
+		return t.ID, err
 	}
-	return labelTable{"tag", q.CreateTag}.create(ctx, label, err)
+	return labelTable{"tag", lookup, q.CreateTag}.resolve(ctx, label)
 }
 
-// labelTable is the Groups or the Tags table: its name for the log and its insert.
+// labelTable is the Groups or the Tags table: its name for the log, its lookup by label and
+// its insert.
 type labelTable struct {
 	kind   string
+	lookup func(context.Context, string) (int64, error)
 	insert func(context.Context, string) (int64, error)
 }
 
-// create adds label after its lookup found none (lookupErr is sql.ErrNoRows).
+// resolve finds label, or adds it.
+func (t labelTable) resolve(ctx context.Context, label string) sql.NullInt64 {
+	id, err := t.lookup(ctx, label)
+	if err == nil {
+		return sql.NullInt64{Int64: id, Valid: true}
+	}
+	return t.create(ctx, label, err)
+}
+
+// create adds label after its lookup found none (lookupErr is sql.ErrNoRows). When the insert
+// fails because another Call added the same label meanwhile, that row is the answer.
 func (t labelTable) create(ctx context.Context, label string, lookupErr error) sql.NullInt64 {
 	if !errors.Is(lookupErr, sql.ErrNoRows) {
 		slog.Warn("ingest: failed to look up "+t.kind+" by label", "label", label, "error", lookupErr)
@@ -191,6 +228,9 @@ func (t labelTable) create(ctx context.Context, label string, lookupErr error) s
 	}
 	id, err := t.insert(ctx, label)
 	if err != nil {
+		if existing, again := t.lookup(ctx, label); again == nil {
+			return sql.NullInt64{Int64: existing, Valid: true}
+		}
 		slog.Warn("ingest: failed to auto-create "+t.kind, "label", label, "error", err)
 		return sql.NullInt64{}
 	}

@@ -64,6 +64,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A Trunk Recorder call in a watched folder is stored once.** Its audio and
+  its JSON file each started an import of the same call. Usually the second
+  one logged an error; at times both stored the call, and with "Delete the
+  file after import" on, the second failed on the deleted file.
+- **Calls that arrive at the same moment on a new talkgroup are all stored.**
+  When two calls named a talkgroup, system, group or tag that didn't exist
+  yet, both tried to create it and one failed. An upload got an error, a
+  folder monitor's call was not imported, and a new talkgroup could be left
+  without its group or tag. A folder monitor could also create a second
+  system with the same name. Now the call that loses uses what the other
+  created.
 - **Call search and shared-call pages show a call's real length.** They read
   the length, which is kept in milliseconds, as seconds, so a 5-second call
   showed as 83:20.

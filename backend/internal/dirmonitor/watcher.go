@@ -27,6 +27,8 @@ type Service struct {
 	hub      *ws.Hub
 	ingest   *ingest.Service
 	status   *status.Tracker
+	claims   claims     // the recordings being handled, so each is handled once
+	labelMu  sync.Mutex // one System found or created from a label at a time
 	mu       sync.Mutex
 	reloadMu sync.Mutex // serialises Reload calls to prevent duplicate goroutine spawning
 	appCtx   context.Context
