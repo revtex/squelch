@@ -45,7 +45,9 @@ The admin dashboard at `/admin/*`: the frame (sidebar, top bar, phone dock, comm
   - `NewSecretPanel.tsx`: the one showing of a new or rotated secret, with a test command and recorder snippets; `CopyField.tsx`. `keys.ts`: status, filters, search, `testCommand`, `trunkRecorderSnippet`.
 - `shared-links/`: the **Shared links** page. `SharedLinksPanel.tsx` lists shared Calls with revoke, restore and revoke-expired.
 - `systems/`: the **Systems & talkgroups** page.
-  - `SystemsPanel.tsx`: systems list and the chosen System's tabs; `SystemList.tsx` (with reordering), `SystemForm.tsx`; `SystemActions.tsx`: the chosen System's header buttons, whose Import and Export work on units on the Units tab and on talkgroups elsewhere (`csvEntityFor`).
+  - `SystemsPanel.tsx`: the page and the systems list card; `SystemDetail.tsx`: the chosen System's header and its three tabs; `SystemOverlays.tsx`: the side panel's forms and details.
+  - `useSystemsPage.ts`: the chosen System from the address (or a group or tag link), its talkgroups and units, and one-change-at-a-time busy and error state. `systemOps.ts`: every change the page makes, one small factory each, and reordering. `systemsPage.ts`: the pure parts, with unit tests.
+  - `SystemList.tsx` (with reordering), `SystemForm.tsx`; `SystemActions.tsx`: the chosen System's header buttons, whose Import and Export work on units on the Units tab and on talkgroups elsewhere (`csvEntityFor`).
   - `TalkgroupsTab.tsx` (table, filters, bulk change), `TalkgroupDetails.tsx`, `TalkgroupForm.tsx`, `TalkgroupFields.tsx`; `UnitsTab.tsx` (with `UnitForm`); `BlockedTab.tsx`. Import opens `tools`' `ImportWizard`.
   - `systems.ts`: tabs, LED colours, titles, search, form state and input mapping, and `csvEntityFor`.
 - `groups-tags/`: the **Groups & tags** page. `GroupsTagsPanel.tsx` holds two `LabelCard.tsx` lists, edited in place, with a reassign-on-delete question.
@@ -91,7 +93,7 @@ The admin dashboard at `/admin/*`: the frame (sidebar, top bar, phone dock, comm
 - Keep decisions in the sub-feature's plain `.ts` helpers (`keys.ts`, `monitors.ts`, `targets.ts`, `attention.ts`, `settings.ts`, `trunk.ts`, …) and test them; components render.
 - Panel tests mock `@/features/admin/_shell` with `importOriginal` and override the op hooks they use; components that subscribe to the socket directly mock `@/shared/services/ws/adminClient`.
 - The admin's look is `src/admin.css` (ADR 0010); write DaisyUI classes and the `admin-*` colours in panels.
-- `Admin.tsx`, `_shell/useAdminWsOps.ts`, `forwarding/ForwardingPanel.tsx`, `logs/LogsPanel.tsx`, `settings/SettingsPanel.tsx`, `systems/SystemsPanel.tsx`, `tools/ImportWizard.tsx`, `trunk-recorder/trMqttSlice.ts` and `users/UsersPanel.tsx` (and three test files) are over 450 lines and held by `scripts/quality-baseline.json`: they may not grow, so split by responsibility before adding to them.
+- `Admin.tsx`, `_shell/useAdminWsOps.ts`, `forwarding/ForwardingPanel.tsx`, `logs/LogsPanel.tsx`, `settings/SettingsPanel.tsx`, `tools/ImportWizard.tsx`, `trunk-recorder/trMqttSlice.ts` and `users/UsersPanel.tsx` (and three test files) are over 450 lines and held by `scripts/quality-baseline.json`: they may not grow, so split by responsibility before adding to them.
 - A user-visible panel change updates `docs/admin-guide.md`, whose panel names match the labels in `_shell/nav.ts`.
 
 ## Verification

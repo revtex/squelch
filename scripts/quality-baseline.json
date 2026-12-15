@@ -1,13 +1,13 @@
 {
   "recorded": "2026-12-14",
   "measures": {
-    "loc>60": 39.1,
-    "loc>30": 53.7,
-    "loc>15": 76.5,
-    "cc>25": 20.9,
-    "cc>10": 39.4,
-    "cc>5": 59.4,
-    "params>2": 16.3,
+    "loc>60": 37.7,
+    "loc>30": 52.2,
+    "loc>15": 75.8,
+    "cc>25": 19.6,
+    "cc>10": 38.0,
+    "cc>5": 58.1,
+    "params>2": 16.2,
     "duplication": 6.8
   },
   "long_files": {
@@ -39,7 +39,6 @@
     "frontend/src/features/admin/forwarding/ForwardingPanel.tsx": 474,
     "frontend/src/features/admin/logs/LogsPanel.tsx": 454,
     "frontend/src/features/admin/settings/SettingsPanel.tsx": 466,
-    "frontend/src/features/admin/systems/SystemsPanel.tsx": 656,
     "frontend/src/features/admin/tools/ImportWizard.tsx": 504,
     "frontend/src/features/admin/tools/ToolsPanel.test.tsx": 493,
     "frontend/src/features/admin/trunk-recorder/trMqttSlice.test.ts": 575,
