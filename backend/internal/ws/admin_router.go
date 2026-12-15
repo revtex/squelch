@@ -14,6 +14,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 
 	"github.com/revtex/squelch/internal/admin"
 	"github.com/revtex/squelch/internal/logging"
@@ -166,7 +167,7 @@ func (c *Client) adminOpHandlers() map[string]adminOp {
 }
 
 // clientOp is the legacy signature used by the live-state handlers in
-// client.go (they don't need callerID).
+// live_ops.go (they don't need callerID).
 type clientOp func(ctx context.Context, params json.RawMessage) (any, error)
 
 // adaptClientOp wraps a client-scoped op into the adminOp signature by
@@ -179,7 +180,7 @@ func (c *Client) adaptClientOp(fn clientOp) adminOp {
 }
 
 // opLogsLevel returns the current runtime log level. Kept here (vs
-// client.go) because it's a tiny admin-only query with no other natural
+// live_ops.go) because it's a tiny admin-only query with no other natural
 // home.
 func (c *Client) opLogsLevel(_ context.Context, _ json.RawMessage) (any, error) {
 	return map[string]string{"level": logging.GetLevel()}, nil
@@ -194,4 +195,59 @@ func errorString(err error) (msg string, isUser bool) {
 		return err.Error(), true
 	}
 	return "internal error", false
+}
+
+// adminRequest is the envelope for admin WS request messages.
+type adminRequest struct {
+	ReqID  string          `json:"reqId"`
+	Op     string          `json:"op"`
+	Params json.RawMessage `json:"params,omitempty"`
+}
+
+// handleAdminRequest dispatches an admin WS request to the appropriate handler.
+func (c *Client) handleAdminRequest(ctx context.Context, req adminRequest) {
+	slog.Debug("ws: handling admin request", "op", req.Op, "reqId", req.ReqID)
+
+	handlers := c.adminOpHandlers()
+	handler, ok := handlers[req.Op]
+	if !ok {
+		c.trySend(c.encodeAdminError(req.ReqID, NativeErrCodeUnknownOp, "unknown op: "+req.Op))
+		return
+	}
+
+	ctx = admin.WithCaller(ctx, admin.Caller{ConnID: c.connID, FamilyID: c.familyID})
+	data, err := handler(ctx, req.Params, c.userID)
+	if err != nil {
+		if errMsg, isUser := errorString(err); isUser {
+			c.trySend(c.encodeAdminError(req.ReqID, NativeErrCodeValidation, errMsg))
+		} else {
+			slog.Error("ws: admin op failed", "op", req.Op, "reqId", req.ReqID, "error", err)
+			c.trySend(c.encodeAdminError(req.ReqID, NativeErrCodeInternal, errMsg))
+		}
+		return
+	}
+	c.trySend(c.encodeAdminResponse(req.ReqID, data))
+}
+
+// encodeAdminResponse builds a successful admin response in the protocol
+// version negotiated by this client.
+func (c *Client) encodeAdminResponse(reqID string, data any) []byte {
+	if c.isV1() {
+		b, _ := NewAdminResponseV1(reqID, data)
+		return b
+	}
+	b, _ := NewADMRESMessage(reqID, data)
+	return b
+}
+
+// encodeAdminError builds an error admin response in the protocol version
+// negotiated by this client. The legacy frame ignores the error code and
+// only carries the message.
+func (c *Client) encodeAdminError(reqID, code, message string) []byte {
+	if c.isV1() {
+		b, _ := NewAdminResponseErrorV1(reqID, code, message, nil)
+		return b
+	}
+	b, _ := NewADMRESErrorMessage(reqID, message)
+	return b
 }

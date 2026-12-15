@@ -127,10 +127,14 @@ backend/
   internal/admin/            ← admin business logic shared by HTTP and the admin WebSocket (config export in exports.go, restore in imports.go)
   internal/ws/               ← WebSocket hub + listener client + admin client + protocol messages
     hub.go                   ← broadcast, client registry
-    client.go                ← per-connection lifecycle, first-message auth
+    client.go                ← the Client: its state, non-blocking sends, serve
+    handshake.go             ← the four upgrade routes, capacity checks, first-message auth
+    pumps.go                 ← read loop (both framings) and write loop (pings, account re-check)
+    welcome.go               ← the welcome and grant-scoped config frames
+    live_ops.go              ← admin ops on live state (activity, logs)
     messages.go              ← legacy array-framed messages
     messages_v1.go           ← v1 JSON-object frames with a `type` field
-    admin_router.go          ← maps admin WS op names to `internal/admin` methods
+    admin_router.go          ← maps admin WS op names to `internal/admin` methods, and answers requests
   internal/db/               ← sqlc-generated (do not edit manually); plus open.go (connection + migration runner)
   internal/audio/            ← FFmpeg pipeline, duplicate detection, bounded worker pool, Whisper transcriber, pruner
   internal/dirmonitor/       ← fsnotify watcher + per-recorder parsers (trunk-recorder, SDRTrunk, etc.)
@@ -194,7 +198,7 @@ Before reporting a task done, run the validation loop:
 - Downstream pusher: fan-out — one goroutine per active downstream with buffered channel (1000 events); grant filtering via `systems_json`; multipart POST to remote `/api/call-upload` with `X-API-Key` header; exponential backoff retry (1s→30s cap, max 5, jitter); HTTP client disables redirects (SSRF); audio path traversal check; `Reload` triggered by admin CRUD; graceful `Stop` on shutdown
 - Webhook delivery: after call ingest, match webhooks by their `systems_json` system/talkgroup grants; one worker goroutine per active webhook; generic (JSON + HMAC-SHA256) or Discord (embed); up to 3 attempts with backoff
 - WS frames on `/api/v1/ws/listener` and `/api/v1/ws/admin` are JSON objects with a `type` field (`messages_v1.go`); the deprecated `/ws`, `/api/ws` and `/api/admin/ws` use `[command, payload]` arrays (`messages.go`). `call.new`/`CAL` carry metadata only; clients fetch the audio over HTTP
-- WS compression: disabled (`websocket.CompressionDisabled` in `ws/client.go`) — context takeover broke iOS Safari
+- WS compression: disabled (`websocket.CompressionDisabled` in `ws/handshake.go`) — context takeover broke iOS Safari
 - WS listener auth: the first text frame carries a JWT (listener or admin role) within 10 s, or none when the `publicAccess` setting is enabled; admin WS always requires JWT with admin role
 - Public access mode: when `publicAccess` setting is `true`, WS listeners connect without auth and receive all systems/TGs; admin routes are never public
 - Admin WS protocol: v1 `admin.request` (client→server) / `admin.response` (server→client, keyed by request id) / `admin.event` (server-initiated); legacy `ADM_REQ` / `ADM_RES` / `ADM_EVT`. `ws/admin_router.go` dispatches each op into `internal/admin`
