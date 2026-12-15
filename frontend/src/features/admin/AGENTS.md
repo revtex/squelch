@@ -53,7 +53,9 @@ The admin dashboard at `/admin/*`: the frame (sidebar, top bar, phone dock, comm
   - `TranscriptionPanel.tsx`: connection banner, tiles, and the `SettingsTab`, `ModelsTab` and `JobsTab` (Recent jobs) tabs.
   - `transcription.ts`: languages, the whisper.cpp model catalogue, model rows, job labels. `useModelDownloads.ts`: download progress from `transcription.download.*` events.
 - `dir-monitor/`: the **Folder monitors** page.
-  - `DirMonitorPanel.tsx`, `DirMonitorDetails.tsx`, `DirMonitorForm.tsx` (with a server folder browser and a filename-mask tester).
+  - `DirMonitorPanel.tsx`, `DirMonitorDetails.tsx`, and `DirMonitorForm.tsx`: the create and edit panel, which switches to the folder browser and holds unsaved changes against navigation.
+  - `DirMonitorFields.tsx` (the fields the chosen recorder type uses), `MaskField.tsx` (the filename-mask tester), `FolderBrowser.tsx` (walks the server's folders).
+  - `dirMonitorForm.ts`: the form's values to and from a monitor (`fromMonitor`, `toValues`), with unit tests.
   - `monitors.ts`: recorder types, mask tokens, state badges, filters, summaries.
 - `forwarding/`: the **Forwarding** page (Downstreams and Webhooks tabs).
   - `ForwardingPanel.tsx`, `TargetDetails.tsx`, `DownstreamForm.tsx`, `WebhookForm.tsx`, `SystemsPicker.tsx`.
@@ -89,7 +91,7 @@ The admin dashboard at `/admin/*`: the frame (sidebar, top bar, phone dock, comm
 - Keep decisions in the sub-feature's plain `.ts` helpers (`keys.ts`, `monitors.ts`, `targets.ts`, `attention.ts`, `settings.ts`, `trunk.ts`, …) and test them; components render.
 - Panel tests mock `@/features/admin/_shell` with `importOriginal` and override the op hooks they use; components that subscribe to the socket directly mock `@/shared/services/ws/adminClient`.
 - The admin's look is `src/admin.css` (ADR 0010); write DaisyUI classes and the `admin-*` colours in panels.
-- `Admin.tsx`, `_shell/useAdminWsOps.ts`, `dir-monitor/DirMonitorForm.tsx`, `forwarding/ForwardingPanel.tsx`, `logs/LogsPanel.tsx`, `settings/SettingsPanel.tsx`, `systems/SystemsPanel.tsx`, `tools/ImportWizard.tsx`, `trunk-recorder/trMqttSlice.ts` and `users/UsersPanel.tsx` (and three test files) are over 450 lines and held by `scripts/quality-baseline.json`: they may not grow, so split by responsibility before adding to them.
+- `Admin.tsx`, `_shell/useAdminWsOps.ts`, `forwarding/ForwardingPanel.tsx`, `logs/LogsPanel.tsx`, `settings/SettingsPanel.tsx`, `systems/SystemsPanel.tsx`, `tools/ImportWizard.tsx`, `trunk-recorder/trMqttSlice.ts` and `users/UsersPanel.tsx` (and three test files) are over 450 lines and held by `scripts/quality-baseline.json`: they may not grow, so split by responsibility before adding to them.
 - A user-visible panel change updates `docs/admin-guide.md`, whose panel names match the labels in `_shell/nav.ts`.
 
 ## Verification

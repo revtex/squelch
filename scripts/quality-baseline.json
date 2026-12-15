@@ -1,19 +1,18 @@
 {
   "recorded": "2026-12-14",
   "measures": {
-    "loc>60": 40.3,
-    "loc>30": 54.8,
-    "loc>15": 76.7,
-    "cc>25": 21.6,
-    "cc>10": 40.6,
-    "cc>5": 60.6,
+    "loc>60": 39.1,
+    "loc>30": 53.7,
+    "loc>15": 76.5,
+    "cc>25": 20.9,
+    "cc>10": 39.4,
+    "cc>5": 59.4,
     "params>2": 16.3,
     "duplication": 6.8
   },
   "long_files": {
     "backend/docs/docs.go": 5667,
     "backend/internal/admin/backup.go": 648,
-    "backend/internal/admin/transcription_test.go": 455,
     "backend/internal/admin/operations.go": 514,
     "backend/internal/admin/transcription.go": 818,
     "backend/internal/audio/transcriber_manager.go": 482,
@@ -37,7 +36,6 @@
     "frontend/src/features/admin/Admin.tsx": 492,
     "frontend/src/features/admin/_shell/useAdminWsOps.ts": 612,
     "frontend/src/features/admin/connections/ConnectionsPanel.test.tsx": 612,
-    "frontend/src/features/admin/dir-monitor/DirMonitorForm.tsx": 571,
     "frontend/src/features/admin/forwarding/ForwardingPanel.tsx": 474,
     "frontend/src/features/admin/logs/LogsPanel.tsx": 454,
     "frontend/src/features/admin/settings/SettingsPanel.tsx": 466,

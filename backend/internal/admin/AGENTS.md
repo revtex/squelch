@@ -36,7 +36,7 @@ The admin's business logic, independent of any transport. Every admin operation 
 - `transcription.go`: go-whisper status and test; model list, download, cancel and delete; the job list; retry; stats. Also `TranscriptionJobRecorder` (writes the `transcription_jobs` rows), `ApplyTranscriptionMinDuration` and `PruneTranscriptionJobs`.
 - `transcription_recovery.go`: `TranscriptionRecovery`, which hands back Calls a restart left queued and retries Calls that failed because go-whisper could not be reached.
 - `logs.go`: `LogsAudit` (the audit trail), `AuditRetentionDays`, `PruneAuditTrail`.
-- `*_test.go`: internal (`package admin`), run against an in-memory database. `monitor_links_test.go`: deleting a System or Talkgroup a monitor points at. `restore_golden_test.go` restores one backup in six scenarios and checks every table, result, reload, event and audit line against `testdata/restore_golden.json`; regenerate it with `-update-golden` only for a change meant to be seen. `newTestOperations` in `settings_test.go` is the shared fixture; `whisperStub` in `transcription_test.go` stands in for go-whisper.
+- `*_test.go`: internal (`package admin`), run against an in-memory database. `monitor_links_test.go`: deleting a System or Talkgroup a monitor points at. `restore_golden_test.go` restores one backup in six scenarios and checks every table, result, reload, event and audit line against `testdata/restore_golden.json`; regenerate it with `-update-golden` only for a change meant to be seen. `newTestOperations` in `settings_test.go` is the shared fixture; `whisperStub` in `transcription_test.go` stands in for go-whisper; `transcription_jobs_test.go` covers the job list, its recorder and retry, with `fakeTranscriber` standing in for the pool.
 
 ## Local Contracts
 
@@ -58,7 +58,7 @@ The admin's business logic, independent of any transport. Every admin operation 
 ## Work Guidance
 
 - A new admin operation goes here and is registered under its wire name in `internal/ws/admin_router.go`. Settle the request and response shape first (`CONVENTIONS.md` § Change ordering).
-- `backup.go`, `operations.go`, `transcription.go` and `transcription_test.go` are over the 450-line limit and are listed in `scripts/quality-baseline.json`. Don't grow them: put new work in a new file and list it under Ownership.
+- `backup.go`, `operations.go` and `transcription.go` are over the 450-line limit and are listed in `scripts/quality-baseline.json`. Don't grow them: put new work in a new file and list it under Ownership.
 - Tests build `Operations` with `newTestOperations(t, encryptionKey)` and seed rows through `db.Queries`.
 
 ## Verification
