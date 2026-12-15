@@ -124,7 +124,7 @@ func RegisterRoutes(r *gin.Engine, deps Deps) {
 	callHandler := calls.New(deps.Queries, deps.Processor, newIngester(deps))
 	shareHandler := share.New(deps.Queries, deps.Processor)
 	bookmarkHandler := bookmarks.New(deps.Queries)
-	importsHandler := imports.New(deps.Queries, deps.Hub, admin.New(deps.Queries, admin.Deps{}, adminEvents(deps.Hub)))
+	importsHandler := imports.New(deps.Queries, admin.New(deps.Queries, admin.Deps{}, adminEvents(deps.Hub)))
 	rrHandler := radioreference.New(deps.Queries)
 	transcriptionsHandler := transcriptions.New(deps.Queries, deps.WhisperAvailable)
 	legacyUsageHandler := legacyusage.New(nil, nil)

@@ -18,7 +18,8 @@ The admin's business logic, independent of any transport. Every admin operation 
 - `import_apply.go`: what the talkgroup and unit imports share: the modes (fill, overwrite, skip), `ImportTarget`, `ImportResult`, reading the wizard's request and checking the System.
 - `tgimport_apply.go`: `ImportTalkgroups`, the one talkgroup import (docs/adr/0018) for the wizard's `TalkgroupsImport` and the HTTP API: groups and tags matched without regard to case, first row wins, then the audit and the broadcasts.
 - `unitimport_apply.go`: `ImportUnits`, the one unit import (docs/adr/0019) for the wizard's `UnitsImport` and the HTTP API: first row wins, blank cells leave a field alone, then the audit and the `units.updated` event.
-- `csvimport.go`: parse and preview for unit CSVs (`ParseUnitCSV`, `PreviewUnitImport`), and parse, preview and import for label (group and tag) CSVs. The parse and preview functions are also called by `internal/handler/admin/imports`.
+- `labelimport_apply.go`: `ImportGroups` and `ImportTags`, the one group and tag import (docs/adr/0020) for the wizard's `GroupsImport` and `TagsImport` and the HTTP API: names matched without regard to case, every label checked before anything is written, then the audit and the event.
+- `csvimport.go`: parse and preview for unit and label (group and tag) CSVs (`ParseUnitCSV`, `PreviewUnitImport`, `ParseLabelCSV`, `PreviewLabelImport`), also called by `internal/handler/admin/imports`.
 - `settings.go`: `ConfigGet`, `ConfigUpdate`, `checkSetting` with its `settingRanges` and `settingChoices`, and `ApplyLoginLimits`.
 - `storage.go`, `storage_unix.go`, `storage_windows.go`: `Storage`, the storage figures on the Settings page. The recordings-folder walk is cached for `storageTTL` and refreshed in the background; `volumeSpace` is per platform.
 - `shared_links.go`: lists, revokes and restores (same token) shared links, and revokes expired ones; the expiry comes from the `sharedLinkExpiry` setting.

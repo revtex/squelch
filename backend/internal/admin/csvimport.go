@@ -3,7 +3,6 @@ package admin
 import (
 	"context"
 	"encoding/csv"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -258,79 +257,4 @@ func PreviewLabelImport(existing []string, rows []LabelImportRow, problems []Imp
 		out.Rows = append(out.Rows, row)
 	}
 	return out
-}
-
-type labelImportRequest struct {
-	Labels []string `json:"labels"`
-}
-
-func (o *Operations) labelsImport(ctx context.Context, params json.RawMessage, callerID int64, kind string,
-	existing func(context.Context) ([]string, error), create func(context.Context, string) error, topic string,
-) (any, error) {
-	var req labelImportRequest
-	if err := json.Unmarshal(params, &req); err != nil {
-		return nil, UserError("invalid request body")
-	}
-	if len(req.Labels) == 0 {
-		return nil, UserError("there are no rows to import")
-	}
-	if len(req.Labels) > MaxImportRows {
-		return nil, UserError("too many rows at once")
-	}
-	have, err := existing(ctx)
-	if err != nil {
-		return nil, err
-	}
-	seen := make(map[string]bool, len(have))
-	for _, l := range have {
-		seen[strings.ToLower(l)] = true
-	}
-	created, unchanged := 0, 0
-	for _, raw := range req.Labels {
-		label, err := checkLabel(raw)
-		if err != nil {
-			return nil, err
-		}
-		key := strings.ToLower(label)
-		if seen[key] {
-			unchanged++
-			continue
-		}
-		if err := create(ctx, label); err != nil {
-			return nil, fmt.Errorf("create %s %q: %w", kind, label, err)
-		}
-		seen[key] = true
-		created++
-	}
-	o.audit(ctx, fmt.Sprintf("admin: %ss imported by %s: %d created, %d already there", kind, o.callerName(ctx, callerID), created, unchanged))
-	o.broadcastAdminEvent(topic, nil)
-	return map[string]any{"ok": true, "created": created, "unchanged": unchanged}, nil
-}
-
-// GroupsImport creates the groups from a reviewed CSV that do not exist yet.
-func (o *Operations) GroupsImport(ctx context.Context, params json.RawMessage, callerID int64) (any, error) {
-	return o.labelsImport(ctx, params, callerID, "group",
-		func(ctx context.Context) ([]string, error) {
-			gs, err := o.Queries.ListGroups(ctx)
-			if err != nil {
-				return nil, fmt.Errorf("failed to list groups: %w", err)
-			}
-			return groupLabels(gs), nil
-		},
-		func(ctx context.Context, label string) error { _, err := o.Queries.CreateGroup(ctx, label); return err },
-		"groups.updated")
-}
-
-// TagsImport creates the tags from a reviewed CSV that do not exist yet.
-func (o *Operations) TagsImport(ctx context.Context, params json.RawMessage, callerID int64) (any, error) {
-	return o.labelsImport(ctx, params, callerID, "tag",
-		func(ctx context.Context) ([]string, error) {
-			ts, err := o.Queries.ListTags(ctx)
-			if err != nil {
-				return nil, fmt.Errorf("failed to list tags: %w", err)
-			}
-			return tagLabels(ts), nil
-		},
-		func(ctx context.Context, label string) error { _, err := o.Queries.CreateTag(ctx, label); return err },
-		"tags.updated")
 }

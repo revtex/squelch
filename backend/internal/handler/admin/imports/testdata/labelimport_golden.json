@@ -1,0 +1,680 @@
+{
+  "blank and long labels": {
+    "http groups": {
+      "Status": 200,
+      "Reply": {
+        "failed": 2,
+        "inserted": 1,
+        "skipped": 0
+      },
+      "Labels": [
+        "Police",
+        "OK"
+      ],
+      "Audit": [
+        "admin: groups imported by admin: 1 created, 0 already there"
+      ]
+    },
+    "http tags": {
+      "Status": 200,
+      "Reply": {
+        "failed": 2,
+        "inserted": 1,
+        "skipped": 0
+      },
+      "Labels": [
+        "Police",
+        "OK"
+      ],
+      "Audit": [
+        "admin: tags imported by admin: 1 created, 0 already there"
+      ]
+    },
+    "wizard groups": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0
+      },
+      "Labels": [
+        "Police",
+        "OK"
+      ],
+      "Audit": [
+        "admin: groups imported by admin: 1 created, 0 already there"
+      ],
+      "Events": [
+        "groups.updated"
+      ]
+    },
+    "wizard tags": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0
+      },
+      "Labels": [
+        "Police",
+        "OK"
+      ],
+      "Audit": [
+        "admin: tags imported by admin: 1 created, 0 already there"
+      ],
+      "Events": [
+        "tags.updated"
+      ]
+    }
+  },
+  "empty file": {
+    "http groups": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "message": "file is empty",
+        "skipped": 0
+      },
+      "Labels": [
+        "Police"
+      ],
+      "Audit": null
+    },
+    "http tags": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "message": "file is empty",
+        "skipped": 0
+      },
+      "Labels": [
+        "Police"
+      ],
+      "Audit": null
+    },
+    "wizard groups": {
+      "Reply": "preview refused: the file is empty",
+      "Labels": [
+        "Police"
+      ],
+      "Audit": null
+    },
+    "wizard tags": {
+      "Reply": "preview refused: the file is empty",
+      "Labels": [
+        "Police"
+      ],
+      "Audit": null
+    }
+  },
+  "group and tag headers": {
+    "http groups": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0
+      },
+      "Labels": [
+        "Police",
+        "Fire"
+      ],
+      "Audit": [
+        "admin: groups imported by admin: 1 created, 0 already there"
+      ]
+    },
+    "http tags": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0
+      },
+      "Labels": [
+        "Police",
+        "Fire"
+      ],
+      "Audit": [
+        "admin: tags imported by admin: 1 created, 0 already there"
+      ]
+    },
+    "wizard groups": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0
+      },
+      "Labels": [
+        "Police",
+        "Fire"
+      ],
+      "Audit": [
+        "admin: groups imported by admin: 1 created, 0 already there"
+      ],
+      "Events": [
+        "groups.updated"
+      ]
+    },
+    "wizard tags": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0
+      },
+      "Labels": [
+        "Police",
+        "Fire"
+      ],
+      "Audit": [
+        "admin: tags imported by admin: 1 created, 0 already there"
+      ],
+      "Events": [
+        "tags.updated"
+      ]
+    }
+  },
+  "header only": {
+    "http groups": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "message": "file is empty",
+        "skipped": 0
+      },
+      "Labels": [
+        "Police"
+      ],
+      "Audit": null
+    },
+    "http tags": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "message": "file is empty",
+        "skipped": 0
+      },
+      "Labels": [
+        "Police"
+      ],
+      "Audit": null
+    },
+    "wizard groups": {
+      "Reply": "error: there are no rows to import",
+      "Labels": [
+        "Police"
+      ],
+      "Audit": null
+    },
+    "wizard tags": {
+      "Reply": "error: there are no rows to import",
+      "Labels": [
+        "Police"
+      ],
+      "Audit": null
+    }
+  },
+  "label in other case": {
+    "http groups": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "skipped": 1
+      },
+      "Labels": [
+        "Police"
+      ],
+      "Audit": [
+        "admin: groups imported by admin: 0 created, 1 already there"
+      ]
+    },
+    "http tags": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 0,
+        "skipped": 1
+      },
+      "Labels": [
+        "Police"
+      ],
+      "Audit": [
+        "admin: tags imported by admin: 0 created, 1 already there"
+      ]
+    },
+    "wizard groups": {
+      "Reply": {
+        "created": 0,
+        "ok": true,
+        "unchanged": 1
+      },
+      "Labels": [
+        "Police"
+      ],
+      "Audit": [
+        "admin: groups imported by admin: 0 created, 1 already there"
+      ],
+      "Events": [
+        "groups.updated"
+      ]
+    },
+    "wizard tags": {
+      "Reply": {
+        "created": 0,
+        "ok": true,
+        "unchanged": 1
+      },
+      "Labels": [
+        "Police"
+      ],
+      "Audit": [
+        "admin: tags imported by admin: 0 created, 1 already there"
+      ],
+      "Events": [
+        "tags.updated"
+      ]
+    }
+  },
+  "label in second column": {
+    "http groups": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0
+      },
+      "Labels": [
+        "Police",
+        "Fire"
+      ],
+      "Audit": [
+        "admin: groups imported by admin: 1 created, 0 already there"
+      ]
+    },
+    "http tags": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0
+      },
+      "Labels": [
+        "Police",
+        "Fire"
+      ],
+      "Audit": [
+        "admin: tags imported by admin: 1 created, 0 already there"
+      ]
+    },
+    "wizard groups": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0
+      },
+      "Labels": [
+        "Police",
+        "Fire"
+      ],
+      "Audit": [
+        "admin: groups imported by admin: 1 created, 0 already there"
+      ],
+      "Events": [
+        "groups.updated"
+      ]
+    },
+    "wizard tags": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0
+      },
+      "Labels": [
+        "Police",
+        "Fire"
+      ],
+      "Audit": [
+        "admin: tags imported by admin: 1 created, 0 already there"
+      ],
+      "Events": [
+        "tags.updated"
+      ]
+    }
+  },
+  "label repeated": {
+    "http groups": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 2
+      },
+      "Labels": [
+        "Police",
+        "Fire"
+      ],
+      "Audit": [
+        "admin: groups imported by admin: 1 created, 2 already there"
+      ]
+    },
+    "http tags": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 2
+      },
+      "Labels": [
+        "Police",
+        "Fire"
+      ],
+      "Audit": [
+        "admin: tags imported by admin: 1 created, 2 already there"
+      ]
+    },
+    "wizard groups": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 2
+      },
+      "Labels": [
+        "Police",
+        "Fire"
+      ],
+      "Audit": [
+        "admin: groups imported by admin: 1 created, 2 already there"
+      ],
+      "Events": [
+        "groups.updated"
+      ]
+    },
+    "wizard tags": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 2
+      },
+      "Labels": [
+        "Police",
+        "Fire"
+      ],
+      "Audit": [
+        "admin: tags imported by admin: 1 created, 2 already there"
+      ],
+      "Events": [
+        "tags.updated"
+      ]
+    }
+  },
+  "new and existing labels": {
+    "http groups": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 1
+      },
+      "Labels": [
+        "Police",
+        "Fire"
+      ],
+      "Audit": [
+        "admin: groups imported by admin: 1 created, 1 already there"
+      ]
+    },
+    "http tags": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 1
+      },
+      "Labels": [
+        "Police",
+        "Fire"
+      ],
+      "Audit": [
+        "admin: tags imported by admin: 1 created, 1 already there"
+      ]
+    },
+    "wizard groups": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 1
+      },
+      "Labels": [
+        "Police",
+        "Fire"
+      ],
+      "Audit": [
+        "admin: groups imported by admin: 1 created, 1 already there"
+      ],
+      "Events": [
+        "groups.updated"
+      ]
+    },
+    "wizard tags": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 1
+      },
+      "Labels": [
+        "Police",
+        "Fire"
+      ],
+      "Audit": [
+        "admin: tags imported by admin: 1 created, 1 already there"
+      ],
+      "Events": [
+        "tags.updated"
+      ]
+    }
+  },
+  "no header": {
+    "http groups": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 2,
+        "skipped": 0
+      },
+      "Labels": [
+        "Police",
+        "Fire",
+        "EMS"
+      ],
+      "Audit": [
+        "admin: groups imported by admin: 2 created, 0 already there"
+      ]
+    },
+    "http tags": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 2,
+        "skipped": 0
+      },
+      "Labels": [
+        "Police",
+        "Fire",
+        "EMS"
+      ],
+      "Audit": [
+        "admin: tags imported by admin: 2 created, 0 already there"
+      ]
+    },
+    "wizard groups": {
+      "Reply": {
+        "created": 2,
+        "ok": true,
+        "unchanged": 0
+      },
+      "Labels": [
+        "Police",
+        "Fire",
+        "EMS"
+      ],
+      "Audit": [
+        "admin: groups imported by admin: 2 created, 0 already there"
+      ],
+      "Events": [
+        "groups.updated"
+      ]
+    },
+    "wizard tags": {
+      "Reply": {
+        "created": 2,
+        "ok": true,
+        "unchanged": 0
+      },
+      "Labels": [
+        "Police",
+        "Fire",
+        "EMS"
+      ],
+      "Audit": [
+        "admin: tags imported by admin: 2 created, 0 already there"
+      ],
+      "Events": [
+        "tags.updated"
+      ]
+    }
+  },
+  "spaces around labels": {
+    "http groups": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0
+      },
+      "Labels": [
+        "Police",
+        "Spaced"
+      ],
+      "Audit": [
+        "admin: groups imported by admin: 1 created, 0 already there"
+      ]
+    },
+    "http tags": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0
+      },
+      "Labels": [
+        "Police",
+        "Spaced"
+      ],
+      "Audit": [
+        "admin: tags imported by admin: 1 created, 0 already there"
+      ]
+    },
+    "wizard groups": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0
+      },
+      "Labels": [
+        "Police",
+        "Spaced"
+      ],
+      "Audit": [
+        "admin: groups imported by admin: 1 created, 0 already there"
+      ],
+      "Events": [
+        "groups.updated"
+      ]
+    },
+    "wizard tags": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0
+      },
+      "Labels": [
+        "Police",
+        "Spaced"
+      ],
+      "Audit": [
+        "admin: tags imported by admin: 1 created, 0 already there"
+      ],
+      "Events": [
+        "tags.updated"
+      ]
+    }
+  },
+  "unterminated quote": {
+    "http groups": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0
+      },
+      "Labels": [
+        "Police",
+        "open"
+      ],
+      "Audit": [
+        "admin: groups imported by admin: 1 created, 0 already there"
+      ]
+    },
+    "http tags": {
+      "Status": 200,
+      "Reply": {
+        "failed": 0,
+        "inserted": 1,
+        "skipped": 0
+      },
+      "Labels": [
+        "Police",
+        "open"
+      ],
+      "Audit": [
+        "admin: tags imported by admin: 1 created, 0 already there"
+      ]
+    },
+    "wizard groups": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0
+      },
+      "Labels": [
+        "Police",
+        "open"
+      ],
+      "Audit": [
+        "admin: groups imported by admin: 1 created, 0 already there"
+      ],
+      "Events": [
+        "groups.updated"
+      ]
+    },
+    "wizard tags": {
+      "Reply": {
+        "created": 1,
+        "ok": true,
+        "unchanged": 0
+      },
+      "Labels": [
+        "Police",
+        "open"
+      ],
+      "Audit": [
+        "admin: tags imported by admin: 1 created, 0 already there"
+      ],
+      "Events": [
+        "tags.updated"
+      ]
+    }
+  }
+}

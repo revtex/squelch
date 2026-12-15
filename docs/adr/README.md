@@ -52,6 +52,7 @@ than invent it: a reconstructed alternative is worse than none.
 | [0017](0017-one-ingest-path.md) | One ingest path for every way a Call arrives | Accepted |
 | [0018](0018-one-talkgroup-import.md) | One talkgroup import, shared by the wizard and the API | Accepted |
 | [0019](0019-one-unit-import.md) | One unit import, shared by the wizard and the API | Accepted |
+| [0020](0020-one-group-and-tag-import.md) | One group and tag import, shared by the wizard and the API | Accepted |
 
 ## Not yet written
 

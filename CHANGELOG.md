@@ -17,6 +17,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The group and tag import APIs now import a file exactly as the import
+  wizard does.** `POST /api/v1/admin/import/groups` and `/tags` (and the
+  deprecated `/api/admin/import/...` paths) created `police` beside an
+  existing `Police`, stored labels over 64 characters, and read only the
+  first column, so a file headed `id,label` created labels `id`, `1`, `2`.
+  They now match names whatever their case, count blank or over-long labels
+  as failed rows, read the column headed label, name, group or tag, and write
+  an audit line. The reply is the same.
 - **The unit import API now imports a file exactly as the import wizard
   does.** `POST /api/v1/admin/import/units` (and the deprecated
   `/api/admin/import/units`) never changed a unit's order in overwrite mode,
