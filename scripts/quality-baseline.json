@@ -1,13 +1,13 @@
 {
   "recorded": "2026-12-14",
   "measures": {
-    "loc>60": 41.0,
-    "loc>30": 56.0,
-    "loc>15": 77.4,
-    "cc>25": 22.2,
-    "cc>10": 41.4,
-    "cc>5": 61.5,
-    "params>2": 16.4,
+    "loc>60": 40.3,
+    "loc>30": 54.8,
+    "loc>15": 76.7,
+    "cc>25": 21.6,
+    "cc>10": 40.6,
+    "cc>5": 60.6,
+    "params>2": 16.3,
     "duplication": 6.8
   },
   "long_files": {
@@ -23,7 +23,6 @@
     "backend/internal/db/calls.sql.go": 835,
     "backend/internal/dirmonitor/mask_test.go": 574,
     "backend/internal/dirmonitor/watcher_test.go": 590,
-    "backend/internal/dirmonitor/parsers.go": 778,
     "backend/internal/dirmonitor/parsers_test.go": 827,
     "backend/internal/downstream/pusher_test.go": 990,
     "backend/internal/downstream/pusher.go": 513,

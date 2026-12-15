@@ -10,10 +10,12 @@ Dirmonitors: watch the folders Recorders write into, read each recording's metad
 - `watch_loops.go`: the two ways to watch: fsnotify with a per-file `debouncer` of at least 2 s, or a `poller` scanning every `delay` ms (at least 500) that handles each file once and forgets files once they are gone.
 - `handle_file.go`: `handleFile`, one file's steps in order: confinement (`resolveInside`), the extension filter, the parser, the mask, companion confinement, the size and timestamp checks, then `ingestCall`, with each outcome recorded in the status; and `openWithinDir`.
 - `folder_ingest.go`: `ingestCall`: applies the monitor's fixed System and Talkgroup (`destination` and `apply`: their radio numbers, looked up from the row IDs the monitor stores; a Talkgroup link also names its System; none for Trunk Recorder), checks the parsed IDs, finds a System known only by its label (creating it with the next free ID when `autoPopulateSystems` is on), hands the Call to `ingest` as `folderCall` with a `folderAudio` (opened through `openWithinDir`, typed by `mimeFromExt`), turns a missing System or Talkgroup into the monitor's error, then deletes the source and sidecar through an `os.Root` when `delete_after` is set.
-- `parsers.go`: `ParsedCall`, `ParseFunc` and `parserForType`, one parser per `type`: `trunk-recorder` (JSON sidecar plus its audio), `sdrtrunk` (ID3 tags, else `<system>_<talkgroup>_<unix>` file names), `rtlsdr-airband`, `dsdplus`, `proscan`, and the generic fallback.
-- `mask.go`: `ParseMask` (a `#TOKEN` mask such as `#DATE_#TIME_#TG` read against a file name; also the admin's mask tester, wired in `cmd/server`), `ApplyMaskValues`, and `ExpandMask`/`TokensFromCall`, which only tests use.
+- `parsers.go`: `ParsedCall`, `ParseFunc` and `parserForType` (one parser per `type`), the generic fallback that `proscan` also uses, and the shared helpers `modTime`, `positiveInt` and `matchedInt`.
+- One file per Recorder: `parse_trunkrecorder.go` (JSON sidecar plus its audio, whichever arrives last), `parse_sdrtrunk.go` (ID3 tags, else `<system>_<talkgroup>_<unix>` file names), `parse_airband.go` (RTLSDR-Airband: time and frequency from the name), `parse_dsdplus.go` (name and date-named folder; system ID by mode).
+- `id3.go`: a minimal ID3v2.3/v2.4 reader for the Artist, Title and Comment frames SDRTrunk writes (Latin-1, UTF-8 or UTF-16).
+- `mask.go`: `ParseMask` (a `#TOKEN` mask such as `#DATE_#TIME_#TG` read against a file name; also the admin's mask tester, wired in `cmd/server`), `ApplyMaskValues` (one small applier per token family on `maskValues`), and `ExpandMask`/`TokensFromCall`, which only tests use.
 - `status/status.go`: `Tracker` and `Snapshot`: each monitor's state (`watching`, `polling`, `stopped`), last error, last file and its result, and Calls ingested in 24 h, for the admin.
-- `*_test.go`: internal-package tests; `companion_confinement_test.go` covers sidecar and audio siblings that escape the folder; `ingest_golden_test.go` checks what each kind of recording becomes against `testdata/ingest_golden.json`; `destination_test.go` covers `destination`; `watch_loops_test.go` runs both watch loops against a real folder.
+- `*_test.go`: internal-package tests; `companion_confinement_test.go` covers sidecar and audio siblings that escape the folder; `ingest_golden_test.go` checks what each kind of recording becomes against `testdata/ingest_golden.json`; `destination_test.go` covers `destination`; `watch_loops_test.go` runs both watch loops against a real folder; `parser_cases_test.go` builds real ID3 tags (v2.3 and v2.4, each text encoding) and covers DSD+ system IDs by mode.
 
 ## Local Contracts
 
@@ -27,8 +29,7 @@ Dirmonitors: watch the folders Recorders write into, read each recording's metad
 ## Work Guidance
 
 - Go rules: `.github/conventions/go.md`; tests use `t.TempDir()` for every folder (`.github/conventions/testing.md`).
-- A new Recorder type is a `parse<Name>` function in `parsers.go`, a case in `parserForType`, and parser tests in `parsers_test.go`.
-- `parsers.go` is over the 450-line limit and on the baseline: split it by responsibility (one file per parser, say) rather than adding to it.
+- A new Recorder type is a `parse<Name>` function in its own `parse_<name>.go`, a case in `parserForType`, and parser tests in `parsers_test.go`.
 
 ## Verification
 

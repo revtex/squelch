@@ -125,47 +125,14 @@ var tokenCapturePattern = map[string]string{
 //	→ {"#DATE":"2025-08-17", "#TIME":"12-15-16", "#GROUP":"St. Johns County Fire Rescue",
 //	   "#TGLBL":"A1 Primary (Dispatch)", "#TG":"10000"}, true
 func ParseMask(mask, filename string) (map[string]string, bool) {
-	locs := reToken.FindAllStringIndex(mask, -1)
-	if len(locs) == 0 {
+	re, names := maskRegexp(mask)
+	if re == nil {
 		return nil, false
 	}
-
-	var pattern strings.Builder
-	var names []string
-	pattern.WriteString("^")
-	lastEnd := 0
-
-	for _, loc := range locs {
-		// Escape literal text between tokens (separators like _ or -).
-		if loc[0] > lastEnd {
-			pattern.WriteString(regexp.QuoteMeta(mask[lastEnd:loc[0]]))
-		}
-		token := mask[loc[0]:loc[1]]
-		if p, ok := tokenCapturePattern[token]; ok {
-			pattern.WriteString(p)
-			names = append(names, token)
-		} else {
-			// Unknown token — treat as literal.
-			pattern.WriteString(regexp.QuoteMeta(token))
-		}
-		lastEnd = loc[1]
-	}
-
-	if lastEnd < len(mask) {
-		pattern.WriteString(regexp.QuoteMeta(mask[lastEnd:]))
-	}
-	pattern.WriteString("$")
-
-	re, err := regexp.Compile(pattern.String())
-	if err != nil {
-		return nil, false
-	}
-
 	subs := re.FindStringSubmatch(filename)
 	if subs == nil {
 		return nil, false
 	}
-
 	result := make(map[string]string, len(names))
 	for i, name := range names {
 		if i+1 < len(subs) {
@@ -175,129 +142,176 @@ func ParseMask(mask, filename string) (map[string]string, bool) {
 	return result, true
 }
 
+// maskRegexp builds the regex a mask matches file names with, and the
+// tokens its groups capture in order. It is nil for a mask with no tokens.
+func maskRegexp(mask string) (*regexp.Regexp, []string) {
+	locs := reToken.FindAllStringIndex(mask, -1)
+	if len(locs) == 0 {
+		return nil, nil
+	}
+	var pattern strings.Builder
+	var names []string
+	pattern.WriteString("^")
+	lastEnd := 0
+	for _, loc := range locs {
+		// Literal text between tokens (separators like _ or -) is escaped.
+		pattern.WriteString(regexp.QuoteMeta(mask[lastEnd:loc[0]]))
+		token := mask[loc[0]:loc[1]]
+		if p, ok := tokenCapturePattern[token]; ok {
+			pattern.WriteString(p)
+			names = append(names, token)
+		} else {
+			pattern.WriteString(regexp.QuoteMeta(token)) // unknown token: literal
+		}
+		lastEnd = loc[1]
+	}
+	pattern.WriteString(regexp.QuoteMeta(mask[lastEnd:]) + "$")
+	re, err := regexp.Compile(pattern.String())
+	if err != nil {
+		return nil, nil
+	}
+	return re, names
+}
+
 // ApplyMaskValues fills zero-valued fields in call with values extracted from
 // mask token matching. Non-zero fields (already set by the parser or config
 // overrides) are never overwritten — except DateTime, which is replaced when
 // the mask provides both #DATE and #TIME because the mask timestamp is more
 // accurate than file ModTime.
 func ApplyMaskValues(call *ParsedCall, values map[string]string) {
-	// Talkgroup ID from #TGID or #TG.
-	if call.TalkgroupID == 0 {
-		for _, tok := range []string{"#TGID", "#TG"} {
-			if s, ok := values[tok]; ok {
-				if v, err := strconv.ParseInt(s, 10, 64); err == nil && v > 0 {
-					call.TalkgroupID = v
-					break
-				}
-			}
-		}
-	}
+	v := maskValues(values)
+	v.applyIDs(call)
+	v.applyLabels(call)
+	v.applyFrequency(call)
+	v.applyDateTime(call)
+}
 
-	// System ID from #SYS.
+// maskValues are the values a file name gave for each token.
+type maskValues map[string]string
+
+// applyIDs fills the talkgroup (#TGID, #TG, then #TGAFS), system and unit.
+func (v maskValues) applyIDs(call *ParsedCall) {
+	if call.TalkgroupID == 0 {
+		call.TalkgroupID = v.firstPositive("#TGID", "#TG")
+	}
 	if call.SystemID == 0 {
-		if s, ok := values["#SYS"]; ok {
-			if v, err := strconv.ParseInt(s, 10, 64); err == nil && v > 0 {
-				call.SystemID = v
-			}
-		}
+		call.SystemID = v.firstPositive("#SYS")
 	}
-
-	// System label from #SYSLBL.
-	if call.SystemLabel == "" {
-		if s, ok := values["#SYSLBL"]; ok {
-			call.SystemLabel = s
-		}
-	}
-
-	// Talkgroup title from #TGLBL.
-	if call.TalkgroupTitle == "" {
-		if s, ok := values["#TGLBL"]; ok {
-			call.TalkgroupTitle = s
-		}
-	}
-
-	// Talkgroup group label from #GROUP.
-	if call.TalkgroupGroup == "" {
-		if s, ok := values["#GROUP"]; ok && len(s) > 0 && s != "-" {
-			call.TalkgroupGroup = s
-		}
-	}
-
-	// Talkgroup tag label from #TAG.
-	if call.TalkgroupTag == "" {
-		if s, ok := values["#TAG"]; ok && len(s) > 0 && s != "-" {
-			call.TalkgroupTag = s
-		}
-	}
-
-	// Talkgroup ID from #TGAFS (AFS format: DD-DDD where a<<7|b<<3|c).
 	if call.TalkgroupID == 0 {
-		if s, ok := values["#TGAFS"]; ok && len(s) == 6 && s[2] == '-' {
-			a, errA := strconv.Atoi(s[:2])
-			b, errB := strconv.Atoi(s[3:5])
-			c, errC := strconv.Atoi(s[5:])
-			if errA == nil && errB == nil && errC == nil {
-				call.TalkgroupID = int64(a<<7 | b<<3 | c)
-			}
-		}
+		call.TalkgroupID = v.afsTalkgroup()
 	}
-
-	// Source unit from #UNIT.
 	if call.Source == 0 {
-		if s, ok := values["#UNIT"]; ok {
-			if v, err := strconv.ParseInt(s, 10, 64); err == nil && v > 0 {
-				call.Source = v
-			}
+		call.Source = v.firstPositive("#UNIT")
+	}
+}
+
+// firstPositive is the first of tokens holding a positive number, or 0.
+func (v maskValues) firstPositive(tokens ...string) int64 {
+	for _, tok := range tokens {
+		if n := positiveInt(v[tok], 10); n > 0 {
+			return n
 		}
 	}
+	return 0
+}
 
-	// Frequency (and optionally TalkgroupID) from Hz/kHz/MHz tokens.
-	// #TGHZ, #TGKHZ, #TGMHZ set both Frequency AND TalkgroupID (matching
-	// rdio-scanner behaviour for conventional systems where the frequency
-	// identifies the talkgroup). #HZ, #KHZ, #MHZ set Frequency only.
-	if call.Frequency == 0 {
-		type ft struct {
-			token  string
-			mult   float64
-			setsTG bool
-		}
-		for _, f := range []ft{
-			{"#HZ", 1, false}, {"#TGHZ", 1, true},
-			{"#KHZ", 1000, false}, {"#TGKHZ", 1000, true},
-			{"#MHZ", 1_000_000, false}, {"#TGMHZ", 1_000_000, true},
-		} {
-			if s, ok := values[f.token]; ok {
-				var hz float64
-				if f.mult == 1 {
-					if v, err := strconv.ParseInt(s, 10, 64); err == nil && v > 0 {
-						hz = float64(v)
-					}
-				} else {
-					if v, err := strconv.ParseFloat(s, 64); err == nil && v > 0 {
-						hz = v * f.mult
-					}
-				}
-				if hz > 0 {
-					call.Frequency = int64(hz)
-					if f.setsTG && call.TalkgroupID == 0 {
-						call.TalkgroupID = int64(hz / 1000)
-					}
-					break
-				}
-			}
+// afsTalkgroup decodes #TGAFS, AFS format DD-DDD as a<<7|b<<3|c, or 0.
+func (v maskValues) afsTalkgroup() int64 {
+	s, ok := v["#TGAFS"]
+	if !ok || len(s) != 6 || s[2] != '-' {
+		return 0
+	}
+	a, errA := strconv.Atoi(s[:2])
+	b, errB := strconv.Atoi(s[3:5])
+	c, errC := strconv.Atoi(s[5:])
+	if errA != nil || errB != nil || errC != nil {
+		return 0
+	}
+	return int64(a<<7 | b<<3 | c)
+}
+
+// applyLabels fills the system label, talkgroup title, group and tag. A
+// group or tag of "-" means none.
+func (v maskValues) applyLabels(call *ParsedCall) {
+	for _, f := range []struct {
+		dst         *string
+		token       string
+		dashIsEmpty bool
+	}{
+		{&call.SystemLabel, "#SYSLBL", false},
+		{&call.TalkgroupTitle, "#TGLBL", false},
+		{&call.TalkgroupGroup, "#GROUP", true},
+		{&call.TalkgroupTag, "#TAG", true},
+	} {
+		s := v[f.token]
+		if *f.dst == "" && (!f.dashIsEmpty || s != "-") {
+			*f.dst = s
 		}
 	}
+}
 
-	// Date + Time: prefer mask-extracted timestamp over file ModTime.
-	dateStr, hasDate := values["#DATE"]
-	timeStr, hasTime := values["#TIME"]
+// maskFrequencyTokens are tried in order. #TGHZ, #TGKHZ and #TGMHZ set both
+// Frequency AND TalkgroupID (matching rdio-scanner behaviour for
+// conventional systems where the frequency identifies the talkgroup);
+// #HZ, #KHZ and #MHZ set Frequency only.
+var maskFrequencyTokens = []struct {
+	token  string
+	mult   float64
+	setsTG bool
+}{
+	{"#HZ", 1, false}, {"#TGHZ", 1, true},
+	{"#KHZ", 1000, false}, {"#TGKHZ", 1000, true},
+	{"#MHZ", 1_000_000, false}, {"#TGMHZ", 1_000_000, true},
+}
+
+// applyFrequency fills the frequency from the first frequency token given.
+func (v maskValues) applyFrequency(call *ParsedCall) {
+	if call.Frequency != 0 {
+		return
+	}
+	for _, f := range maskFrequencyTokens {
+		hz := v.hz(f.token, f.mult)
+		if hz <= 0 {
+			continue
+		}
+		call.Frequency = int64(hz)
+		if f.setsTG && call.TalkgroupID == 0 {
+			call.TalkgroupID = int64(hz / 1000)
+		}
+		return
+	}
+}
+
+// hz is the token's frequency in Hz: a whole number of Hz, or a decimal
+// number of kHz or MHz. It is 0 when the token is absent or not positive.
+func (v maskValues) hz(token string, mult float64) float64 {
+	s, ok := v[token]
+	if !ok {
+		return 0
+	}
+	if mult == 1 {
+		return float64(positiveInt(s, 10))
+	}
+	f, err := strconv.ParseFloat(s, 64)
+	if err != nil || f <= 0 {
+		return 0
+	}
+	return f * mult
+}
+
+// applyDateTime replaces the time when the mask gave a date and a time
+// (#TIME, else #ZTIME): it is more accurate than the file's.
+func (v maskValues) applyDateTime(call *ParsedCall) {
+	dateStr, hasDate := v["#DATE"]
+	timeStr, hasTime := v["#TIME"]
 	if !hasTime {
-		timeStr, hasTime = values["#ZTIME"]
+		timeStr, hasTime = v["#ZTIME"]
 	}
-	if hasDate && hasTime {
-		if t, ok := parseMaskDateTime(dateStr, timeStr); ok {
-			call.DateTime = t
-		}
+	if !hasDate || !hasTime {
+		return
+	}
+	if t, ok := parseMaskDateTime(dateStr, timeStr); ok {
+		call.DateTime = t
 	}
 }
 
