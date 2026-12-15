@@ -16,6 +16,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"sync"
 	"testing"
 	"time"
 
@@ -33,6 +34,14 @@ func init() {
 	gin.SetMode(gin.TestMode)
 	logging.Configure(true, "")
 }
+
+// adminHash is hashed once for the package: bcrypt is slow on purpose, and
+// under -race hashing it for every golden case took the package past the
+// 10-minute test timeout on CI. No test signs in with the password.
+var adminHash = sync.OnceValue(func() string {
+	h, _ := auth.HashPassword("pw")
+	return h
+})
 
 func importsFixture(t *testing.T) (*gin.Engine, *db.Queries, string) {
 	t.Helper()
@@ -55,7 +64,7 @@ func importsFixture(t *testing.T) (*gin.Engine, *db.Queries, string) {
 		Queries: q, RateLimiter: rl, Processor: proc, Hub: hub, SQLDB: sqlDB, Version: "test",
 	})
 
-	hash, _ := auth.HashPassword("pw")
+	hash := adminHash()
 	now := time.Now().Unix()
 	uid, err := q.CreateUser(context.Background(), db.CreateUserParams{
 		Username: "admin", PasswordHash: hash, Role: auth.RoleAdmin,
