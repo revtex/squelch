@@ -46,7 +46,12 @@ The Listener screen at `/` and `/scanner`, part of the `web` component. Here a L
 - `components/ControlToolbar.tsx`: volume, replay, play/pause and skip, and the mode row (LIVE, BKGND, HOLD, AVOID, SELECT, SEARCH).
 - `components/HistoryPanel.tsx`: RECENT, where each row replays its Call.
 - `components/SelectTGPanel.tsx`: a full-screen panel for setting the Selection by System, group and tag, and for managing the AVOID list.
-- `components/SearchPanel.tsx`: full-screen, paged search by System, Talkgroup, group, tag, date and transcript. Each row can play, download, bookmark and share.
+- Search, full-screen and paged, by System, Talkgroup, group, tag, date and transcript:
+  - `components/SearchPanel.tsx`: the header and the query; it puts the parts below together.
+  - `components/searchFilters.ts`: the rules, with no React (unit-tested): each list filter offers only what the other picks leave (`availableChoices`), picks no longer offered are dropped (`droppedChoices`), the query (`searchQueryParams`), the header's count (`activeFilterCount`), and a result as a playable Call (`searchResultToCall`).
+  - `hooks/useSearchFilterOptions.ts`: applies those rules to the config and the `calls` state, and drops stale picks once the config has arrived.
+  - `components/SearchFilters.tsx`: the sidebar, one small component per filter. `components/SearchFilterParts.tsx`: its store-free pieces (`BoxSection`, `ChecklistFilter`).
+  - `components/SearchResults.tsx`: the pager and the virtual list. `components/SearchCallRow.tsx`: one row, which can play, download, bookmark and share.
 - `components/BookmarksPanel.tsx`: a drawer on the right with the signed-in Listener's bookmarked Calls.
 - `components/ShareCallButton.tsx`: shares a Call from a list row and shows the link.
 - `*.test.ts`, `*.test.tsx`: Vitest tests beside the file they cover.
@@ -66,7 +71,7 @@ The Listener screen at `/` and `/scanner`, part of the `web` component. Here a L
 
 - The layout spec is the Scanner page part of react.md's "UI Design Principles", and its Audio section covers playback. Where react.md says SelectTG and Search slide in from the sides, the code uses full-screen panels.
 - Use the CONTEXT.md words: Call, System, Talkgroup, Unit, Selection, AVOID, LIVE, BKGND, Queue. Never "channel".
-- Three files here are already over the 450-line limit and listed in `scripts/quality-baseline.json`: `components/DisplayPanel.tsx`, `components/SearchPanel.tsx` and `components/SelectTGPanel.tsx`. Move code out of them into new files in `components/` instead of adding to them.
+- Two files here are already over the 450-line limit and listed in `scripts/quality-baseline.json`: `components/DisplayPanel.tsx` and `components/SelectTGPanel.tsx`. Move code out of them into new files in `components/` instead of adding to them.
 
 ## Verification
 

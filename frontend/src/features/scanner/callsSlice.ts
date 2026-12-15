@@ -90,7 +90,7 @@ export const { useSearchCallsQuery } = callsApi;
 
 // --- Search filter state slice ---
 
-interface SearchFilters {
+export interface CallSearchFilters {
   systemIds: number[];
   talkgroupIds: number[];
   groupFilters: string[];
@@ -105,7 +105,7 @@ interface SearchFilters {
   transcript?: string;
 }
 
-const initialState: SearchFilters = {
+const initialState: CallSearchFilters = {
   systemIds: [],
   talkgroupIds: [],
   groupFilters: [],

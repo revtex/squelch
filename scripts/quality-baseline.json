@@ -1,14 +1,14 @@
 {
   "recorded": "2026-12-14",
   "measures": {
-    "loc>60": 43.9,
-    "loc>30": 59.6,
-    "loc>15": 79.2,
-    "cc>25": 24.1,
-    "cc>10": 44.6,
-    "cc>5": 64.4,
+    "loc>60": 42.3,
+    "loc>30": 57.9,
+    "loc>15": 78.6,
+    "cc>25": 22.5,
+    "cc>10": 43.0,
+    "cc>5": 62.9,
     "params>2": 17.1,
-    "duplication": 7.3
+    "duplication": 6.9
   },
   "long_files": {
     "backend/docs/docs.go": 5667,
@@ -52,7 +52,6 @@
     "frontend/src/features/admin/users/UsersPanel.tsx": 497,
     "frontend/src/features/scanner/components/DisplayPanel.tsx": 472,
     "frontend/src/features/scanner/components/SelectTGPanel.tsx": 637,
-    "frontend/src/features/scanner/components/SearchPanel.tsx": 940,
     "frontend/src/shared/services/audio/player.test.ts": 567,
     "frontend/src/shared/services/audio/player.ts": 728,
     "frontend/src/types/admin.ts": 806
