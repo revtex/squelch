@@ -6,12 +6,14 @@ Dirmonitors: watch the folders Recorders write into, read each recording's metad
 
 ## Ownership
 
-- `watcher.go`: `Service` (`NewService`, `Start`, `Reload`, `Status`, `Forget`): one goroutine per active `dirmonitors` row, by fsnotify with a per-file debounce of at least 2 s, or by polling every `delay` ms (at least 500); `handleFile` (confinement, extension filter, parser, mask, size and timestamp checks); `openWithinDir`. `NewService` takes `Deps` (an alias of `ingest.Deps`).
+- `watcher.go`: `Service` (`NewService`, `Start`, `Reload`, `Status`, `Forget`): one goroutine per active `dirmonitors` row, which recovers from a panic and records why it stopped. `NewService` takes `Deps` (an alias of `ingest.Deps`).
+- `watch_loops.go`: the two ways to watch: fsnotify with a per-file `debouncer` of at least 2 s, or a `poller` scanning every `delay` ms (at least 500) that handles each file once and forgets files once they are gone.
+- `handle_file.go`: `handleFile`, one file's steps in order: confinement (`resolveInside`), the extension filter, the parser, the mask, companion confinement, the size and timestamp checks, then `ingestCall`, with each outcome recorded in the status; and `openWithinDir`.
 - `folder_ingest.go`: `ingestCall`: applies the monitor's fixed System and Talkgroup (`destination` and `apply`: their radio numbers, looked up from the row IDs the monitor stores; a Talkgroup link also names its System; none for Trunk Recorder), checks the parsed IDs, finds a System known only by its label (creating it with the next free ID when `autoPopulateSystems` is on), hands the Call to `ingest` as `folderCall` with a `folderAudio` (opened through `openWithinDir`, typed by `mimeFromExt`), turns a missing System or Talkgroup into the monitor's error, then deletes the source and sidecar through an `os.Root` when `delete_after` is set.
 - `parsers.go`: `ParsedCall`, `ParseFunc` and `parserForType`, one parser per `type`: `trunk-recorder` (JSON sidecar plus its audio), `sdrtrunk` (ID3 tags, else `<system>_<talkgroup>_<unix>` file names), `rtlsdr-airband`, `dsdplus`, `proscan`, and the generic fallback.
 - `mask.go`: `ParseMask` (a `#TOKEN` mask such as `#DATE_#TIME_#TG` read against a file name; also the admin's mask tester, wired in `cmd/server`), `ApplyMaskValues`, and `ExpandMask`/`TokensFromCall`, which only tests use.
 - `status/status.go`: `Tracker` and `Snapshot`: each monitor's state (`watching`, `polling`, `stopped`), last error, last file and its result, and Calls ingested in 24 h, for the admin.
-- `*_test.go`: internal-package tests; `companion_confinement_test.go` covers sidecar and audio siblings that escape the folder; `ingest_golden_test.go` checks what each kind of recording becomes against `testdata/ingest_golden.json`; `destination_test.go` covers `destination`.
+- `*_test.go`: internal-package tests; `companion_confinement_test.go` covers sidecar and audio siblings that escape the folder; `ingest_golden_test.go` checks what each kind of recording becomes against `testdata/ingest_golden.json`; `destination_test.go` covers `destination`; `watch_loops_test.go` runs both watch loops against a real folder.
 
 ## Local Contracts
 
@@ -26,7 +28,7 @@ Dirmonitors: watch the folders Recorders write into, read each recording's metad
 
 - Go rules: `.github/conventions/go.md`; tests use `t.TempDir()` for every folder (`.github/conventions/testing.md`).
 - A new Recorder type is a `parse<Name>` function in `parsers.go`, a case in `parserForType`, and parser tests in `parsers_test.go`.
-- `watcher.go` and `parsers.go` are over the 450-line limit and on the baseline: split by responsibility (one file per parser, say) rather than adding to them.
+- `parsers.go` is over the 450-line limit and on the baseline: split it by responsibility (one file per parser, say) rather than adding to it.
 
 ## Verification
 
