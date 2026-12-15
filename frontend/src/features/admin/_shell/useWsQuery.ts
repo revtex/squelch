@@ -20,24 +20,34 @@ function useLatest<V>(value: V) {
   return ref;
 }
 
-/** Calls refetch on every event on topic; with debounceMs, once per burst. */
-function useTopicRefetch(refetch: () => void, topic: string | undefined, debounceMs: number) {
+/** One event topic, or several that each make the data stale. */
+export type InvalidateTopics = string | readonly string[];
+
+/** Calls refetch on every event on the topics; with debounceMs, once per burst. */
+function useTopicRefetch(
+  refetch: () => void,
+  topics: InvalidateTopics | undefined,
+  debounceMs: number,
+) {
+  // Joined, so a list written inline doesn't resubscribe on every render.
+  const joined = typeof topics === "string" ? topics : (topics ?? []).join(",");
   useEffect(() => {
-    if (!topic) return;
+    if (!joined) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const off = adminWsClient.on(topic, () => {
+    const onEvent = () => {
       if (debounceMs <= 0) {
         refetch();
         return;
       }
       if (timer) clearTimeout(timer);
       timer = setTimeout(refetch, debounceMs);
-    });
+    };
+    const offs = joined.split(",").map((topic) => adminWsClient.on(topic, onEvent));
     return () => {
-      off();
+      offs.forEach((off) => off());
       if (timer) clearTimeout(timer);
     };
-  }, [refetch, topic, debounceMs]);
+  }, [refetch, joined, debounceMs]);
 }
 
 /** Calls refetch every pollingInterval ms, when one is given. */
@@ -73,7 +83,7 @@ function usePolling(refetch: () => void, pollingInterval: number | undefined) {
 export function useWsQuery<T>(
   op: string,
   params?: Record<string, unknown>,
-  invalidateTopic?: string,
+  invalidateTopic?: InvalidateTopics,
   pollingInterval?: number,
   options?: { skip?: boolean; debounceMs?: number },
 ): WsQueryResult<T> {

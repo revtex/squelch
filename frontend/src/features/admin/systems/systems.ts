@@ -9,6 +9,14 @@ import type {
 
 export type Tab = "talkgroups" | "units" | "blocked";
 
+/** What a System's Import and Export work on. */
+export type CsvEntity = "talkgroups" | "units";
+
+/** Units on the Units tab; talkgroups on the others, since blocked ones are talkgroups too. */
+export function csvEntityFor(tab: Tab): CsvEntity {
+  return tab === "units" ? "units" : "talkgroups";
+}
+
 export function tabFrom(raw: string | null): Tab {
   return raw === "units" || raw === "blocked" ? raw : "talkgroups";
 }

@@ -26,6 +26,7 @@ import {
   type Column,
 } from "@/features/admin/_shell";
 import type { SharedLinkAdmin } from "@/types";
+import { formatCallLength } from "@/shared/utils/callLength";
 
 type Filter = "all" | "active" | "expired";
 
@@ -37,12 +38,6 @@ function callTitle(l: SharedLinkAdmin): string {
 
 function linkUrl(l: SharedLinkAdmin): string {
   return `${window.location.origin}/call/${l.token}`;
-}
-
-/** "0:41", "1:12", "12:05". */
-function clock(seconds: number): string {
-  const s = Math.max(0, Math.round(seconds));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
 function matches(l: SharedLinkAdmin, q: string): boolean {
@@ -174,7 +169,7 @@ export default function SharedLinksPanel() {
             {" · "}
             <span title={formatDateTime(l.dateTime)}>{formatWhen(l.dateTime, { hour12 })}</span>
             {" · "}
-            <span className="tabular-nums">{clock(l.duration / 1000)}</span>
+            <span className="tabular-nums">{formatCallLength(l.duration)}</span>
           </span>
           <span className="block text-xs text-base-content-dim">
             {l.systemLabel || "Unknown system"}

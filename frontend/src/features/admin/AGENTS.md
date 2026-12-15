@@ -11,7 +11,7 @@ The admin dashboard at `/admin/*`: the frame (sidebar, top bar, phone dock, comm
 - `Admin.test.tsx`: the auth gate, sidebar, More sheet, command palette, socket status, sign-out and the unknown-path redirect.
 - `_shell/`: the chrome and primitives every panel uses; not a panel itself. `index.ts` re-exports all of it.
   - `useAdminWebSocket.ts`: connects `adminWsClient` while an admin is signed in, refreshes the token when the socket reports it expired, sends `tr.*` events to `trunk-recorder`'s slice, and turns `<x>.updated` topics into RTK Query tag invalidations.
-  - `useAdminWsOps.ts`: every admin WebSocket operation as a typed hook (`useListUsersQuery`, `useCreateApiKeyMutation`, …), grouped by area. `useWsQuery.ts` holds the base hooks (`useWsQuery`, `useWsMutation`, `useLazyWsQuery`) with RTK-Query-shaped results, topic refetch, polling and skip.
+  - `useAdminWsOps.ts`: every admin WebSocket operation as a typed hook (`useListUsersQuery`, `useCreateApiKeyMutation`, …), grouped by area. `useWsQuery.ts` holds the base hooks (`useWsQuery`, `useWsMutation`, `useLazyWsQuery`) with RTK-Query-shaped results, topic refetch (one topic or several), polling and skip. The System list refetches on `talkgroups.updated` and `units.updated` too, since each System carries those counts.
   - `useAdminWsStatus.ts`: the socket's Live / Reconnecting / Offline state for the top bar.
   - `adminSlice.ts`: not a Redux slice. RTK Query endpoints injected into the shared `api` for the multipart import and import-preview uploads (talkgroups, units, groups, tags), the one admin write that can't go over the socket.
   - `nav.ts`: `NAV_GROUPS` (the five sidebar groups, labels, short labels, icons, palette keywords), `NAV_ITEMS`, `DOCK_ITEMS` (the phone bar's four).
@@ -45,9 +45,9 @@ The admin dashboard at `/admin/*`: the frame (sidebar, top bar, phone dock, comm
   - `NewSecretPanel.tsx`: the one showing of a new or rotated secret, with a test command and recorder snippets; `CopyField.tsx`. `keys.ts`: status, filters, search, `testCommand`, `trunkRecorderSnippet`.
 - `shared-links/`: the **Shared links** page. `SharedLinksPanel.tsx` lists shared Calls with revoke, restore and revoke-expired.
 - `systems/`: the **Systems & talkgroups** page.
-  - `SystemsPanel.tsx`: systems list and the chosen System's tabs; `SystemList.tsx` (with reordering), `SystemForm.tsx`.
+  - `SystemsPanel.tsx`: systems list and the chosen System's tabs; `SystemList.tsx` (with reordering), `SystemForm.tsx`; `SystemActions.tsx`: the chosen System's header buttons, whose Import and Export work on units on the Units tab and on talkgroups elsewhere (`csvEntityFor`).
   - `TalkgroupsTab.tsx` (table, filters, bulk change), `TalkgroupDetails.tsx`, `TalkgroupForm.tsx`, `TalkgroupFields.tsx`; `UnitsTab.tsx` (with `UnitForm`); `BlockedTab.tsx`. Import opens `tools`' `ImportWizard`.
-  - `systems.ts`: tabs, LED colours, titles, search, form state and input mapping.
+  - `systems.ts`: tabs, LED colours, titles, search, form state and input mapping, and `csvEntityFor`.
 - `groups-tags/`: the **Groups & tags** page. `GroupsTagsPanel.tsx` holds two `LabelCard.tsx` lists, edited in place, with a reassign-on-delete question.
 - `transcription/`: the **Transcription** page.
   - `TranscriptionPanel.tsx`: connection banner, tiles, and the `SettingsTab`, `ModelsTab` and `JobsTab` (Recent jobs) tabs.
@@ -63,7 +63,7 @@ The admin dashboard at `/admin/*`: the frame (sidebar, top bar, phone dock, comm
   - `settings.ts`: the group and row definitions (`GROUPS`), validation, change tracking, and `SETTINGS_INDEX` for the command palette. `useActiveSection.ts`: which group is on screen.
 - `tools/`: the **Backup & import** page.
   - `ToolsPanel.tsx`: configuration backup and restore, radio data CSV export and import, RadioReference enrichment, API docs.
-  - `RestorePanel.tsx` (review, mode, typed RESTORE), `ImportWizard.tsx` (one wizard for talkgroups, units, groups, tags and RadioReference; exported for `systems`), `tools.ts` (review and restore helpers).
+  - `RestorePanel.tsx` (review, mode, typed RESTORE), `ImportWizard.tsx` (one wizard for talkgroups, units, groups, tags and RadioReference; exported for `systems`), `tools.ts` (review and restore helpers), `RowActions.tsx` (a radio-data row's Import and Export, named for their data).
 - `dashboards/`: `DashboardsPanel.tsx` only redirects old `/admin/activity` links to Overview or Trunk Recorder.
 - `*.test.ts`, `*.test.tsx`: Vitest tests beside the file they cover.
 

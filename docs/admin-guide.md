@@ -240,11 +240,11 @@ Ticking rows shows a selection bar for bulk changes: set the group, tag or LED c
 
 #### Import
 
-**Import** on a system takes a CSV in Squelch, rdio-scanner or RadioReference format; the format is detected from the header. Nothing changes until you review the result: the wizard lists what is new, what would change (field by field, now and after) and which rows it could not read. **Fill in blanks only** sets only fields that are empty today; **Overwrite** replaces every field the file has (label, name, group, tag, colour, frequency and order) with the file's values. Untick any talkgroup you want left alone, then **Apply**. Groups and tags named in the file are created if they do not exist. **Export** downloads the system's talkgroups as CSV.
+**Import talkgroups** on a system takes a CSV in Squelch, rdio-scanner or RadioReference format; the format is detected from the header. Nothing changes until you review the result: the wizard lists what is new, what would change (field by field, now and after) and which rows it could not read. **Fill in blanks only** sets only fields that are empty today; **Overwrite** replaces every field the file has (label, name, group, tag, colour, frequency and order) with the file's values. Untick any talkgroup you want left alone, then **Apply**. Groups and tags named in the file are created if they do not exist. **Export talkgroups** downloads the system's talkgroups as CSV. On the **Units** tab the same buttons read **Import units** and **Export units** and work on the system's units.
 
 ### Units
 
-Units name individual radios. Each has a **Unit number**, a **Label** and when it was last heard. Search by number or label; open one to rename or delete it.
+Units name individual radios. Each has a **Unit number**, a **Label** and when it was last heard. Search by number or label; open one to rename or delete it. **Import units** takes a CSV of `unit_id, label, order` through the same review as talkgroups.
 
 ### Blocked talkgroups
 

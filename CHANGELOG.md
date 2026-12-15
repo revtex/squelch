@@ -64,6 +64,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Call search and shared-call pages show a call's real length.** They read
+  the length, which is kept in milliseconds, as seconds, so a 5-second call
+  showed as 83:20.
+- **A system's talkgroup and unit counts now update as soon as talkgroups or
+  units are added, imported or deleted.** The counts at the top of a system
+  and on its tabs stayed as they were until the page was reloaded.
+- **On a system's Units tab, Import and Export now work on units.** They read
+  **Import units** and **Export units**; before, they always imported and
+  exported talkgroups, whichever tab was open.
+- **Screen readers can tell the Backup & import page's Import and Export
+  buttons apart.** Each is now named for its data, such as "Import units" or
+  "Export all talkgroups", instead of four buttons all called "Import".
 - **A listener allowed only some systems or talkgroups now gets full pages
   and the right total when searching calls.** The search hid the calls they
   may not see after reading a page, so a page could come back short or even

@@ -26,6 +26,7 @@ import { selectToken } from "@/features/auth";
 import { useAppSelector } from "@/app/store";
 import ImportWizard from "./ImportWizard";
 import RestorePanel from "./RestorePanel";
+import RowActions from "./RowActions";
 import {
   ENTITY_LABEL,
   NEEDS_SYSTEM,
@@ -179,30 +180,14 @@ export default function ToolsPanel() {
       headerHidden: true,
       phone: "wide",
       cell: (r) => (
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            className="btn btn-sm"
-            disabled={NEEDS_SYSTEM[r.entity] && systems.length === 0}
-            onClick={(e) => panel.open({ kind: "import", entity: r.entity }, e.currentTarget)}
-          >
-            <Upload className="h-4 w-4" aria-hidden="true" />
-            Import
-          </button>
-          <button
-            type="button"
-            className="btn btn-sm"
-            disabled={exporting != null}
-            onClick={() => void runExport(r.entity)}
-          >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            {exporting === r.entity
-              ? "Exporting…"
-              : NEEDS_SYSTEM[r.entity] && exportSystem === 0
-                ? "Export all"
-                : "Export"}
-          </button>
-        </div>
+        <RowActions
+          entity={r.entity}
+          importDisabled={NEEDS_SYSTEM[r.entity] && systems.length === 0}
+          exporting={exporting}
+          exportAll={NEEDS_SYSTEM[r.entity] && exportSystem === 0}
+          onImport={(opener) => panel.open({ kind: "import", entity: r.entity }, opener)}
+          onExport={() => void runExport(r.entity)}
+        />
       ),
     },
   ];

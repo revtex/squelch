@@ -1,13 +1,8 @@
 import { useParams } from "react-router-dom";
 import { useGetSharedCallQuery } from "@/features/scanner";
 import { Download, Radio, Smartphone } from "lucide-react";
+import { formatCallLength } from "@/shared/utils/callLength";
 import { buildAppHandoff } from "./appHandoff";
-
-function formatDuration(secs: number): string {
-  const minutes = Math.floor(secs / 60);
-  const seconds = secs % 60;
-  return `${minutes}:${seconds.toString().padStart(2, "0")}`;
-}
 
 function formatFrequency(hz: number): string {
   if (hz === 0) return "";
@@ -131,7 +126,7 @@ export default function SharedCall() {
             {call.duration > 0 && (
               <>
                 <div className="text-base-content/60">Duration</div>
-                <div className="font-medium">{formatDuration(call.duration)}</div>
+                <div className="font-medium">{formatCallLength(call.duration)}</div>
               </>
             )}
 

@@ -29,6 +29,7 @@ The React single-page app, which is the `web` component in `docs/architecture.md
   - `ws.ts`: the frame unions for both channels.
   - `index.ts`: the barrel.
 - `shared/utils/storage.ts`: `readStored`, `writeStored` and `removeStored`, which never throw when storage is blocked.
+- `shared/utils/callLength.ts`: `formatCallLength`, a Call's duration (stored in milliseconds) as `m:ss`. Every view of a Call's length uses it.
 - `shared/utils/platform.ts`: `isIOS`, `isAndroid` and `isMobilePlatform`. The last decides whether BKGND is offered.
 - `types/index.ts`: the transitional `@/types` barrel, which re-exports `shared/types/*` and `types/admin.ts`. It is still the most used type import.
 - `types/admin.ts`: the admin DTOs for admin REST and WebSocket payloads.

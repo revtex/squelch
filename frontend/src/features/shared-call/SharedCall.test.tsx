@@ -62,6 +62,8 @@ describe("SharedCall", () => {
     expect(screen.getByText("Test System")).toBeInTheDocument();
     expect(screen.getByText(/TG Alpha/)).toBeInTheDocument();
     expect(screen.getByText("851.0000 MHz")).toBeInTheDocument();
+    // The duration is in milliseconds: 5000 is five seconds, not 83 minutes.
+    expect(screen.getByText("0:05")).toBeInTheDocument();
   });
 
   it('shows "Call not found" when no data and not loading', () => {

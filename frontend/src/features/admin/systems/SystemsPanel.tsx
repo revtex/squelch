@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ChevronLeft, Download, Info, Plus, Settings2, Upload } from "lucide-react";
+import { ChevronLeft, Info, Plus } from "lucide-react";
 import {
   COUNT,
   Card,
@@ -21,6 +21,7 @@ import {
   useGetConfigQuery,
   useOpenParam,
   useLazyExportTalkgroupsQuery,
+  useLazyExportUnitsQuery,
   useListGroupsQuery,
   useListSystemsQuery,
   useListTagsQuery,
@@ -42,13 +43,14 @@ import type {
 } from "@/types";
 import BlockedTab from "./BlockedTab";
 import { ImportWizard } from "@/features/admin/tools";
+import SystemActions from "./SystemActions";
 import SystemForm from "./SystemForm";
 import SystemList from "./SystemList";
 import TalkgroupDetails from "./TalkgroupDetails";
 import TalkgroupForm from "./TalkgroupForm";
 import TalkgroupsTab, { type BulkChange } from "./TalkgroupsTab";
 import UnitsTab, { UnitForm } from "./UnitsTab";
-import { ledCss, systemsInOrder, tabFrom, type Tab } from "./systems";
+import { csvEntityFor, ledCss, systemsInOrder, tabFrom, type Tab } from "./systems";
 
 type Panel =
   | { kind: "system-create" }
@@ -130,6 +132,7 @@ export default function SystemsPanel() {
   const [updateUnit] = useUpdateUnitMutation();
   const [deleteUnit] = useDeleteUnitMutation();
   const [exportTalkgroups] = useLazyExportTalkgroupsQuery();
+  const [exportUnits] = useLazyExportUnitsQuery();
 
   const [reordering, setReordering] = useState(false);
   const [order, setOrder] = useState<number[] | null>(null);
@@ -341,11 +344,17 @@ export default function SystemsPanel() {
       panel.close();
     }, "The unit could not be deleted.");
 
+  const csvEntity = csvEntityFor(tab);
+  const openForm = (next: Panel, opener: HTMLElement) => {
+    setFormError(null);
+    panel.open(next, opener);
+  };
   const exportCsv = () =>
     system &&
     void run(async () => {
-      const csv = await exportTalkgroups({ systemId: system.id }).unwrap();
-      download(`${system.label.replace(/[^\w-]+/g, "_")}-talkgroups.csv`, csv);
+      const exportRows = csvEntity === "units" ? exportUnits : exportTalkgroups;
+      const csv = await exportRows({ systemId: system.id }).unwrap();
+      download(`${system.label.replace(/[^\w-]+/g, "_")}-${csvEntity}.csv`, csv);
     }, "The export failed.");
 
   const showList = desktop || !system;
@@ -463,39 +472,14 @@ export default function SystemsPanel() {
                   24 h
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2 sm:justify-end">
-                <button
-                  type="button"
-                  className="btn btn-sm"
-                  onClick={(e) => {
-                    setFormError(null);
-                    panel.open({ kind: "system-edit" }, e.currentTarget);
-                  }}
-                >
-                  <Settings2 className="h-4 w-4" aria-hidden="true" />
-                  System settings
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sm"
-                  onClick={(e) => {
-                    setFormError(null);
-                    panel.open({ kind: "import" }, e.currentTarget);
-                  }}
-                >
-                  <Upload className="h-4 w-4" aria-hidden="true" />
-                  Import
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sm"
-                  disabled={busy || system.talkgroups === 0}
-                  onClick={exportCsv}
-                >
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                  Export
-                </button>
-              </div>
+              <SystemActions
+                system={system}
+                entity={csvEntity}
+                busy={busy}
+                onSettings={(opener) => openForm({ kind: "system-edit" }, opener)}
+                onImport={(opener) => openForm({ kind: "import" }, opener)}
+                onExport={exportCsv}
+              />
             </div>
 
             <div role="tablist" aria-label="System contents" className="tabs tabs-border">
@@ -607,7 +591,7 @@ export default function SystemsPanel() {
       )}
       {p?.kind === "import" && system && (
         <ImportWizard
-          entity="talkgroups"
+          entity={csvEntity}
           system={system}
           onClose={panel.close}
           onDone={(summary) => {

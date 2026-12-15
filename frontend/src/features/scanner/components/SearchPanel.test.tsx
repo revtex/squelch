@@ -298,6 +298,8 @@ describe("SearchPanel", () => {
       renderPanel({ scanner: scannerState() });
       expect(screen.getByText("TG1 - Talkgroup One")).toBeInTheDocument();
       expect(screen.getByText("Sys1")).toBeInTheDocument();
+      // The duration is in milliseconds: 5000 is five seconds, not 83 minutes.
+      expect(screen.getByText("0:05")).toBeInTheDocument();
     });
   });
 });

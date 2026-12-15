@@ -87,6 +87,27 @@ describe("useWsQuery", () => {
     expect(result.current.data).toBe("v2");
   });
 
+  it("refetches on any of several topics, and stops listening once unmounted", async () => {
+    const { result, unmount } = renderHook(() =>
+      useWsQuery<string>("op", undefined, ["a.updated", "b.updated"]),
+    );
+    await answer(0, "v1");
+
+    act(() => emit("b.updated"));
+    await answer(1, "v2");
+    expect(result.current.data).toBe("v2");
+
+    act(() => emit("a.updated"));
+    await answer(2, "v3");
+    expect(result.current.data).toBe("v3");
+    expect(pending).toHaveLength(3);
+
+    unmount();
+    emit("a.updated");
+    emit("b.updated");
+    expect(pending).toHaveLength(3);
+  });
+
   it("with skip, sends nothing and is not loading", () => {
     const { result } = renderHook(() =>
       useWsQuery<string>("op", undefined, undefined, undefined, { skip: true }),

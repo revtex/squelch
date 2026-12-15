@@ -159,17 +159,17 @@ describe("ToolsPanel", () => {
     renderPanel();
     const table = within(screen.getByRole("table", { name: "Radio data" }));
 
-    await user.click(table.getAllByRole("button", { name: "Export all" })[0]);
+    await user.click(table.getByRole("button", { name: "Export all talkgroups" }));
     await waitFor(() => expect(ops.exportTalkgroups).toHaveBeenCalledWith({}));
     expect(downloads[0].name).toBe("all-systems-talkgroups.csv");
 
     // One picker in the card header scopes both talkgroup and unit exports.
     await user.selectOptions(screen.getByRole("combobox", { name: "Export from" }), "11");
-    await user.click(table.getAllByRole("button", { name: "Export" })[0]);
+    await user.click(table.getByRole("button", { name: "Export talkgroups" }));
     await waitFor(() => expect(ops.exportTalkgroups).toHaveBeenLastCalledWith({ systemId: 11 }));
     expect(downloads[1].name).toBe("City-talkgroups.csv");
 
-    await user.click(table.getAllByRole("button", { name: "Export" })[2]);
+    await user.click(table.getByRole("button", { name: "Export groups" }));
     await waitFor(() => expect(ops.exportGroups).toHaveBeenCalled());
     expect(downloads[2].name).toBe("all-systems-groups.csv");
   });
@@ -197,7 +197,7 @@ describe("ToolsPanel", () => {
     ops.applyUnits.mockResolvedValue({ ok: true, created: 1, updated: 1, unchanged: 0 });
     renderPanel();
     const table = within(screen.getByRole("table", { name: "Radio data" }));
-    await user.click(table.getAllByRole("button", { name: "Import" })[1]);
+    await user.click(table.getByRole("button", { name: "Import units" }));
     const wizard = within(screen.getByRole("dialog", { name: "Import units into County" }));
     await user.selectOptions(wizard.getByLabelText("System"), "11");
     expect(screen.getByRole("dialog", { name: "Import units into City" })).toBeInTheDocument();
@@ -242,7 +242,7 @@ describe("ToolsPanel", () => {
     ops.applyGroups.mockResolvedValue({ ok: true, created: 1, unchanged: 0 });
     renderPanel();
     const table = within(screen.getByRole("table", { name: "Radio data" }));
-    await user.click(table.getAllByRole("button", { name: "Import" })[2]);
+    await user.click(table.getByRole("button", { name: "Import groups" }));
     const wizard = within(screen.getByRole("dialog", { name: "Import groups" }));
     expect(wizard.queryByLabelText("System")).toBeNull();
     await user.upload(

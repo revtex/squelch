@@ -70,14 +70,7 @@ type CreateApiKeyPayload = {
   key?: string | null;
 };
 
-type UpdateApiKeyPayload = {
-  ident: string | null;
-  disabled: number;
-  systemsJson: string | null;
-  callRateLimit: number | null;
-  order: number;
-  key?: string | null;
-};
+type UpdateApiKeyPayload = CreateApiKeyPayload;
 
 // ─── Connections ────────────────────────────────────────────────────────────
 
@@ -164,8 +157,13 @@ export function useDeleteUserMutation() {
 
 // ─── Systems ────────────────────────────────────────────────────────────────
 
+/** Each System carries its talkgroup and unit counts, so their events refresh it too. */
+const SYSTEM_TOPICS = ["systems.updated", "talkgroups.updated", "units.updated"] as const;
+
 export function useListSystemsQuery() {
-  return useWsQuery<AdminSystem[]>("systems.list", undefined, "systems.updated");
+  return useWsQuery<AdminSystem[]>("systems.list", undefined, SYSTEM_TOPICS, undefined, {
+    debounceMs: 150,
+  });
 }
 
 export function useCreateSystemMutation() {

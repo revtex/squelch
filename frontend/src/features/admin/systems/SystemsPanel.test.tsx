@@ -137,6 +137,7 @@ const ops = {
   updateUnit: vi.fn<Op>(),
   deleteUnit: vi.fn<Op>(),
   exportTalkgroups: vi.fn<Op>(),
+  exportUnits: vi.fn<Op>(),
 };
 const mutation = (fn: Op) => [
   (arg: unknown) => ({ unwrap: () => fn(arg) }),
@@ -183,6 +184,7 @@ vi.mock("@/features/admin/_shell", async (importOriginal) => ({
   useUpdateUnitMutation: () => mutation(ops.updateUnit),
   useDeleteUnitMutation: () => mutation(ops.deleteUnit),
   useLazyExportTalkgroupsQuery: () => mutation(ops.exportTalkgroups),
+  useLazyExportUnitsQuery: () => mutation(ops.exportUnits),
 }));
 
 function renderPanel(url = "/admin/systems") {
@@ -388,7 +390,7 @@ describe("SystemsPanel", () => {
     ops.previewImport.mockResolvedValue(preview);
     ops.applyImport.mockResolvedValue({ ok: true, created: 0, updated: 1, unchanged: 0 });
     renderPanel();
-    await user.click(screen.getByRole("button", { name: "Import" }));
+    await user.click(screen.getByRole("button", { name: "Import talkgroups" }));
     const wizard = within(screen.getByRole("dialog", { name: "Import talkgroups into County" }));
     await user.upload(
       wizard.getByLabelText("CSV file"),
@@ -414,6 +416,19 @@ describe("SystemsPanel", () => {
     expect(await screen.findByRole("status")).toHaveTextContent(
       "Imported: 0 new talkgroups, 1 updated, 2 unchanged.",
     );
+  });
+
+  it("on the Units tab imports and exports units", async () => {
+    const user = userEvent.setup();
+    ops.exportUnits.mockResolvedValue("unit_id,label\n");
+    URL.createObjectURL = vi.fn(() => "blob:units");
+    renderPanel();
+    await user.click(screen.getByRole("tab", { name: /^Units/ }));
+    await user.click(screen.getByRole("button", { name: "Export units" }));
+    expect(ops.exportUnits).toHaveBeenCalledWith({ systemId: 10 });
+    expect(ops.exportTalkgroups).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Import units" }));
+    expect(screen.getByRole("dialog", { name: "Import units into County" })).toBeInTheDocument();
   });
 
   it("on a phone shows the list first and a way back from a system", async () => {
